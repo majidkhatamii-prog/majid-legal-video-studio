@@ -197,22 +197,28 @@ function palette(){const t=$('theme').value;return t==='light'?{bg:'#f4f0e6',pan
 const vectorBackgroundCache={},vectorForegroundCache={},photoBackgroundCache={};
 function sceneKind(text){
  const t=String(text||'').replace(/[\\s\\u200c]+/g,' ').toLowerCase();
- // Specific subjects first so a generic word cannot steal the scene category.
+ // موضوعات بسیار مشخص پیش از دسته‌های عمومی بررسی می‌شوند.
  if(/تصادف|برخورد|تصادم|حادثه رانندگی|تصادف رانندگی|تصادف زنجیره|خسارت خودرو/.test(t))return 'accident';
  if(/پلیس|مامور انتظامی|مأمور انتظامی|نیروی انتظامی|کلانتری|بازداشت|دستبند|گشت انتظامی|ضابط قضایی/.test(t))return 'police';
+ if(/قاضی|دادرس|ریاست دادگاه|رئیس دادگاه|قاضی شعبه|قاضی پرونده|قاضی رسیدگی/.test(t))return 'judge';
+ if(/صدور رأی|صدور رای|دادنامه|رأی دادگاه|رای دادگاه|حکم قطعی|حکم برائت|حکم محکومیت|محکومیت|برائت|قرار نهایی|قرار منع تعقیب|قرار جلب|تجدیدنظر|فرجام خواهی|تأیید حکم|نقض حکم/.test(t))return 'verdict';
+ if(/جلسه رسیدگی|جلسه دادگاه|محاکمه|دادگاه کیفری|دادگاه حقوقی|دادگاه خانواده|دادگاه تجدیدنظر|شعبه دادگاه|دادگاه صلح|دادگاه انقلاب/.test(t))return 'courtroom';
  if(/اثر انگشت|جعل|امضا|انگشت|مهر|سند مجعول|دستکاری سند/.test(t))return 'signature';
- if(/ارث|وراث|میراث|ترکه|انحصار وراثت|تقسیم ماترک|وصیت/.test(t))return 'property';
- if(/سرقت|دزدی|ربایش|کیف قاپی/.test(t))return 'criminal';
- if(/کلاهبرداری|فریب|تحصیل مال نامشروع|پولشویی/.test(t))return 'criminal';
+ if(/ارث|وراث|میراث|ترکه|انحصار وراثت|تقسیم ماترک|وصیت/.test(t))return 'inheritance';
+ if(/سرقت|دزدی|ربایش|کیف قاپی/.test(t))return 'theft';
+ if(/کلاهبرداری|فریب|تحصیل مال نامشروع|پولشویی/.test(t))return 'fraud';
  if(/خودرو|ماشین|وسیله نقلیه|اتومبیل|رانندگی|خرید ماشین|فروش خودرو/.test(t))return 'car';
  if(/ملک|خانه|مسکن|زمین|سند|مالکیت|خرید و فروش ملک|آپارتمان|مغازه|عرصه|اعیان|ملکی|مستغلات/.test(t))return 'property';
  if(/قرارداد|مبایعه|تعهد|چک|معامله|اجاره|فسخ|قولنامه/.test(t))return 'contract';
  if(/خانواده|طلاق|مهریه|نفقه|حضانت|زوج|زوجه|ازدواج/.test(t))return 'family';
  if(/کیفری|جرم|ضرب|تهدید|متهم|مجازات/.test(t))return 'criminal';
- if(/دادگاه|قاضی|حکم|دادگستری|دادرسی|شکایت|دفاع|پرونده/.test(t))return 'court';
+ if(/دادگاه|دادرسی|شکایت|دفاع|پرونده/.test(t))return 'court';
  return 'justice';
 }
 const backgroundPhotoUrls={
+ judge:['https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1751367674327-21d8c2115f34?auto=format&fit=crop&w=900&q=82'],
+ verdict:['https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=82'],
+ courtroom:['https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1751367674327-21d8c2115f34?auto=format&fit=crop&w=900&q=82'],
  property:['https://images.unsplash.com/photo-1600585154340-be6161a56c0c?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=82'],
  contract:['https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=82'],
  court:['https://images.unsplash.com/photo-1751367674327-21d8c2115f34?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=900&q=82'],
