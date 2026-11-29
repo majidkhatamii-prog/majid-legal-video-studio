@@ -313,9 +313,18 @@ function draw(text,index,total,img,progress=1){
  ctx.save();ctx.textAlign='center';ctx.direction='rtl';
  ctx.fillStyle=p.gold;ctx.fillRect(105,105,510,3);ctx.fillRect(155,116,410,1);
  ctx.beginPath();ctx.arc(360,106,7,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=p.ink;ctx.font='700 28px Vazirmatn, IRANSans, Tahoma, sans-serif';ctx.fillText($('headline').value.trim()||'نکته حقوقی',360,174);
- ctx.fillStyle=p.gold;ctx.globalAlpha=.95;ctx.beginPath();ctx.roundRect(270,205,180,38,19);ctx.fill();
- ctx.globalAlpha=1;ctx.fillStyle=$('theme').value==='light'?'#fffdf8':'#101d35';ctx.font='700 16px Vazirmatn, IRANSans, Tahoma, sans-serif';ctx.fillText('نکته حقوقی',360,230);
+ const titleText=$('headline').value.trim()||'نکته حقوقی';
+ let titleLines=[],titleFont=28;
+ for(;titleFont>=10;titleFont-=2){
+  ctx.font='700 '+titleFont+'px Vazirmatn, IRANSans, Tahoma, sans-serif';
+  titleLines=wrap(titleText,590);
+  if(titleLines.length<=2)break;
+ }
+ ctx.fillStyle=p.ink;ctx.font='700 '+titleFont+'px Vazirmatn, IRANSans, Tahoma, sans-serif';
+ const titleLineHeight=Math.max(18,titleFont+7),titleStart=titleLines.length>1?158:174;
+ titleLines.forEach((line,i)=>ctx.fillText(line,360,titleStart+i*titleLineHeight));
+ ctx.fillStyle=p.gold;ctx.globalAlpha=.95;ctx.beginPath();ctx.roundRect(270,218,180,38,19);ctx.fill();
+ ctx.globalAlpha=1;ctx.fillStyle=$('theme').value==='light'?'#fffdf8':'#101d35';ctx.font='700 16px Vazirmatn, IRANSans, Tahoma, sans-serif';ctx.fillText('نکته حقوقی',360,243);
  ctx.restore();
  // Main content card with a richer layered border
  const cardY=300,cardH=660;
