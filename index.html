@@ -293,7 +293,7 @@ function foregroundSvg(kind,variant){
  // Paint individual vector parts with a full, coordinated palette rather than a two-colour gradient.
  const palette=['#247BA0','#70C1B3','#F25F5C','#F2C14E','#8E6CBB','#5B8E7D','#E07A5F'];
  let part=0;
- const art=raw.replace(/<(path|circle|rect|ellipse|polygon|polyline)\b([^>]*)>/g,(tag,attrs)=>{
+ const art=raw.replace(/<(path|circle|rect|ellipse|polygon|polyline)\b([^>]*)>/g,(match,element,attrs)=>{
   const color=palette[part++%palette.length];
   let a=attrs;
   if(/\bstroke="#f1d89c"/i.test(a))a=a.replace(/stroke="#f1d89c"/ig,'stroke="'+color+'"');
@@ -301,7 +301,7 @@ function foregroundSvg(kind,variant){
   if(/\bfill="none"/i.test(a)){}
   else if(/\bfill=/i.test(a))a=a.replace(/fill="[^"]*"/i,'fill="'+palette[(part+2)%palette.length]+'"');
   else a+=' fill="'+palette[(part+2)%palette.length]+'" fill-opacity=".28"';
-  return '<'+tag+a+'>';
+  return '<'+element+a+'>';
  });
  return '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">'+art+'</svg>';
 }
