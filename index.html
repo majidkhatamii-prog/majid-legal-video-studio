@@ -285,13 +285,12 @@ const foregroundVariants={
 function foregroundSvg(kind,variant){
  const bank=window.LEGAL_VECTOR_BANK||{};
  const assets=bank[kind]||bank.justice;
- if(assets&&assets.length){
-  const art=assets[((variant%assets.length)+assets.length)%assets.length];
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">'+art+'</svg>';
- }
  const fallback=(foregroundVariants[kind]||foregroundVariants.justice);
- const art=fallback[variant%fallback.length];
- return '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">'+art+'</svg>';
+ const raw=assets&&assets.length?assets[((variant%assets.length)+assets.length)%assets.length]:fallback[variant%fallback.length];
+ // Apply a coordinated multi-colour palette to the existing SVG artwork.
+ const art=raw.replace(/#f1d89c/gi,'url(#vectorStroke)').replace(/#c5a45b/gi,'url(#vectorFill)');
+ const defs='<defs><linearGradient id="vectorStroke" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17324d"/><stop offset=".48" stop-color="#278b83"/><stop offset=".78" stop-color="#c5a45b"/><stop offset="1" stop-color="#e7c77b"/></linearGradient><linearGradient id="vectorFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dcebe5"/><stop offset=".55" stop-color="#e4c77e"/><stop offset="1" stop-color="#b8d5d0"/></linearGradient></defs>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">'+defs+art+'</svg>';
 }
 function fallbackBackgroundSvg(kind,variant){
  const palettes=[['#152b3a','#3e6270','#101b29'],['#263746','#637a83','#152431'],['#182c35','#526b70','#0e2029']];
@@ -485,7 +484,7 @@ try{
    musicElement.loop=true;
    const musicSource=audioContext.createMediaElementSource(musicElement);
    musicGainNode=audioContext.createGain();
-   musicGainNode.gain.value=1.24;
+   musicGainNode.gain.value=.72;
    musicSource.connect(musicGainNode);
    musicGainNode.connect(audioDestination);
    musicElement.load();
@@ -511,8 +510,8 @@ try{
    });
   }
   if(musicGainNode&&narrationElement){
-   narrationElement.onplay=()=>musicGainNode.gain.setTargetAtTime(.78,audioContext.currentTime,.2);
-   narrationElement.onended=()=>musicGainNode.gain.setTargetAtTime(1.24,audioContext.currentTime,.35);
+   narrationElement.onplay=()=>musicGainNode.gain.setTargetAtTime(.22,audioContext.currentTime,.2);
+   narrationElement.onended=()=>musicGainNode.gain.setTargetAtTime(.72,audioContext.currentTime,.35);
   }
  }
 }catch(e){
@@ -539,7 +538,7 @@ for(let i=0;i<s.length;i++){
  if(voice){
   try{
    voice.pause();voice.currentTime=0;
-   if(musicGainNode)musicGainNode.gain.setTargetAtTime(.78,audioContext.currentTime,.2);
+   if(musicGainNode)musicGainNode.gain.setTargetAtTime(.22,audioContext.currentTime,.2);
    await Promise.race([voice.play(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('پخش گویندگی بیش از ۵ ثانیه شروع نشد.')),5000))]);
   }catch(playError){
    voice=null;
@@ -553,7 +552,7 @@ for(let i=0;i<s.length;i++){
   await new Promise(r=>requestAnimationFrame(r));
  }
  if(voice&&!voice.ended)voice.pause();
- if(voice&&musicGainNode)musicGainNode.gain.setTargetAtTime(1.24,audioContext.currentTime,.25);
+ if(voice&&musicGainNode)musicGainNode.gain.setTargetAtTime(.72,audioContext.currentTime,.25);
 }
 if(narrationElement){
  try{
