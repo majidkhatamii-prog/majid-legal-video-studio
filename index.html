@@ -197,8 +197,10 @@ const vectorBackgroundCache={},vectorForegroundCache={},photoBackgroundCache={};
 function sceneKind(text){
  const t=String(text||'').replace(/[\\s\\u200c]+/g,' ').toLowerCase();
  // Specific subjects first so a generic word cannot steal the scene category.
+ if(/تصادف|برخورد|تصادم|حادثه رانندگی|تصادف رانندگی/.test(t))return 'accident';
+ if(/پلیس|مامور انتظامی|مأمور انتظامی|نیروی انتظامی|کلانتری|بازداشت|دستبند|گشت انتظامی/.test(t))return 'police';
  if(/اثر انگشت|جعل|امضا|انگشت|مهر/.test(t))return 'signature';
- if(/خودرو|ماشین|وسیله نقلیه|تصادف|اتومبیل|رانندگی|خرید ماشین/.test(t))return 'car';
+ if(/خودرو|ماشین|وسیله نقلیه|اتومبیل|رانندگی|خرید ماشین/.test(t))return 'car';
  if(/ملک|خانه|مسکن|زمین|سند|مالکیت|خرید و فروش ملک|آپارتمان|مغازه|عرصه|اعیان|ارث|وراث|میراث|ملکی|مستغلات/.test(t))return 'property';
  if(/قرارداد|مبایعه|تعهد|چک|معامله|اجاره|فسخ|قولنامه/.test(t))return 'contract';
  if(/خانواده|طلاق|مهریه|نفقه|حضانت|زوج|زوجه|ازدواج/.test(t))return 'family';
@@ -246,6 +248,16 @@ const foregroundVariants={
  '<g stroke="#f1d89c" stroke-width="9" fill="none"><path d="M180 20l120 45v80q0 70-120 110Q60 215 60 145V65z"/><path d="M125 120h110M180 75v90"/></g>',
  '<g stroke="#f1d89c" stroke-width="9" fill="none"><circle cx="180" cy="120" r="85"/><path d="M120 65l120 110M240 65L120 175"/></g>',
  '<g stroke="#f1d89c" stroke-width="9" fill="none"><path d="M85 45h190v165H85z"/><path d="M120 90h120M120 130h120M120 170h80"/></g>'
+ ],
+ police:[
+ '<g stroke="#f1d89c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M180 35l82 28v58q0 55-82 91-82-36-82-91V63z" fill="#c5a45b" fill-opacity=".18"/><circle cx="180" cy="91" r="28"/><path d="M130 181q4-55 50-55t50 55M155 58l25-22 25 22M180 34v-12M145 88h70"/></g>',
+ '<g stroke="#f1d89c" stroke-width="8" stroke-linejoin="round" fill="none"><path d="M55 155l22-52q8-18 28-18h150q20 0 29 20l23 50v45H55z" fill="#c5a45b" fill-opacity=".18"/><path d="M110 86l-18 55h177l-22-55z"/><circle cx="112" cy="199" r="18"/><circle cx="250" cy="199" r="18"/><path d="M145 64h70M158 50h44v14h-44zM165 46v-14h30v14"/></g>',
+ '<g stroke="#f1d89c" stroke-width="8" stroke-linejoin="round" fill="none"><path d="M180 24l15 30 34 5-25 24 6 35-30-16-30 16 6-35-25-24 34-5z" fill="#c5a45b" fill-opacity=".2"/><path d="M75 145h210M105 145v65M255 145v65M85 210h190M145 145v-25h70v25"/></g>'
+ ],
+ accident:[
+ '<g stroke="#f1d89c" stroke-width="8" stroke-linejoin="round" fill="#c5a45b" fill-opacity=".16"><path d="M18 145l15-42q7-18 25-18h82q18 0 27 18l18 42v38H18z"/><path d="M55 87l-13 43h117l-18-43z" fill="none"/><circle cx="58" cy="185" r="16"/><circle cx="145" cy="185" r="16"/><path d="M188 145l15-42q7-18 25-18h82q18 0 27 18l18 42v38H188z"/><path d="M225 87l-13 43h117l-18-43z" fill="none"/><circle cx="228" cy="185" r="16"/><circle cx="315" cy="185" r="16"/></g><path d="M175 90l-12 23 20 5-15 24 30-32-20-5 12-15" fill="#f3c66b" stroke="#f1d89c" stroke-width="4"/>',
+ '<g stroke="#f1d89c" stroke-width="8" stroke-linejoin="round" fill="none"><path d="M12 150l20-48q8-18 25-18h82q18 0 27 18l15 48v35H12z" fill="#c5a45b" fill-opacity=".16"/><path d="M50 86l-14 48h118l-17-48z"/><circle cx="55" cy="186" r="16"/><circle cx="145" cy="186" r="16"/><path d="M205 150l20-48q8-18 25-18h82q18 0 27 18l-12 48v35H205z" fill="#c5a45b" fill-opacity=".16"/><path d="M244 86l-14 48h118l-17-48z"/><circle cx="250" cy="186" r="16"/><circle cx="340" cy="186" r="16"/></g><path d="M180 55l-12 20 20 9-18 19 30-17-18-10 13-21" stroke="#f1d89c" stroke-width="5" fill="#f1d89c"/>',
+ '<g stroke="#f1d89c" stroke-width="8" stroke-linejoin="round" fill="none"><path d="M22 160l18-48q8-18 25-18h72q18 0 27 18l16 48v30H22z" fill="#c5a45b" fill-opacity=".16"/><path d="M55 100l-12 42h116l-16-42z"/><circle cx="60" cy="190" r="15"/><circle cx="145" cy="190" r="15"/><path d="M190 160l18-48q8-18 25-18h72q18 0 27 18l-12 48v30H190z" fill="#c5a45b" fill-opacity=".16"/><path d="M225 100l-12 42h116l-16-42z"/><circle cx="230" cy="190" r="15"/><circle cx="315" cy="190" r="15"/></g><path d="M175 72l-13 22 21 6-18 22 30-20-19-8 12-22" fill="#f1d89c"/>'
  ],
  car:[
  '<g stroke="#f1d89c" stroke-width="9" stroke-linejoin="round" fill="#c5a45b" fill-opacity=".16"><path d="M55 155l20-62q8-22 32-22h105q22 0 35 22l35 62v50H55z"/><path d="M105 78l-22 65h195l-30-65z" fill="none"/><circle cx="112" cy="205" r="22"/><circle cx="255" cy="205" r="22"/></g>',
