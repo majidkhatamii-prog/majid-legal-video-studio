@@ -90,5 +90,104 @@
  fill('<circle cx="180" cy="65" r="30"/><circle cx="95" cy="125" r="25"/><circle cx="265" cy="125" r="25"/><path d="M130 220q0-75 50-75t50 75M20 220q0-60 75-60t75 60M190 220q0-60 75-60t75 60" fill="none"/>')
  ]
  };
+
+ // گسترش بانک: طرح‌های تکمیلی برای تنوع بیشتر و موضوعات تخصصی‌تر
+ const extraAssets={
+police:[
+  wrap('<path d="M180 25l85 30v65q0 65-85 105-85-40-85-105V55z"/><path d="M140 100h80M180 70v60M125 175q55-35 110 0"/>'),
+  fill('<path d="M70 70h220v145H70z"/><path d="M105 105h150M105 145h150M105 185h90" fill="none"/><path d="M180 20l25 30-25 30-25-30z"/>'),
+  wrap('<path d="M55 205h250M90 205V95h180v110M120 95V65h120v30"/><circle cx="180" cy="145" r="34"/><path d="M160 145l14 14 28-31"/>')
+ ],
+accident:[
+  wrap('<path d="M25 165l22-55q8-18 27-18h70q20 0 28 18l18 55v30H25zM195 165l22-55q8-18 27-18h70q20 0 28 18l-18 55v30H195z"/><circle cx="70" cy="198" r="16"/><circle cx="145" cy="198" r="16"/><circle cx="240" cy="198" r="16"/><circle cx="315" cy="198" r="16"/><path d="M180 35v45M158 57h44"/>'),
+  fill('<path d="M180 20l28 70 72 8-55 48 16 72-61-37-61 37 16-72-55-48 72-8z"/><path d="M180 90v55M155 120h50" fill="none"/>'),
+  wrap('<path d="M40 180h280M75 180l30-75h150l30 75"/><path d="M180 25l-22 45 32 12-30 45 58-60-34-12 18-30"/><circle cx="105" cy="185" r="17"/><circle cx="255" cy="185" r="17"/>')
+ ],
+car:[
+  wrap('<path d="M30 160l25-60q8-18 28-18h194q20 0 28 18l25 60v38H30z"/><path d="M90 85l-20 65h220l-25-65z"/><circle cx="95" cy="200" r="19"/><circle cx="265" cy="200" r="19"/>'),
+  fill('<path d="M40 130h280v85H40z"/><path d="M85 130l25-65h140l25 65z" fill="none"/><circle cx="100" cy="215" r="22"/><circle cx="260" cy="215" r="22"/>'),
+  wrap('<path d="M55 190h250M80 190l20-75h160l20 75"/><path d="M125 115V75h110v40M145 75V50h70v25"/><circle cx="110" cy="195" r="16"/><circle cx="250" cy="195" r="16"/>')
+ ],
+property:[
+  wrap('<path d="M25 115L180 20l155 95M55 100v125h250V100M145 225v-85h70v85"/><path d="M85 125h42v42H85zM235 125h42v42h-42z"/>'),
+  fill('<path d="M60 35h240v185H60z"/><path d="M100 80h160M100 120h160M100 160h95" fill="none"/><path d="M180 15l25 20-25 20-25-20z"/>'),
+  wrap('<path d="M45 210h270M70 210V90h220v120M100 90l80-60 80 60"/><path d="M115 125h45v45h-45zM200 125h45v45h-45z"/>')
+ ],
+contract:[
+  wrap('<path d="M75 25h165l45 45v165H75zM240 25v45h45"/><path d="M110 105h140M110 140h140M110 175h100M110 205q40-30 75 0t60-5"/>'),
+  fill('<rect x="55" y="40" width="250" height="175" rx="14"/><path d="M95 85h170M95 120h170M95 155h95" fill="none"/><path d="M210 175l20 20 42-48" fill="none"/>'),
+  wrap('<path d="M65 55h230v150H65z"/><path d="M105 95h150M105 130h150M105 165h85"/><path d="M95 25l85 30 85-30"/>')
+ ],
+signature:[
+  wrap('<path d="M65 35h230v180H65z"/><path d="M100 85h160M100 120h160M100 155h100"/><path d="M105 190q35-45 65-5t55-20 35-3"/>'),
+  fill('<path d="M230 25l38 38-145 145-58 18 20-58z"/><path d="M90 205l-25 20 58-17" fill="none"/>'),
+  wrap('<circle cx="180" cy="120" r="95" stroke-dasharray="9 9"/><path d="M105 145q30-65 60-20t55-20 35 15"/>')
+ ],
+court:[
+  wrap('<path d="M25 215h310M55 215V95h250v120M80 95l100-70 100 70"/><path d="M110 125h140M110 165h140"/>'),
+  fill('<path d="M45 80l135-60 135 60z"/><path d="M65 95v115M135 95v115M225 95v115M295 95v115M45 215h270" fill="none"/>'),
+  wrap('<path d="M180 20v190M85 65h190M180 65l-80 55M180 65l80 55"/><path d="M60 120l-35 65h70zM300 120l-35 65h70z"/>')
+ ],
+justice:[
+  wrap('<path d="M180 20v195M70 70h220M180 70l-75 55M180 70l75 55"/><path d="M65 125l-40 65h80zM295 125l-40 65h80zM30 195h70M260 195h70"/>'),
+  fill('<path d="M180 20l115 65v95l-115 55L65 180V85z"/><path d="M120 130l40 40 85-95" fill="none"/>'),
+  wrap('<circle cx="180" cy="120" r="92"/><path d="M180 28v184M88 120h184M115 55l130 130M245 55L115 185"/>')
+ ],
+family:[
+  wrap('<circle cx="180" cy="65" r="30"/><circle cx="95" cy="105" r="23"/><circle cx="265" cy="105" r="23"/><path d="M125 220q0-90 55-90t55 90M20 220q0-65 75-65t75 65M190 220q0-65 75-65t75 65"/>'),
+  fill('<path d="M180 55c-60-65-135 10 0 125 135-115 60-190 0-125z"/><path d="M55 220q125-85 250 0" fill="none"/>'),
+  wrap('<path d="M45 55h270v165H45z"/><path d="M85 100h190M85 140h190M85 180h110"/><circle cx="180" cy="35" r="14"/>')
+ ],
+criminal:[
+  wrap('<path d="M180 20l110 42v78q0 65-110 105Q70 205 70 140V62z"/><path d="M125 110h110M180 75v75"/>'),
+  fill('<path d="M75 45h210v175H75z"/><path d="M110 90h140M110 130h140M110 170h95" fill="none"/><path d="M180 20v25"/>'),
+  wrap('<circle cx="180" cy="90" r="55"/><path d="M140 90h80M180 50v80M100 165l-35 55M260 165l35 55"/>')
+ ],
+theft:[
+  wrap('<path d="M90 90q0-70 90-70t90 70v125H90z"/><path d="M135 105h90M135 145h90M180 105v40"/>'),
+  fill('<path d="M65 55h230v165H65z"/><path d="M105 95h150M105 135h150M105 175h100" fill="none"/><path d="M140 25h80v30"/>'),
+  wrap('<path d="M55 205l25-120 100-55 100 55 25 120z"/><path d="M125 115h110M145 155h70"/>')
+ ],
+fraud:[
+  wrap('<path d="M65 35h230v180H65z"/><path d="M105 80h150M105 120h150M105 160h95"/><path d="M215 165l22 22 48-55"/>'),
+  fill('<circle cx="180" cy="120" r="90"/><path d="M125 65l110 110M235 65L125 175" fill="none"/>'),
+  wrap('<path d="M80 40h200v175H80z"/><path d="M110 85h140M110 125h140M110 165h80"/><path d="M250 25l30 30"/>')
+ ],
+evidence:[
+  wrap('<path d="M55 35h250v180H55z"/><circle cx="135" cy="105" r="35"/><path d="M190 85h75M190 120h75M95 175h170"/>'),
+  fill('<path d="M180 20l95 45v65q0 65-95 95-95-30-95-95V65z"/><circle cx="180" cy="120" r="34" fill="none"/><path d="M180 86v68M146 120h68" fill="none"/>'),
+  wrap('<circle cx="140" cy="105" r="45"/><path d="M175 140l70 70M105 105h70M140 70v70"/><path d="M230 35h75v65h-75z"/>')
+ ],
+inheritance:[
+  wrap('<path d="M30 110L180 20l150 90M55 100v125h250V100M145 225v-85h70v85"/><circle cx="100" cy="145" r="17"/><circle cx="260" cy="145" r="17"/>'),
+  fill('<path d="M180 20l110 65v100l-110 45L70 185V85z"/><path d="M125 130l35 35 75-85" fill="none"/>,
+  wrap('<circle cx="180" cy="65" r="28"/><circle cx="95" cy="125" r="23"/><circle cx="265" cy="125" r="23"/><path d="M130 220q0-75 50-75t50 75M20 220q0-60 75-60t75 60M190 220q0-60 75-60t75 60"/>')
+ ],
+judge:[
+  wrap('<path d="M180 25v65M135 90h90M145 90l-30 35h60zM215 90l-30 35h60z"/><path d="M90 210h180M115 180h130v30H115zM135 155h90v25h-90z"/><circle cx="180" cy="55" r="22"/>'),
+  fill('<path d="M90 95h180v110H90z"/><circle cx="180" cy="65" r="34"/><path d="M125 155h110M145 185h70" fill="none"/><path d="M155 20h50v18h-50z"/>'),
+  wrap('<path d="M180 20l55 25-15 35-55-25zM125 85l55 25-15 35-55-25z"/><path d="M95 180h170M115 155h130v25H115zM180 145v-35"/>'),
+  fill('<path d="M65 205h230v-35H65z"/><circle cx="180" cy="85" r="38"/><path d="M110 165q5-55 70-55t70 55" fill="none"/><path d="M140 35h80v15h-80z"/>'),
+  wrap('<path d="M65 215h230M90 215v-40h180v40M115 175v-35h130v35"/><circle cx="180" cy="75" r="34"/><path d="M145 75h70M180 41v68"/>,
+  fill('<path d="M180 18l35 40-35 40-35-40z"/><path d="M80 130h200v85H80z"/><path d="M115 160h130M115 190h90" fill="none"/>')
+ ],
+verdict:[
+  wrap('<path d="M85 20h155l40 40v175H85zM240 20v40h40"/><path d="M115 95h135M115 130h135M115 165h85"/><path d="M120 195l22 20 48-48"/>'),
+  fill('<path d="M180 20l115 65v95l-115 55L65 180V85z"/><path d="M120 130l40 40 85-95" fill="none"/>'),
+  wrap('<path d="M80 30h200v180H80z"/><path d="M110 75h140M110 110h140M110 145h90"/><circle cx="235" cy="175" r="28"/><path d="M220 175l12 12 22-26"/>'),
+  fill('<path d="M100 30h160v180H100z"/><path d="M130 75h100M130 110h100M130 145h60" fill="none"/><path d="M145 175l20 20 45-50" fill="none"/>,
+  wrap('<path d="M65 45h230v160H65z"/><path d="M100 85h160M100 120h160M100 155h90"/><path d="M220 175l18 18 38-42"/>,
+  fill('<circle cx="180" cy="120" r="90"/><path d="M130 120l35 35 70-80" fill="none"/><path d="M180 25v-15"/>')
+ ],
+courtroom:[
+  wrap('<path d="M25 210h310M50 210V65h260v145M50 65l130-45 130 45"/><path d="M115 95h130v55H115zM145 150v60M215 150v60"/><circle cx="180" cy="120" r="18"/>'),
+  fill('<path d="M45 75h270v140H45z"/><path d="M75 105h210v25H75zM105 145h150v25H105z"/><circle cx="180" cy="50" r="25"/>'),
+  wrap('<path d="M180 20v55M100 75h160M180 75l-70 50M180 75l70 50"/><path d="M75 125l-30 50h60zM285 125l-30 50h60z"/><path d="M40 205h280M70 205v-25h220v25"/>,
+  fill('<path d="M55 35h250v180H55z"/><path d="M90 75h180M90 115h180M90 155h100" fill="none"/><circle cx="180" cy="25" r="14"/>,
+  wrap('<path d="M35 215h290M65 215v-75h90v75M205 215v-75h90v75"/><circle cx="180" cy="65" r="30"/><path d="M130 125q50-55 100 0"/>,
+  fill('<path d="M40 205h280V80H40z"/><path d="M75 110h210M75 145h210M75 180h110" fill="none"/><path d="M180 20l50 40-50 40-50-40z"/>
+ ]
+ };
+ Object.keys(extraAssets).forEach(kind=>{ if(!bank[kind])bank[kind]=[]; bank[kind].push(...extraAssets[kind]); });
  window.LEGAL_VECTOR_BANK=bank;
 })();
