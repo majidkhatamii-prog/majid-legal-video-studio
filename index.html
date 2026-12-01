@@ -474,26 +474,36 @@ async function convertLastWebmToMp4(automatic=false){
      import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js'),
      import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js')
     ]);
-    const engine=new FFmpeg();
-    engine.on('progress',({progress})=>{$('status').textContent='در حال تبدیل به MP4: '+Math.round((progress||0)*100)+'٪';});
-    const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
-    const coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');
-    const wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');
-    // Use the package's own module worker. Its relative imports (const.js/errors.js)
-    // must resolve against the CDN module URL, not a temporary blob URL.
-    try{
-     $('status').textContent='در حال راه‌اندازی موتور تبدیل MP4؛ دریافت فایل‌های لازم ممکن است کمی طول بکشد...';
-     diagnosticLog('MP4','شروع بارگذاری کتابخانه و فایل‌های موتور تبدیل؛ Worker از مسیر هم‌دامنه GitHub Pages بارگذاری می‌شود.');
-     let loadTimer;
+    const workerURL=new URL('./ffmpeg-worker.js',location.href).href;
+    const bases=[
+     'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd',
+     'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd'
+    ];
+    let lastLoadError=null;
+    for(const base of bases){
+     const engine=new FFmpeg();
+     engine.on('progress',({progress})=>{$('status').textContent='در حال تبدیل به MP4: '+Math.round((progress||0)*100)+'٪';});
      try{
-      await Promise.race([
-       engine.load({coreURL,wasmURL,classWorkerURL:new URL('./ffmpeg-worker.js',location.href).href}),
-       new Promise((_,reject)=>{loadTimer=setTimeout(()=>reject(new Error('راه‌اندازی موتور تبدیل پس از ۹۰ ثانیه پاسخ نداد؛ دریافت فایل‌های موتور یا اجرای Worker متوقف شده است.')),90000)})
-      ]);
-     }finally{clearTimeout(loadTimer)}
-     diagnosticLog('MP4','موتور تبدیل با موفقیت راه‌اندازی شد.');
-    }catch(loadError){engine.terminate();throw loadError}
-    return engine;
+      $('status').textContent='در حال دریافت موتور تبدیل MP4...';
+      diagnosticLog('MP4','آزمایش دریافت فایل‌های موتور از: '+base);
+      const coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');
+      const wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');
+      let loadTimer;
+      try{
+       await Promise.race([
+        engine.load({coreURL,wasmURL,classWorkerURL:workerURL}),
+        new Promise((_,reject)=>{loadTimer=setTimeout(()=>reject(new Error('راه‌اندازی موتور پس از ۹۰ ثانیه پاسخ نداد.')),90000)})
+       ]);
+      }finally{clearTimeout(loadTimer)}
+      diagnosticLog('MP4','موتور تبدیل با موفقیت از این منبع بارگذاری شد: '+base);
+      return engine;
+     }catch(loadError){
+      lastLoadError=loadError;
+      diagnosticLog('خطا','بارگذاری موتور از '+base+' ناموفق بود: '+(loadError.stack||loadError.message||loadError));
+      try{engine.terminate()}catch(ignore){}
+     }
+    }
+    throw new Error('بارگذاری ffmpeg-core.js از هر دو منبع ناموفق بود. آخرین خطا: '+(lastLoadError?.message||lastLoadError||'نامشخص'));
    })();
    try{ffmpegInstance=await ffmpegLoading}catch(loadError){ffmpegLoading=null;throw loadError}
   }
