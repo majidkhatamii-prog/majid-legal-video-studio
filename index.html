@@ -29,7 +29,7 @@ details.ui-section>summary::-webkit-details-marker{display:none}
 details.ui-section>summary:after{content:'＋';margin-right:auto;color:#98783c;font-size:18px}
 details.ui-section[open]>summary:after{content:'−'}
 details.ui-section>.ui-section-body{padding:5px 13px 13px}
-#studioToolbar{position:sticky;bottom:10px;z-index:20;max-width:1180px;margin:0 auto 16px;padding:10px 14px;background:#101d35f2;backdrop-filter:blur(12px);border:1px solid #c7a45e88;border-radius:16px;box-shadow:0 12px 35px #101d3540;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#studioToolbar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(calc(100% - 32px),1180px);z-index:20;margin:0;padding:10px 14px;background:#101d35f2;backdrop-filter:blur(12px);border:1px solid #c7a45e88;border-radius:16px;box-shadow:0 12px 35px #101d3540;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 #studioToolbar button{margin:0;min-width:120px}
 #studioToolbar #previewBtn{background:#eee9dd;color:#263650;box-shadow:none}
 #studioToolbar #renderBtn{background:linear-gradient(135deg,#176447,#21815b)}
@@ -38,7 +38,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 #studioToolbar button:disabled{opacity:.45}
 #studioToolbarStatus{color:#fff;font-size:12px;min-width:100%;text-align:center;line-height:1.7}
 #download,#mp4Download,#downloadVideoBtn{display:none!important}
-@media(max-width:780px){main{margin:14px auto;gap:14px}.panel:nth-child(2){position:static}#studioToolbar{position:sticky;bottom:6px;margin:0 8px 8px;padding:8px;gap:6px}#studioToolbar button{flex:1;min-width:calc(50% - 8px);padding:10px 8px;font-size:12px}}
+@media(max-width:780px){main{margin:14px auto 110px;gap:14px}.panel:nth-child(2){position:static}#studioToolbar{left:8px;right:8px;bottom:6px;transform:none;width:auto;margin:0;padding:8px;gap:6px}#studioToolbar button{flex:1;min-width:calc(50% - 8px);padding:10px 8px;font-size:12px}}
 
 </style>
 </head>
@@ -80,7 +80,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 </div>
 <button id="previewBtn">پیش‌نمایش</button><button id="renderBtn">ساخت ویدئو</button><button type="button" class="alt" id="convertMp4Btn" disabled>تبدیل به MP4</button>
 <div class="status" id="status" role="status">آماده دریافت سناریو.</div>
-<details class="diagnostic-box" id="diagnosticPanel" open><summary>گزارش خطاها و وضعیت تصاویر و تبدیل MP4</summary><p class="hint">اگر تصویر پس‌زمینه بارگذاری نشود یا تبدیل MP4 متوقف شود، جزئیات فنی اینجا ثبت می‌شود. متن این کادر را برای بررسی بفرست.</p><div class="diagnostic-actions"><button type="button" class="alt" id="copyDiagnostics">کپی گزارش خطاها</button><button type="button" class="alt" id="clearDiagnostics">پاک‌کردن گزارش</button></div><pre id="diagnosticLog" class="diagnostic-log">گزارشی ثبت نشده است.</pre></details>
+<details class="diagnostic-box" id="diagnosticPanel"><summary>گزارش خطاها و وضعیت تصاویر و تبدیل MP4</summary><p class="hint">اگر تصویر پس‌زمینه بارگذاری نشود یا تبدیل MP4 متوقف شود، جزئیات فنی اینجا ثبت می‌شود. متن این کادر را برای بررسی بفرست.</p><div class="diagnostic-actions"><button type="button" class="alt" id="copyDiagnostics">کپی گزارش خطاها</button><button type="button" class="alt" id="clearDiagnostics">پاک‌کردن گزارش</button></div><pre id="diagnosticLog" class="diagnostic-log">گزارشی ثبت نشده است.</pre></details>
 <div class="note"><strong>نکته:</strong> برای گویندگی خودکار باید اتصال محلی Sedabot برقرار باشد. در غیر این صورت می‌توانی فایل WAV یا MP3 آماده بارگذاری کنی.</div><p class="hint">پس از پایان ساخت ویدئو، دکمه «تبدیل به MP4» فعال می‌شود. برای دریافت نسخه مناسب استوری، همان دکمه را بزن.</p>
 </section>
 <section class="panel">
