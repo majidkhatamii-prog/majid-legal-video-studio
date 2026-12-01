@@ -488,10 +488,13 @@ async function convertLastWebmToMp4(automatic=false){
       diagnosticLog('MP4','آزمایش دریافت فایل‌های موتور از: '+base);
       const coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');
       const wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');
+      // The UMD core loads its companion worker separately. Give it an explicit
+      // blob URL too, otherwise a blob-based core script cannot resolve it reliably.
+      const coreWorkerURL=await toBlobURL(base+'/ffmpeg-core.worker.js','text/javascript');
       let loadTimer;
       try{
        await Promise.race([
-        engine.load({coreURL,wasmURL,classWorkerURL:workerURL}),
+        engine.load({coreURL,wasmURL,workerURL:coreWorkerURL,classWorkerURL:workerURL}),
         new Promise((_,reject)=>{loadTimer=setTimeout(()=>reject(new Error('راه‌اندازی موتور پس از ۹۰ ثانیه پاسخ نداد.')),90000)})
        ]);
       }finally{clearTimeout(loadTimer)}
