@@ -55,7 +55,7 @@ footer{text-align:center;color:#77808d;font-size:11px;padding:14px 15px 28px}.no
 <div id="musicUploadWrap" hidden><label for="music">انتخاب فایل موسیقی از کامپیوتر</label><input id="music" type="file" accept="audio/*"><button type="button" class="alt" id="clearUploadedMusic">حذف فایل انتخاب‌شده</button></div>
 <p class="hint">کتابخانه آنلاین از فایل‌های آزاد Wikimedia Commons استفاده می‌کند. نام سازنده و مجوز هر آهنگ نمایش داده می‌شود؛ موارد دارای مجوز غیرتجاری یا نامشخص فیلتر می‌شوند.</p>
 <label for="signatureLine">متن دلخواه زیر نام مجید خاتمی (اختیاری)</label><input id="signatureLine" value="خدمات حقوقی و مشاوره در شهرضا" placeholder="مثلاً کارآموز وکالت یا هر عبارت دلخواه"><div class="row">
-<div><label for="duration">مدت هر صحنه</label><select id="duration"><option value="7" selected>۷ ثانیه</option><option value="10">۱۰ ثانیه</option><option value="15">۱۵ ثانیه</option></select></div>
+<div><label>تعویض خودکار اسلاید</label><div class="hint">هر اسلاید پس از پایان واقعی گویندگی خودش به اسلاید بعدی می‌رود؛ زمان ثابت ندارد.</div></div>
 <div><label for="theme">قالب گرافیکی</label><select id="theme"><option value="classic">سرمه‌ای و طلایی</option><option value="light">روشن و رسمی</option><option value="minimal">مینیمال تیره</option><option value="cinema">سینمایی سرمه‌ای</option></select></div>
 </div>
 <button id="previewBtn">پیش‌نمایش</button><button id="renderBtn">ساخت ویدئو</button><button type="button" class="alt" id="convertMp4Btn" disabled>تبدیل به MP4</button>
@@ -417,8 +417,8 @@ async function loadImages(){
   }catch(e){URL.revokeObjectURL(u);console.warn('تصویر رد شد:',f.name,e.message)}
  }
 }
-function stop(){if(timer){clearInterval(timer);timer=null}$('stopBtn').disabled=true}
-async function play(){try{stop();$('status').textContent='در حال آماده‌سازی پیش‌نمایش...';await loadImages();const s=scenes();if(!s.length){$('status').textContent='ابتدا سناریو را وارد کنید.';return}await preloadVectorArt(s);let i=0;const d=Number($('duration').value)*1000;draw(s[0],0,s.length,sceneImage(s[0],0));timer=setInterval(()=>{i=(i+1)%s.length;draw(s[i],i,s.length,sceneImage(s[i],i))},d);$('stopBtn').disabled=false;$('status').textContent='پیش‌نمایش در حال پخش است.'}catch(e){stop();$('status').textContent='خطا در پیش‌نمایش: '+(e.message||e)}}
+function stop(){if(timer){if(typeof timer.stop==='function')timer.stop();else clearInterval(timer);timer=null}$('stopBtn').disabled=true}
+async function play(){try{stop();$('status').textContent='در حال آماده‌سازی پیش‌نمایش...';await loadImages();const s=scenes();if(!s.length){$('status').textContent='ابتدا سناریو را وارد کنید.';return}await preloadVectorArt(s);let previewVoices=[];if($('autoNarration').checked&&localTtsConnected){$('status').textContent='در حال ساخت گویندگی هر اسلاید برای پیش‌نمایش...';for(let i=0;i<s.length;i++)previewVoices.push(await synthesizeLocal(s[i]));}let stopped=false;timer={stop:()=>{stopped=true}};$('stopBtn').disabled=false;$('status').textContent='پیش‌نمایش خودکار بر اساس پایان گویندگی در حال پخش است.';for(let i=0;i<s.length&&!stopped;i++){let audio=null,audioUrl=null,start=performance.now();if(previewVoices[i]){audioUrl=URL.createObjectURL(previewVoices[i]);audio=new Audio(audioUrl);try{await audio.play()}catch(e){audio=null}}const knownDuration=audio&&Number.isFinite(audio.duration)&&audio.duration>0?audio.duration*1000:Math.max(2200,s[i].trim().split(/\\s+/).length*380);while(!stopped&&(audio?!audio.ended&&performance.now()-start<knownDuration+2500:performance.now()-start<knownDuration)){const elapsed=performance.now()-start;draw(s[i],i,s.length,sceneImage(s[i],i),Math.min(1,elapsed/knownDuration));await new Promise(resolve=>requestAnimationFrame(resolve));}if(audio){audio.pause();audio.src='';}if(audioUrl)URL.revokeObjectURL(audioUrl);}stop();if(!stopped)$('status').textContent='پیش‌نمایش تمام شد.';}catch(e){stop();$('status').textContent='خطا در پیش‌نمایش: '+(e.message||e)}}
 $('previewBtn').onclick=()=>{play().catch(e=>{$('status').textContent='خطا در پیش‌نمایش: '+(e.message||e)})};$('stopBtn').onclick=()=>{stop();$('status').textContent='پیش‌نمایش متوقف شد.'};$('downloadVideoBtn').onclick=()=>{const link=$('download');if(link.href){link.click()}else{$('status').textContent='هنوز ویدئویی آماده دانلود نیست.'}};
 let lastWebmBlob=null,lastMp4Url=null,ffmpegInstance=null,ffmpegLoading=null;
 $('convertMp4Btn').onclick=async()=>{
@@ -529,9 +529,8 @@ let recorder;const mimeCandidates=['video/webm;codecs=vp9,opus','video/webm;code
 recorder.onerror=e=>{$('status').textContent='خطای ضبط ویدئو: '+(e.error?.message||'خطای MediaRecorder');rendering=false;$('renderBtn').disabled=false};
 recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
 recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});if(!blob.size){$('status').textContent='فایل ویدئو خالی ساخته شد؛ دوباره با Chrome یا Edge امتحان کن.';rendering=false;$('renderBtn').disabled=false;return}lastWebmBlob=blob;$('convertMp4Btn').hidden=false;$('convertMp4Btn').disabled=false;$('convertMp4Btn').textContent='تبدیل به MP4';$('mp4Download').hidden=true;const url=URL.createObjectURL(blob);$('download').href=url;$('download').hidden=false;$('downloadVideoBtn').hidden=false;$('status').textContent='ویدئو آماده شد ('+Math.round(blob.size/1024/1024*10)/10+' مگابایت). برای ذخیره روی «دانلود ویدئو» بزن.';rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(musicElement){musicElement.pause();musicElement.src='';}if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);if(narrationElement){narrationElement.pause();narrationElement.src='';}voiceElements.forEach(el=>{el.pause();if(el.src)URL.revokeObjectURL(el.src)});if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}});musicNodes=[];if(audioContext)audioContext.close();if(narrationUrl)URL.revokeObjectURL(narrationUrl)};
-recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.warn('AudioContext resume:',e));musicElement.play().then(()=>{$('status').textContent='موسیقی وصل شد؛ در حال ضبط ویدئو...'}).catch(e=>{$('status').textContent='موسیقی پخش نشد؛ ساخت ویدئو بدون موسیقی ادامه دارد: '+e.message;});}const per=Number($('duration').value)*1000;
-for(let i=0;i<s.length;i++){
- $('status').textContent='در حال ساخت صحنه '+(i+1)+' از '+s.length+' با مدت '+$('duration').value+' ثانیه...';
+recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.warn('AudioContext resume:',e));musicElement.play().then(()=>{$('status').textContent='موسیقی وصل شد؛ در حال ضبط ویدئو...'}).catch(e=>{$('status').textContent='موسیقی پخش نشد؛ ساخت ویدئو بدون موسیقی ادامه دارد: '+e.message;});}for(let i=0;i<s.length;i++){
+ $('status').textContent='در حال پخش و ضبط گویندگی اسلاید '+(i+1)+' از '+s.length+'؛ اسلاید بعدی پس از پایان صدا نمایش داده می‌شود.';
  const img=sceneImage(s[i],i);
  let voice=voiceElements[i]||null;
  const start=performance.now();
@@ -542,14 +541,15 @@ for(let i=0;i<s.length;i++){
    await Promise.race([voice.play(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('پخش گویندگی بیش از ۵ ثانیه شروع نشد.')),5000))]);
   }catch(playError){
    voice=null;
-   $('status').textContent='گویندگی اسلاید '+(i+1)+' پخش نشد؛ ادامه ویدئو بدون توقف انجام می‌شود.';
+   $('status').textContent='گویندگی اسلاید '+(i+1)+' پخش نشد؛ مدت نمایش بر اساس طول متن تنظیم می‌شود.';
   }
  }
- const voiceLimit=voice&&Number.isFinite(voice.duration)&&voice.duration>0?Math.min(180000,voice.duration*1000+1800):Math.max(per,30000);
- while(performance.now()-start<per||(voice&&!voice.ended&&performance.now()-start<voiceLimit)){
-  const progress=Math.min(1,(performance.now()-start)/per);
-  draw(s[i],i,s.length,img,progress);
-  await new Promise(r=>requestAnimationFrame(r));
+ const fallbackDuration=Math.max(2200,Math.min(30000,s[i].trim().split(/\\s+/).length*380));
+ const voiceDuration=voice&&Number.isFinite(voice.duration)&&voice.duration>0?Math.min(180000,voice.duration*1000+1800):fallbackDuration;
+ while(voice?!voice.ended&&performance.now()-start<voiceDuration:performance.now()-start<voiceDuration){
+  const elapsed=performance.now()-start;
+  draw(s[i],i,s.length,img,Math.min(1,elapsed/voiceDuration));
+  await new Promise(resolve=>requestAnimationFrame(resolve));
  }
  if(voice&&!voice.ended)voice.pause();
  if(voice&&musicGainNode)musicGainNode.gain.setTargetAtTime(.72,audioContext.currentTime,.25);
