@@ -313,25 +313,34 @@ function cacheVectorImage(cache,key,svg){
 }
 function cachePhoto(key,url){
  if(photoBackgroundCache[key])return Promise.resolve(photoBackgroundCache[key]);
- return new Promise(resolve=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{photoBackgroundCache[key]=im;resolve(im)};im.onerror=()=>resolve(null);im.src=url});
+ return new Promise(resolve=>{
+  const im=new Image();let settled=false;
+  const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);if(value)photoBackgroundCache[key]=value;resolve(value||null)};
+  const timer=setTimeout(()=>finish(null),9000);
+  im.crossOrigin='anonymous';im.onload=()=>finish(im);im.onerror=()=>finish(null);im.src=url;
+ });
 }
 async function preloadVectorArt(sceneList){
  const total=sceneList.length;
  for(let index=0;index<total;index++){
   const kind=sceneKind(sceneList[index]),key=kind+'-'+index;
-  if($('status'))$('status').textContent='در حال انتخاب تصویر پس‌زمینه از بانک گسترده تصاویر متناسب با موضوع برای اسلاید '+(index+1)+' از '+total+'...';
+  if($('status'))$('status').textContent='در حال بارگذاری تصویر پس‌زمینه متناسب با اسلاید '+(index+1)+' از '+total+'...';
   const vectorCount=(window.LEGAL_VECTOR_BANK&&window.LEGAL_VECTOR_BANK[kind]&&window.LEGAL_VECTOR_BANK[kind].length)||3;
   await cacheVectorImage(vectorForegroundCache,key,foregroundSvg(kind,(index+1)%vectorCount));
-  if(!loadedImages.length){
-   const photos=backgroundPhotoUrls[kind]||backgroundPhotoUrls.justice;
-   const photoUrl=photos[(index*3+Math.floor(index/2)+Math.floor(Math.random()*photos.length))%photos.length];
-   await cachePhoto('auto-'+index,photoUrl);
+  const preferred=backgroundPhotoUrls[kind]||backgroundPhotoUrls.justice;
+  const fallback=backgroundPhotoUrls.justice||[];
+  const candidates=[...preferred,...fallback].filter((url,i,arr)=>arr.indexOf(url)===i);
+  const offset=(index*2+Math.floor(Math.random()*candidates.length))%candidates.length;
+  const ordered=[...candidates.slice(offset),...candidates.slice(0,offset)];
+  let photo=null;
+  for(let attempt=0;attempt<ordered.length&&!photo;attempt++){
+   photo=await cachePhoto('auto-'+index,ordered[attempt]);
   }
+  if(!photo&&loadedImages[index%Math.max(1,loadedImages.length)])photo=loadedImages[index%loadedImages.length];
  }
 }
 function sceneImage(scene,index){
- if(loadedImages.length)return loadedImages[index%loadedImages.length];
- return photoBackgroundCache['auto-'+index]||null;
+ return photoBackgroundCache['auto-'+index]||loadedImages[index%Math.max(1,loadedImages.length)]||null;
 }
 function foregroundImage(scene,index){return vectorForegroundCache[sceneKind(scene)+'-'+index]||null}
 
@@ -441,7 +450,12 @@ async function convertLastWebmToMp4(automatic=false){
     const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
     const coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');
     const wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');
-    await engine.load({coreURL,wasmURL});
+    // FFmpeg 0.12 launches its own module worker. Wrap the CDN worker in a same-origin Blob URL.
+    const remoteWorker='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js';
+    const workerBootstrap='import('+JSON.stringify(remoteWorker)+').catch(error=>{self.postMessage({type:"ERROR",data:String(error)})});';
+    const classWorkerURL=URL.createObjectURL(new Blob([workerBootstrap],{type:'text/javascript'}));
+    try{await engine.load({coreURL,wasmURL,classWorkerURL})}
+    finally{URL.revokeObjectURL(classWorkerURL)}
     return engine;
    })();
    try{ffmpegInstance=await ffmpegLoading}catch(loadError){ffmpegLoading=null;throw loadError}
