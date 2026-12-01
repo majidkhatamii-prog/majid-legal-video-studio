@@ -40,6 +40,20 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 #download,#mp4Download,#downloadVideoBtn{display:none!important}
 @media(max-width:780px){main{margin:14px auto 110px;gap:14px}.panel:nth-child(2){position:static}#studioToolbar{left:8px;right:8px;bottom:6px;transform:none;width:auto;margin:0;padding:8px;gap:6px}#studioToolbar button{flex:1;min-width:calc(50% - 8px);padding:10px 8px;font-size:12px}}
 
+
+/* جمع‌وجور کردن کنترل‌های گویندگی */
+.ui-section{margin:8px 0!important}
+.ui-section>summary{padding:10px 12px!important;font-size:13px}
+.ui-section>.ui-section-body{padding:3px 10px 10px!important}
+#localTtsPanel{padding:9px 10px;margin-top:6px}
+#localTtsPanel label{margin:9px 0 5px;font-size:12px}
+#localTtsPanel button{padding:8px 11px;margin:8px 4px 0 0;font-size:12px}
+#localTtsPanel .hint{margin:5px 0;font-size:11px;line-height:1.75}
+#localTtsPanel .status{margin-top:7px;padding:7px 9px;min-height:0;font-size:12px}
+#localTtsPanel select,#localTtsPanel input[type=range]{padding:8px 10px}
+.voice-action-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.voice-action-row button{margin:8px 0 0!important}
+#localAudioPreview{max-height:38px}
 </style>
 </head>
 <body>
@@ -54,8 +68,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 وضعیت ثبتی و مالکیت ملک را بررسی کنید.
 مبایعه‌نامه باید دقیق و بدون ابهام تنظیم شود.
 برای پیشگیری از اختلاف، پیش از امضا مشاوره حقوقی بگیرید.</textarea>
-<label for="images">تصاویر دلخواه (اختیاری)</label><input id="images" type="file" accept="image/*" multiple><div id="imageOrder" class="image-order" aria-live="polite"></div>
-<p class="hint">اگر تعداد تصاویر کمتر از صحنه‌ها باشد، تصاویر به ترتیب تکرار می‌شوند. در صورت نداشتن تصویر، پس‌زمینه گرافیکی ساخته می‌شود.</p>
+
 
 <div class="note" id="localTtsPanel">
 <strong>گویندگی فارسی خودکار با Sedabot روی همین کامپیوتر</strong>
@@ -66,11 +79,13 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 <label for="localSpeed">سرعت گویندگی: <span id="localSpeedValue">۱٫۲</span></label>
 <input id="localSpeed" type="range" min="0.65" max="1.60" step="0.05" value="1.2">
 <label style="display:flex;align-items:center;gap:8px"><input id="autoNarration" type="checkbox" checked style="width:auto"> ساخت خودکار گویندگی و افزودن آن به ویدئو</label>
-<button type="button" class="alt" id="testLocalTts">ساخت و شنیدن نمونه با صدای انتخاب‌شده</button>
+<div class="voice-action-row"><button type="button" class="alt" id="testLocalTts">ساخت و شنیدن نمونه با صدای انتخاب‌شده</button><button type="button" class="alt" id="speakScriptBtn">شنیدن سناریو با گوینده انتخاب‌شده</button><button type="button" class="alt" id="stopSpeechBtn">توقف گویندگی</button></div>
 <audio id="localAudioPreview" controls hidden style="width:100%;margin-top:10px"></audio>
 <p class="hint">تولید صدا روی همین رایانه انجام می‌شود. سرعت پیش‌فرض ۱٫۲ است و قابل تغییر است. اگر فایل گویندگی را جداگانه بارگذاری کنی، همان فایل جایگزین گویندگی خودکار می‌شود.</p>
 </div>
-<p class="hint">گوینده‌ای که در بخش «انتخاب صدای نصب‌شده» انتخاب می‌کنی، هم برای نمونه‌گیری و هم برای گویندگی خودکار ویدئوی نهایی استفاده می‌شود. انتخاب صدای مرورگر در این نسخه حذف شده تا دو انتخاب متفاوت باعث سردرگمی نشوند.</p><button type="button" class="alt" id="speakScriptBtn">شنیدن سناریو با گوینده انتخاب‌شده</button><button type="button" class="alt" id="stopSpeechBtn">توقف گویندگی</button><p class="hint">برای تغییر صدای ویدئو، ابتدا اتصال Sedabot را برقرار کن، سپس از فهرست «انتخاب صدای نصب‌شده» صدای دیگری را انتخاب کن. فایل صوتی آماده در کادر زیر، جایگزین گویندگی خودکار می‌شود.</p><label for="narration">فایل گویندگی فارسی (اختیاری؛ WAV یا MP3)</label><input id="narration" type="file" accept="audio/*"><p class="hint">فایل گویندگی آماده (WAV یا MP3) هنگام ساخت با ویدئو ترکیب می‌شود. گویندگی زنده مرورگر فقط برای پیش‌شنیدن است.</p><label for="musicMode">منبع موسیقی پس‌زمینه</label><select id="musicMode"><option value="online" selected>جست‌وجو و انتخاب موسیقی از اینترنت</option><option value="upload">استفاده از فایل موسیقی خودم</option><option value="off">بدون موسیقی</option></select>
+<button type="button" class="alt" id="speakScriptBtn">شنیدن سناریو با گوینده انتخاب‌شده</button><button type="button" class="alt" id="stopSpeechBtn">توقف گویندگی</button><label for="narration">فایل گویندگی فارسی (اختیاری؛ WAV یا MP3)</label><input id="narration" type="file" accept="audio/*"><p class="hint">فایل گویندگی آماده (WAV یا MP3) هنگام ساخت با ویدئو ترکیب می‌شود. گویندگی زنده مرورگر فقط برای پیش‌شنیدن است.</p>
+<label for="images">تصاویر دلخواه (اختیاری)</label><input id="images" type="file" accept="image/*" multiple><div id="imageOrder" class="image-order" aria-live="polite"></div>
+<p class="hint">اگر تعداد تصاویر کمتر از صحنه‌ها باشد، تصاویر به ترتیب تکرار می‌شوند. در صورت نداشتن تصویر، پس‌زمینه گرافیکی ساخته می‌شود.</p><label for="musicMode">منبع موسیقی پس‌زمینه</label><select id="musicMode"><option value="online" selected>جست‌وجو و انتخاب موسیقی از اینترنت</option><option value="upload">استفاده از فایل موسیقی خودم</option><option value="off">بدون موسیقی</option></select>
 <div id="onlineMusicPanel"><label for="musicCategory">دسته‌بندی موسیقی</label><select id="musicCategory"><option value="cinematic">سینمایی و حماسی</option><option value="upbeat">پرانرژی و شاد</option><option value="corporate">رسمی و تجاری</option><option value="motivational">انگیزشی و الهام‌بخش</option><option value="piano">پیانو</option><option value="guitar">گیتار آکوستیک</option><option value="jazz">جاز</option><option value="orchestral">ارکسترال</option><option value="documentary">مستند</option><option value="suspense">تعلیق و دراماتیک</option><option value="electronic">الکترونیک</option><option value="ambient">ملایم و پس‌زمینه</option><option value="percussion">ضرب و ریتم</option><option value="classical">کلاسیک</option></select><div class="row"><button type="button" id="searchOnlineMusic">جست‌وجوی موسیقی‌های این دسته</button></div><div id="onlineMusicResults" class="image-order" aria-live="polite"></div><audio id="onlineMusicPlayer" controls hidden style="width:100%;margin-top:8px"></audio><p class="hint" id="onlineMusicStatus">یک دسته را انتخاب کن؛ آهنگ‌های همان دسته نمایش داده می‌شوند.</p></div>
 <div id="musicUploadWrap" hidden><label for="music">انتخاب فایل موسیقی از کامپیوتر</label><input id="music" type="file" accept="audio/*"><button type="button" class="alt" id="clearUploadedMusic">حذف فایل انتخاب‌شده</button></div>
 <p class="hint">کتابخانه آنلاین از فایل‌های آزاد Wikimedia Commons استفاده می‌کند. نام سازنده و مجوز هر آهنگ نمایش داده می‌شود؛ موارد دارای مجوز غیرتجاری یا نامشخص فیلتر می‌شوند.</p>
@@ -665,12 +680,13 @@ window.addEventListener('error',event=>{
   rendering=false;if($('renderBtn'))$('renderBtn').disabled=false;
 });
 
-/* گروه‌بندی تنظیمات برای کاهش پیمایش صفحه؛ تمام کنترل‌ها و event listenerها حفظ می‌شوند. */
+/* چیدمان فشرده و مرتب بخش‌های سناریو، گوینده و تصاویر؛ منطق تولید حفظ می‌شود. */
 (function compactStudioLayout(){
  const root=document.querySelector('main .panel:first-child');
  if(!root)return;
  function foldRange(startId,endId,title,open=false){
-  const start=$(startId),end=$(endId);if(!start||!end||start.parentNode!==root||end.parentNode!==root)return;
+  const start=$(startId),end=$(endId);
+  if(!start||!end||start.parentNode!==root||end.parentNode!==root)return;
   const details=document.createElement('details');details.className='ui-section';details.open=open;
   const summary=document.createElement('summary');summary.textContent=title;
   const body=document.createElement('div');body.className='ui-section-body';
@@ -678,32 +694,16 @@ window.addEventListener('error',event=>{
   let node=start;
   while(node&&node!==end){const next=node.nextSibling;body.appendChild(node);node=next;}
  }
- const headlineLabel=root.querySelector('label[for="headline"]');
- if(headlineLabel)headlineLabel.id='uiStartContent';
- const localPanel=$('localTtsPanel');
- const musicLabel=root.querySelector('label[for="musicMode"]');
- const signatureLabel=root.querySelector('label[for="signatureLine"]');
- const previewBtn=$('previewBtn');
- if(headlineLabel&&localPanel){
-  const first=$('headline');foldRange('headline','localTtsPanel','۱. سناریو و تصاویر',true);
- }
- if(localPanel&&musicLabel){
-  const marker=document.createElement('span');marker.id='uiMusicStart';root.insertBefore(marker,musicLabel);
-  // شروع بخش صدا از خود پنل Sedabot و پایان درست پیش از تنظیم موسیقی است.
-  const d=document.createElement('details');d.className='ui-section';d.open=false;
-  const s=document.createElement('summary');s.textContent='۲. گوینده و فایل صدا';
-  const b=document.createElement('div');b.className='ui-section-body';d.append(s,b);root.insertBefore(d,localPanel);
-  let n=localPanel;while(n&&n!==musicLabel){const next=n.nextSibling;b.appendChild(n);n=next;}
-  marker.remove();
- }
- if(musicLabel&&signatureLabel)foldRange('musicMode','signatureLine','۳. موسیقی پس‌زمینه',false);
- if(signatureLabel&&previewBtn)foldRange('signatureLine','previewBtn','۴. امضا و قالب ویدئو',false);
+ foldRange('headline','localTtsPanel','۱. سناریو',true);
+ foldRange('localTtsPanel','images','۲. گوینده و فایل صدا',true);
+ foldRange('images','musicMode','۳. تصاویر دلخواه (اختیاری)',false);
+ foldRange('musicMode','signatureLine','۴. موسیقی پس‌زمینه',false);
+ foldRange('signatureLine','previewBtn','۵. امضا و قالب ویدئو',false);
  const dock=$('studioToolbar'),webm=$('quickWebmBtn'),toolbarStatus=$('studioToolbarStatus');
  ['previewBtn','renderBtn','convertMp4Btn'].forEach(id=>{const el=$(id);if(el)dock.insertBefore(el,toolbarStatus)});
  webm.addEventListener('click',()=>{if($('download').href){$('download').click()}else{$('status').textContent='ابتدا ویدئو را بساز.'}});
  const status=$('status');
  if(status&&toolbarStatus){const observer=new MutationObserver(()=>{toolbarStatus.textContent=status.textContent});observer.observe(status,{childList:true,subtree:true,characterData:true});}
-})();
-showImageOrder();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw('سناریوی حقوقی خود را وارد کنید',0,1,null));else draw('سناریوی حقوقی خود را وارد کنید',0,1,null);
+})();showImageOrder();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw('سناریوی حقوقی خود را وارد کنید',0,1,null));else draw('سناریوی حقوقی خود را وارد کنید',0,1,null);
 </script>
 </body></html>
