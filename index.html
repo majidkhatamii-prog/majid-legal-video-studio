@@ -20,6 +20,26 @@ button{border:0;border-radius:11px;padding:12px 18px;background:linear-gradient(
 .preview{background:linear-gradient(145deg,#111a2b,#263a57);border-radius:15px;display:flex;justify-content:center;padding:15px;box-shadow:inset 0 0 0 1px #ffffff12}canvas{width:min(100%,360px);height:auto;aspect-ratio:9/16;background:#101d1a;border-radius:8px;box-shadow:0 12px 32px #0004}
 .status{font-size:13px;line-height:2;margin-top:13px;color:#35465d;min-height:30px;padding:10px 12px;background:#f5f7fa;border-radius:10px}.diagnostic-box{margin-top:12px;border:1px solid #e7b6b6;background:#fff8f7;border-radius:12px;padding:12px}.diagnostic-box summary{cursor:pointer;font-weight:800;color:#8b2929}.diagnostic-actions{display:flex;gap:8px;flex-wrap:wrap}.diagnostic-actions button{margin:8px 0 0;padding:7px 12px;font-size:12px}.diagnostic-log{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#211f25;color:#f5eeee;border-radius:8px;padding:10px;font:12px/1.7 Consolas,monospace;margin:10px 0 0;min-height:50px}a#download{display:inline-block;margin:14px 5px;color:#174e42;font-weight:800;text-decoration:none}a#download:hover{text-decoration:underline}.pill{display:inline-block;background:#f5eedf;color:#785b25;padding:5px 10px;border-radius:30px;font-size:11px;font-weight:700;margin-bottom:12px}
 footer{text-align:center;color:#77808d;font-size:11px;padding:14px 15px 28px}.note{border:1px solid #e8dfc9;background:#fbf8f0;border-radius:12px;padding:11px 13px;margin-top:12px}.note strong{color:#775b28}#musicMood{border-color:#c5a45b;background:#fffdf7;font-weight:700}.image-order{display:grid;gap:9px;margin:10px 0 16px}.image-order-item{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px;border:1px solid #ded7c9;border-radius:10px;background:#fff;min-width:0}.image-order-entry{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}.image-order-entry>span{min-width:0;overflow-wrap:anywhere;font-size:13px}.image-order-entry>button{margin:0;padding:5px 12px;min-width:38px;height:34px;line-height:1;font-size:17px;box-shadow:none}.image-order-entry>button:disabled{opacity:.3}.image-order-item .track-details{display:block;min-width:0;width:100%;overflow-wrap:anywhere;word-break:normal;font-size:13px;line-height:1.8}.image-order-item .track-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.image-order-item .track-actions button{padding:6px 11px;min-width:36px}#searchOnlineMusic{padding:7px 12px;font-size:12px;margin-top:8px;box-shadow:none;min-height:34px}.image-order-item .track-status{display:block;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.8;font-size:12px;color:#8a641c}@media(max-width:780px){main{grid-template-columns:1fr}.row{grid-template-columns:1fr}header{padding-top:24px}.panel{padding:18px}}
+/* رابط کاربری فشرده؛ بدون تغییر در موتور ساخت ویدئو */
+.panel:first-child{min-width:0}
+.panel:nth-child(2){position:sticky;top:14px;align-self:start}
+details.ui-section{border:1px solid var(--line);border-radius:13px;margin:12px 0;background:#fff;overflow:hidden}
+details.ui-section>summary{cursor:pointer;list-style:none;padding:13px 15px;font-weight:800;color:var(--navy);background:#faf8f3;display:flex;align-items:center;gap:9px}
+details.ui-section>summary::-webkit-details-marker{display:none}
+details.ui-section>summary:after{content:'＋';margin-right:auto;color:#98783c;font-size:18px}
+details.ui-section[open]>summary:after{content:'−'}
+details.ui-section>.ui-section-body{padding:5px 13px 13px}
+#studioToolbar{position:sticky;bottom:10px;z-index:20;max-width:1180px;margin:0 auto 16px;padding:10px 14px;background:#101d35f2;backdrop-filter:blur(12px);border:1px solid #c7a45e88;border-radius:16px;box-shadow:0 12px 35px #101d3540;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#studioToolbar button{margin:0;min-width:120px}
+#studioToolbar #previewBtn{background:#eee9dd;color:#263650;box-shadow:none}
+#studioToolbar #renderBtn{background:linear-gradient(135deg,#176447,#21815b)}
+#studioToolbar #convertMp4Btn{background:linear-gradient(135deg,#245a91,#3279b7)}
+#studioToolbar #quickWebmBtn{background:linear-gradient(135deg,#75552a,#9b7438)}
+#studioToolbar button:disabled{opacity:.45}
+#studioToolbarStatus{color:#fff;font-size:12px;min-width:100%;text-align:center;line-height:1.7}
+#download,#mp4Download,#downloadVideoBtn{display:none!important}
+@media(max-width:780px){main{margin:14px auto;gap:14px}.panel:nth-child(2){position:static}#studioToolbar{position:sticky;bottom:6px;margin:0 8px 8px;padding:8px;gap:6px}#studioToolbar button{flex:1;min-width:calc(50% - 8px);padding:10px 8px;font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -71,6 +91,10 @@ footer{text-align:center;color:#77808d;font-size:11px;padding:14px 15px 28px}.no
 <p class="hint">ویدئو عمودی ۹:۱۶ و مناسب ریلز است. پیش از انتشار، متن حقوقی، تصاویر و مجوز استفاده از موسیقی را بررسی کنید.</p>
 </section>
 </main>
+<div id="studioToolbar" aria-label="دکمه‌های اصلی استودیو">
+  <button type="button" id="quickWebmBtn" class="alt" hidden>دانلود WebM</button>
+  <div id="studioToolbarStatus" aria-live="polite">دکمه‌های اصلی همیشه در دسترس هستند.</div>
+</div>
 <footer>استودیوی تولید محتوای حقوقی مجید خاتمی · نسخه در حال توسعه</footer>
 <script src="./vector-bank.js"></script>
 <script>
@@ -509,7 +533,7 @@ async function convertLastWebmToMp4(automatic=false){
   if(lastMp4Url)URL.revokeObjectURL(lastMp4Url);
   lastMp4Url=URL.createObjectURL(new Blob([data],{type:'video/mp4'}));
   $('mp4Download').href=lastMp4Url;$('mp4Download').hidden=false;
-  $('status').textContent='نسخه MP4 آماده است. روی «دانلود MP4 مخصوص استوری» بزن و همان فایل را به اینستاگرام بفرست.';
+  $('convertMp4Btn').textContent='دانلود MP4';$('status').textContent='نسخه MP4 آماده شد. دکمه «دانلود MP4» را بزن؛ دیگر نیازی به تبدیل دوباره نیست.';
   return true;
  }catch(e){
   diagnosticLog('خطا','تبدیل MP4 ناموفق: '+(e.stack||e.message||e));
@@ -518,9 +542,9 @@ async function convertLastWebmToMp4(automatic=false){
   return false;
  }finally{btn.disabled=false}
 }
-$('convertMp4Btn').onclick=()=>convertLastWebmToMp4(false);
+$('convertMp4Btn').onclick=()=>{if(lastMp4Url){$('mp4Download').click();return}convertLastWebmToMp4(false)};
 $('renderBtn').onclick=async()=>{if(rendering)return;const s=scenes();if(!s.length){$('status').textContent='سناریو خالی است.';return}// موسیقی اختیاری است؛ نبودن فایل موسیقی نباید مانع ساخت ویدئو شود.if(!canvas.captureStream||!window.MediaRecorder){$('status').textContent='ضبط ویدئو در این مرورگر پشتیبانی نمی‌شود؛ Chrome یا Edge به‌روز را امتحان کنید.';return}
-stop();rendering=true;$('renderBtn').disabled=true;$('download').hidden=true;$('downloadVideoBtn').hidden=true;$('convertMp4Btn').disabled=true;$('convertMp4Btn').textContent='تبدیل به MP4';
+stop();rendering=true;$('renderBtn').disabled=true;$('download').hidden=true;$('downloadVideoBtn').hidden=true;$('quickWebmBtn').hidden=true;if(lastMp4Url){URL.revokeObjectURL(lastMp4Url);lastMp4Url=null;}$('convertMp4Btn').disabled=true;$('convertMp4Btn').textContent='تبدیل به MP4';
 let autoNarrationBlob=null;
 if(!$('narration').files[0]&&$('autoNarration').checked){
   if(!localTtsConnected){$('status').textContent='ابتدا روی «اتصال به موتور فارسی روی این کامپیوتر» بزن و پنجره start_studio_bridge را باز نگه دار.';rendering=false;$('renderBtn').disabled=false;return}
@@ -591,7 +615,7 @@ try{
 let recorder;const mimeCandidates=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const chosenMime=mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type));try{recorder=chosenMime?new MediaRecorder(stream,{mimeType:chosenMime}):new MediaRecorder(stream)}catch(e){$('status').textContent='مرورگر نتوانست ضبط ویدئو را آغاز کند: '+e.message;rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close();return}
 recorder.onerror=e=>{$('status').textContent='خطای ضبط ویدئو: '+(e.error?.message||'خطای MediaRecorder');rendering=false;$('renderBtn').disabled=false};
 recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-recorder.onstop=async()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});if(!blob.size){$('status').textContent='فایل ویدئو خالی ساخته شد؛ دوباره با Chrome یا Edge امتحان کن.';rendering=false;$('renderBtn').disabled=false;return}lastWebmBlob=blob;$('convertMp4Btn').hidden=false;$('convertMp4Btn').disabled=false;$('convertMp4Btn').textContent='تبدیل به MP4';$('mp4Download').hidden=true;const url=URL.createObjectURL(blob);$('download').href=url;$('download').hidden=false;$('downloadVideoBtn').hidden=false;$('status').textContent='ویدئو آماده شد ('+Math.round(blob.size/1024/1024*10)/10+' مگابایت). برای ذخیره روی «دانلود ویدئو» بزن.';rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(musicElement){musicElement.pause();musicElement.src='';}if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);if(narrationElement){narrationElement.pause();narrationElement.src='';}voiceElements.forEach(el=>{el.pause();if(el.src)URL.revokeObjectURL(el.src)});if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}});musicNodes=[];if(audioContext)audioContext.close();if(narrationUrl)URL.revokeObjectURL(narrationUrl);await convertLastWebmToMp4(true)};
+recorder.onstop=async()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});if(!blob.size){$('status').textContent='فایل ویدئو خالی ساخته شد؛ دوباره با Chrome یا Edge امتحان کن.';rendering=false;$('renderBtn').disabled=false;return}lastWebmBlob=blob;$('convertMp4Btn').hidden=false;$('convertMp4Btn').disabled=false;$('convertMp4Btn').textContent='تبدیل به MP4';$('mp4Download').hidden=true;const url=URL.createObjectURL(blob);$('download').href=url;$('download').hidden=false;$('downloadVideoBtn').hidden=false;$('quickWebmBtn').hidden=false;$('status').textContent='ویدئو آماده شد ('+Math.round(blob.size/1024/1024*10)/10+' مگابایت). برای دریافت WebM از دکمه پایین استفاده کن؛ MP4 نیز خودکار آماده می‌شود.';rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(musicElement){musicElement.pause();musicElement.src='';}if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);if(narrationElement){narrationElement.pause();narrationElement.src='';}voiceElements.forEach(el=>{el.pause();if(el.src)URL.revokeObjectURL(el.src)});if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}});musicNodes=[];if(audioContext)audioContext.close();if(narrationUrl)URL.revokeObjectURL(narrationUrl);await convertLastWebmToMp4(true)};
 recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.warn('AudioContext resume:',e));musicElement.play().then(()=>{$('status').textContent='موسیقی وصل شد؛ در حال ضبط ویدئو...'}).catch(e=>{$('status').textContent='موسیقی پخش نشد؛ ساخت ویدئو بدون موسیقی ادامه دارد: '+e.message;});}for(let i=0;i<s.length;i++){
  $('status').textContent='در حال پخش و ضبط گویندگی اسلاید '+(i+1)+' از '+s.length+'؛ اسلاید بعدی پس از پایان صدا نمایش داده می‌شود.';
  const img=sceneImage(s[i],i);
@@ -640,6 +664,46 @@ window.addEventListener('error',event=>{
   if($('status'))$('status').textContent='خطای برنامه: '+(event.message||'خطای جاوااسکریپت');
   rendering=false;if($('renderBtn'))$('renderBtn').disabled=false;
 });
+
+/* گروه‌بندی تنظیمات برای کاهش پیمایش صفحه؛ تمام کنترل‌ها و event listenerها حفظ می‌شوند. */
+(function compactStudioLayout(){
+ const root=document.querySelector('main .panel:first-child');
+ if(!root)return;
+ function foldRange(startId,endId,title,open=false){
+  const start=$(startId),end=$(endId);if(!start||!end||start.parentNode!==root||end.parentNode!==root)return;
+  const details=document.createElement('details');details.className='ui-section';details.open=open;
+  const summary=document.createElement('summary');summary.textContent=title;
+  const body=document.createElement('div');body.className='ui-section-body';
+  details.append(summary,body);root.insertBefore(details,start);
+  let node=start;
+  while(node&&node!==end){const next=node.nextSibling;body.appendChild(node);node=next;}
+ }
+ const headlineLabel=root.querySelector('label[for="headline"]');
+ if(headlineLabel)headlineLabel.id='uiStartContent';
+ const localPanel=$('localTtsPanel');
+ const musicLabel=root.querySelector('label[for="musicMode"]');
+ const signatureLabel=root.querySelector('label[for="signatureLine"]');
+ const previewBtn=$('previewBtn');
+ if(headlineLabel&&localPanel){
+  const first=$('headline');foldRange('headline','localTtsPanel','۱. سناریو و تصاویر',true);
+ }
+ if(localPanel&&musicLabel){
+  const marker=document.createElement('span');marker.id='uiMusicStart';root.insertBefore(marker,musicLabel);
+  // شروع بخش صدا از خود پنل Sedabot و پایان درست پیش از تنظیم موسیقی است.
+  const d=document.createElement('details');d.className='ui-section';d.open=false;
+  const s=document.createElement('summary');s.textContent='۲. گوینده و فایل صدا';
+  const b=document.createElement('div');b.className='ui-section-body';d.append(s,b);root.insertBefore(d,localPanel);
+  let n=localPanel;while(n&&n!==musicLabel){const next=n.nextSibling;b.appendChild(n);n=next;}
+  marker.remove();
+ }
+ if(musicLabel&&signatureLabel)foldRange('musicMode','signatureLine','۳. موسیقی پس‌زمینه',false);
+ if(signatureLabel&&previewBtn)foldRange('signatureLine','previewBtn','۴. امضا و قالب ویدئو',false);
+ const dock=$('studioToolbar'),webm=$('quickWebmBtn'),toolbarStatus=$('studioToolbarStatus');
+ ['previewBtn','renderBtn','convertMp4Btn'].forEach(id=>{const el=$(id);if(el)dock.insertBefore(el,toolbarStatus)});
+ webm.addEventListener('click',()=>{if($('download').href){$('download').click()}else{$('status').textContent='ابتدا ویدئو را بساز.'}});
+ const status=$('status');
+ if(status&&toolbarStatus){const observer=new MutationObserver(()=>{toolbarStatus.textContent=status.textContent});observer.observe(status,{childList:true,subtree:true,characterData:true});}
+})();
 showImageOrder();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw('سناریوی حقوقی خود را وارد کنید',0,1,null));else draw('سناریوی حقوقی خود را وارد کنید',0,1,null);
 </script>
 </body></html>
