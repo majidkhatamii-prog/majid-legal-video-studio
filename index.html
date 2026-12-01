@@ -474,10 +474,14 @@ async function convertLastWebmToMp4(automatic=false){
      import('./vendor/ffmpeg/index.js'),
      import('./vendor/ffmpeg-util/index.js')
     ]);
+    // Cache-bust all FFmpeg assets so GitHub Pages/CDN cannot reuse the previous UMD build.
+    const assetVersion='?v=20261201-esm2';
     const coreBase=new URL('./vendor/ffmpeg-core/',location.href).href;
-    const coreURL=coreBase+'ffmpeg-core.js';
-    const wasmURL=coreBase+'ffmpeg-core.wasm';
-    const classWorkerURL=new URL('./vendor/ffmpeg/worker.js',location.href).href;
+    const coreURL=coreBase+'ffmpeg-core.js'+assetVersion;
+    const wasmURL=coreBase+'ffmpeg-core.wasm'+assetVersion;
+    const classWorkerURL=new URL('./vendor/ffmpeg/worker.js'+assetVersion,location.href).href;
+    diagnosticLog('MP4','نشانی موتور: '+coreURL);
+    diagnosticLog('MP4','نشانی Worker: '+classWorkerURL);
     const engine=new FFmpeg();
     engine.on('progress',({progress})=>{$('status').textContent='در حال تبدیل به MP4: '+Math.round((progress||0)*100)+'٪';});
     $('status').textContent='در حال راه‌اندازی موتور تبدیل MP4 از فایل‌های داخلی...';
