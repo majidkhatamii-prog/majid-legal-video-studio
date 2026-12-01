@@ -18,7 +18,7 @@ label{display:block;font-weight:700;font-size:13px;margin:15px 0 7px;color:#3440
 textarea:focus,input:focus,select:focus{border-color:#b99754;box-shadow:0 0 0 3px #c7a45e20}textarea{min-height:180px;line-height:2;resize:vertical}input[type=file]{font-size:12px;background:#faf9f6}.hint{font-size:12px;color:var(--muted);line-height:2;margin:7px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 button{border:0;border-radius:11px;padding:12px 18px;background:linear-gradient(135deg,#172b4b,#253e64);color:#fff;font:700 14px Vazirmatn,'IRANSans',Tahoma,sans-serif;cursor:pointer;margin:12px 5px 0 0;box-shadow:0 5px 12px #172b4b20;transition:transform .18s,filter .18s}button:hover{transform:translateY(-1px);filter:brightness(1.08)}button.alt{background:#eee9dd;color:#263650;box-shadow:none}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .preview{background:linear-gradient(145deg,#111a2b,#263a57);border-radius:15px;display:flex;justify-content:center;padding:15px;box-shadow:inset 0 0 0 1px #ffffff12}canvas{width:min(100%,360px);height:auto;aspect-ratio:9/16;background:#101d1a;border-radius:8px;box-shadow:0 12px 32px #0004}
-.status{font-size:13px;line-height:2;margin-top:13px;color:#35465d;min-height:30px;padding:10px 12px;background:#f5f7fa;border-radius:10px}a#download{display:inline-block;margin:14px 5px;color:#174e42;font-weight:800;text-decoration:none}a#download:hover{text-decoration:underline}.pill{display:inline-block;background:#f5eedf;color:#785b25;padding:5px 10px;border-radius:30px;font-size:11px;font-weight:700;margin-bottom:12px}
+.status{font-size:13px;line-height:2;margin-top:13px;color:#35465d;min-height:30px;padding:10px 12px;background:#f5f7fa;border-radius:10px}.diagnostic-box{margin-top:12px;border:1px solid #e7b6b6;background:#fff8f7;border-radius:12px;padding:12px}.diagnostic-box summary{cursor:pointer;font-weight:800;color:#8b2929}.diagnostic-actions{display:flex;gap:8px;flex-wrap:wrap}.diagnostic-actions button{margin:8px 0 0;padding:7px 12px;font-size:12px}.diagnostic-log{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#211f25;color:#f5eeee;border-radius:8px;padding:10px;font:12px/1.7 Consolas,monospace;margin:10px 0 0;min-height:50px}a#download{display:inline-block;margin:14px 5px;color:#174e42;font-weight:800;text-decoration:none}a#download:hover{text-decoration:underline}.pill{display:inline-block;background:#f5eedf;color:#785b25;padding:5px 10px;border-radius:30px;font-size:11px;font-weight:700;margin-bottom:12px}
 footer{text-align:center;color:#77808d;font-size:11px;padding:14px 15px 28px}.note{border:1px solid #e8dfc9;background:#fbf8f0;border-radius:12px;padding:11px 13px;margin-top:12px}.note strong{color:#775b28}#musicMood{border-color:#c5a45b;background:#fffdf7;font-weight:700}.image-order{display:grid;gap:9px;margin:10px 0 16px}.image-order-item{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px;border:1px solid #ded7c9;border-radius:10px;background:#fff;min-width:0}.image-order-entry{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}.image-order-entry>span{min-width:0;overflow-wrap:anywhere;font-size:13px}.image-order-entry>button{margin:0;padding:5px 12px;min-width:38px;height:34px;line-height:1;font-size:17px;box-shadow:none}.image-order-entry>button:disabled{opacity:.3}.image-order-item .track-details{display:block;min-width:0;width:100%;overflow-wrap:anywhere;word-break:normal;font-size:13px;line-height:1.8}.image-order-item .track-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.image-order-item .track-actions button{padding:6px 11px;min-width:36px}#searchOnlineMusic{padding:7px 12px;font-size:12px;margin-top:8px;box-shadow:none;min-height:34px}.image-order-item .track-status{display:block;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.8;font-size:12px;color:#8a641c}@media(max-width:780px){main{grid-template-columns:1fr}.row{grid-template-columns:1fr}header{padding-top:24px}.panel{padding:18px}}
 </style>
 </head>
@@ -60,6 +60,7 @@ footer{text-align:center;color:#77808d;font-size:11px;padding:14px 15px 28px}.no
 </div>
 <button id="previewBtn">پیش‌نمایش</button><button id="renderBtn">ساخت ویدئو</button><button type="button" class="alt" id="convertMp4Btn" disabled>تبدیل به MP4</button>
 <div class="status" id="status" role="status">آماده دریافت سناریو.</div>
+<details class="diagnostic-box" id="diagnosticPanel" open><summary>گزارش خطاها و وضعیت تصاویر و تبدیل MP4</summary><p class="hint">اگر تصویر پس‌زمینه بارگذاری نشود یا تبدیل MP4 متوقف شود، جزئیات فنی اینجا ثبت می‌شود. متن این کادر را برای بررسی بفرست.</p><div class="diagnostic-actions"><button type="button" class="alt" id="copyDiagnostics">کپی گزارش خطاها</button><button type="button" class="alt" id="clearDiagnostics">پاک‌کردن گزارش</button></div><pre id="diagnosticLog" class="diagnostic-log">گزارشی ثبت نشده است.</pre></details>
 <div class="note"><strong>نکته:</strong> برای گویندگی خودکار باید اتصال محلی Sedabot برقرار باشد. در غیر این صورت می‌توانی فایل WAV یا MP3 آماده بارگذاری کنی.</div><p class="hint">پس از پایان ساخت ویدئو، دکمه «تبدیل به MP4» فعال می‌شود. برای دریافت نسخه مناسب استوری، همان دکمه را بزن.</p>
 </section>
 <section class="panel">
@@ -76,6 +77,17 @@ footer{text-align:center;color:#77808d;font-size:11px;padding:14px 15px 28px}.no
 const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 let timer=null,loadedImages=[],imageUrls=[],rendering=false,animationFrame=0,musicTimer=null,musicNodes=[],selectedImageFiles=[];
+const diagnosticEntries=[];
+function diagnosticLog(kind,message){
+ const line='['+new Date().toLocaleTimeString('fa-IR')+'] ['+kind+'] '+String(message);
+ diagnosticEntries.push(line);if(diagnosticEntries.length>160)diagnosticEntries.shift();
+ const box=$('diagnosticLog');if(box){box.textContent=diagnosticEntries.join('\n');box.scrollTop=box.scrollHeight;}
+ console[kind==='خطا'?'error':'warn'](line);
+}
+$('copyDiagnostics')?.addEventListener('click',async()=>{const value=diagnosticEntries.join('\n')||'گزارشی ثبت نشده است.';try{await navigator.clipboard.writeText(value);$('status').textContent='گزارش خطاها کپی شد؛ آن را در گفتگو ارسال کن.'}catch(e){$('status').textContent='کپی خودکار ممکن نشد؛ متن کادر گزارش را دستی انتخاب و کپی کن.'}});
+$('clearDiagnostics')?.addEventListener('click',()=>{diagnosticEntries.length=0;$('diagnosticLog').textContent='گزارش پاک شد.'});
+window.addEventListener('error',event=>{const target=event.target;if(target&&target!==window){diagnosticLog('خطا','بارگذاری منبع ناموفق: '+(target.src||target.href||target.tagName));return}diagnosticLog('خطا',(event.message||'خطای JavaScript')+' — '+(event.filename||'')+':'+(event.lineno||''))},true);
+window.addEventListener('unhandledrejection',event=>diagnosticLog('خطا','Promise ردشده: '+(event.reason?.stack||event.reason?.message||event.reason||'نامشخص')));
 function scenes(){return $('script').value.split(/\n+/).map(x=>x.trim()).filter(Boolean)}
 let localTtsConnected=false,generatedNarrationBlob=null,generatedNarrationUrl=null;
 function localTtsStatus(message){$('localTtsStatus').textContent=message}
@@ -316,8 +328,11 @@ function cachePhoto(key,url){
  return new Promise(resolve=>{
   const im=new Image();let settled=false;
   const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);if(value)photoBackgroundCache[key]=value;resolve(value||null)};
-  const timer=setTimeout(()=>finish(null),9000);
-  im.crossOrigin='anonymous';im.onload=()=>finish(im);im.onerror=()=>finish(null);im.src=url;
+  const timer=setTimeout(()=>{diagnosticLog('خطا','مهلت بارگذاری تصویر پس‌زمینه تمام شد: '+url);finish(null)},12000);
+  im.crossOrigin='anonymous';
+  im.onload=()=>{diagnosticLog('تصویر','تصویر پس‌زمینه دریافت شد ('+im.naturalWidth+'×'+im.naturalHeight+'): '+url);finish(im)};
+  im.onerror=()=>{diagnosticLog('خطا','بارگذاری تصویر پس‌زمینه ناموفق بود؛ احتمال خطای شبکه یا CORS: '+url);finish(null)};
+  im.src=url;
  });
 }
 async function preloadVectorArt(sceneList){
@@ -325,18 +340,22 @@ async function preloadVectorArt(sceneList){
  for(let index=0;index<total;index++){
   const kind=sceneKind(sceneList[index]),key=kind+'-'+index;
   if($('status'))$('status').textContent='در حال بارگذاری تصویر پس‌زمینه متناسب با اسلاید '+(index+1)+' از '+total+'...';
+  diagnosticLog('تصویر','شروع بارگذاری اسلاید '+(index+1)+' از '+total+'؛ دسته تشخیص‌داده‌شده: '+kind);
   const vectorCount=(window.LEGAL_VECTOR_BANK&&window.LEGAL_VECTOR_BANK[kind]&&window.LEGAL_VECTOR_BANK[kind].length)||3;
-  await cacheVectorImage(vectorForegroundCache,key,foregroundSvg(kind,(index+1)%vectorCount));
-  const preferred=backgroundPhotoUrls[kind]||backgroundPhotoUrls.justice;
+  const vector=await cacheVectorImage(vectorForegroundCache,key,foregroundSvg(kind,(index+1)%vectorCount));
+  if(!vector)diagnosticLog('خطا','ساخت تصویر وکتور جلویی برای اسلاید '+(index+1)+' ناموفق بود.');
+  const preferred=backgroundPhotoUrls[kind]||backgroundPhotoUrls.justice||[];
   const fallback=backgroundPhotoUrls.justice||[];
   const candidates=[...preferred,...fallback].filter((url,i,arr)=>arr.indexOf(url)===i);
-  const offset=(index*2+Math.floor(Math.random()*candidates.length))%candidates.length;
+  const offset=candidates.length?(index*2+Math.floor(Math.random()*candidates.length))%candidates.length:0;
   const ordered=[...candidates.slice(offset),...candidates.slice(0,offset)];
   let photo=null;
-  for(let attempt=0;attempt<ordered.length&&!photo;attempt++){
-   photo=await cachePhoto('auto-'+index,ordered[attempt]);
+  for(let attempt=0;attempt<ordered.length&&!photo;attempt++)photo=await cachePhoto('auto-'+index,ordered[attempt]);
+  if(!photo&&loadedImages[index%Math.max(1,loadedImages.length)]){
+   photo=loadedImages[index%loadedImages.length];
+   diagnosticLog('تصویر','تصویر پس‌زمینه اسلاید '+(index+1)+' از فایل بارگذاری‌شده کاربر استفاده می‌کند.');
   }
-  if(!photo&&loadedImages[index%Math.max(1,loadedImages.length)])photo=loadedImages[index%loadedImages.length];
+  if(!photo)diagnosticLog('خطا','هیچ تصویر پس‌زمینه‌ای برای اسلاید '+(index+1)+' بارگذاری نشد؛ ویدئو با پس‌زمینه گرافیکی ادامه می‌یابد.');
  }
 }
 function sceneImage(scene,index){
@@ -431,7 +450,7 @@ async function loadImages(){
  }
 }
 function stop(){if(timer){if(typeof timer.stop==='function')timer.stop();else clearInterval(timer);timer=null}$('stopBtn').disabled=true}
-async function play(){try{stop();$('status').textContent='در حال آماده‌سازی پیش‌نمایش...';await loadImages();const s=scenes();if(!s.length){$('status').textContent='ابتدا سناریو را وارد کنید.';return}await preloadVectorArt(s);let previewVoices=[];if($('autoNarration').checked&&localTtsConnected){$('status').textContent='در حال ساخت گویندگی هر اسلاید برای پیش‌نمایش...';for(let i=0;i<s.length;i++)previewVoices.push(await synthesizeLocal(s[i]));}let stopped=false;timer={stop:()=>{stopped=true}};$('stopBtn').disabled=false;$('status').textContent='پیش‌نمایش خودکار بر اساس پایان گویندگی در حال پخش است.';for(let i=0;i<s.length&&!stopped;i++){let audio=null,audioUrl=null,start=performance.now();if(previewVoices[i]){audioUrl=URL.createObjectURL(previewVoices[i]);audio=new Audio(audioUrl);try{await audio.play()}catch(e){audio=null}}const knownDuration=audio&&Number.isFinite(audio.duration)&&audio.duration>0?audio.duration*1000:Math.max(2200,s[i].trim().split(/\\s+/).length*380);while(!stopped&&(audio?!audio.ended&&performance.now()-start<knownDuration+2500:performance.now()-start<knownDuration)){const elapsed=performance.now()-start;draw(s[i],i,s.length,sceneImage(s[i],i),Math.min(1,elapsed/knownDuration));await new Promise(resolve=>requestAnimationFrame(resolve));}if(audio){audio.pause();audio.src='';}if(audioUrl)URL.revokeObjectURL(audioUrl);}stop();if(!stopped)$('status').textContent='پیش‌نمایش تمام شد.';}catch(e){stop();$('status').textContent='خطا در پیش‌نمایش: '+(e.message||e)}}
+async function play(){try{stop();$('status').textContent='در حال آماده‌سازی پیش‌نمایش...';await loadImages();const s=scenes();if(!s.length){$('status').textContent='ابتدا سناریو را وارد کنید.';return}await preloadVectorArt(s);let previewVoices=[];if($('autoNarration').checked&&localTtsConnected){$('status').textContent='در حال ساخت گویندگی هر اسلاید برای پیش‌نمایش...';for(let i=0;i<s.length;i++)previewVoices.push(await synthesizeLocal(s[i]));}let stopped=false;timer={stop:()=>{stopped=true}};$('stopBtn').disabled=false;$('status').textContent='پیش‌نمایش خودکار بر اساس پایان گویندگی در حال پخش است.';for(let i=0;i<s.length&&!stopped;i++){let audio=null,audioUrl=null,start=performance.now();if(previewVoices[i]){audioUrl=URL.createObjectURL(previewVoices[i]);audio=new Audio(audioUrl);try{await audio.play()}catch(e){audio=null}}const knownDuration=audio&&Number.isFinite(audio.duration)&&audio.duration>0?audio.duration*1000:Math.max(2200,s[i].trim().split(/\\s+/).length*380);while(!stopped&&(audio?!audio.ended&&performance.now()-start<knownDuration+2500:performance.now()-start<knownDuration)){const elapsed=performance.now()-start;draw(s[i],i,s.length,sceneImage(s[i],i),Math.min(1,elapsed/knownDuration));await new Promise(resolve=>requestAnimationFrame(resolve));}if(audio){audio.pause();audio.src='';}if(audioUrl)URL.revokeObjectURL(audioUrl);}stop();if(!stopped)$('status').textContent='پیش‌نمایش تمام شد.';}catch(e){stop();diagnosticLog('خطا','پیش‌نمایش: '+(e.stack||e.message||e));$('status').textContent='خطا در پیش‌نمایش: '+(e.message||e)+'. جزئیات در کادر گزارش خطاها ثبت شد.'}}
 $('previewBtn').onclick=()=>{play().catch(e=>{$('status').textContent='خطا در پیش‌نمایش: '+(e.message||e)})};$('stopBtn').onclick=()=>{stop();$('status').textContent='پیش‌نمایش متوقف شد.'};$('downloadVideoBtn').onclick=()=>{const link=$('download');if(link.href){link.click()}else{$('status').textContent='هنوز ویدئویی آماده دانلود نیست.'}};
 let lastWebmBlob=null,lastMp4Url=null,ffmpegInstance=null,ffmpegLoading=null;
 async function convertLastWebmToMp4(automatic=false){
@@ -450,11 +469,22 @@ async function convertLastWebmToMp4(automatic=false){
     const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
     const coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');
     const wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');
-    // FFmpeg 0.12 launches its own module worker. Wrap the CDN worker in a same-origin Blob URL.
+    // The worker script must finish importing before the first LOAD message is handled.
     const remoteWorker='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js';
-    const workerBootstrap='import('+JSON.stringify(remoteWorker)+').catch(error=>{self.postMessage({type:"ERROR",data:String(error)})});';
+    const workerBootstrap='const remote='+JSON.stringify(remoteWorker)+';let pending=[];self.onmessage=e=>pending.push(e);import(remote).then(()=>{const handler=self.onmessage;for(const event of pending.splice(0))handler.call(self,event)}).catch(error=>{for(const event of pending.splice(0))self.postMessage({id:event.data.id,type:"ERROR",data:String(error)})});';
     const classWorkerURL=URL.createObjectURL(new Blob([workerBootstrap],{type:'text/javascript'}));
-    try{await engine.load({coreURL,wasmURL,classWorkerURL})}
+    try{
+     $('status').textContent='در حال راه‌اندازی موتور تبدیل MP4؛ دریافت فایل‌های لازم ممکن است کمی طول بکشد...';
+     diagnosticLog('MP4','شروع بارگذاری کتابخانه و فایل‌های موتور تبدیل.');
+     let loadTimer;
+     try{
+      await Promise.race([
+       engine.load({coreURL,wasmURL,classWorkerURL}),
+       new Promise((_,reject)=>{loadTimer=setTimeout(()=>reject(new Error('راه‌اندازی موتور تبدیل پس از ۹۰ ثانیه پاسخ نداد؛ دریافت فایل‌های موتور یا اجرای Worker متوقف شده است.')),90000)})
+      ]);
+     }finally{clearTimeout(loadTimer)}
+     diagnosticLog('MP4','موتور تبدیل با موفقیت راه‌اندازی شد.');
+    }catch(loadError){engine.terminate();throw loadError}
     finally{URL.revokeObjectURL(classWorkerURL)}
     return engine;
    })();
@@ -463,8 +493,14 @@ async function convertLastWebmToMp4(automatic=false){
   try{await ffmpegInstance.deleteFile('input.webm')}catch(e){}
   try{await ffmpegInstance.deleteFile('output.mp4')}catch(e){}
   $('status').textContent='در حال تبدیل ویدئو به MP4 با کیفیت مناسب استوری...';
+  diagnosticLog('MP4','اندازه فایل ورودی WebM: '+Math.round(lastWebmBlob.size/1024/1024*10)/10+' مگابایت. آماده‌سازی فایل برای تبدیل.');
   await ffmpegInstance.writeFile('input.webm',new Uint8Array(await lastWebmBlob.arrayBuffer()));
-  const result=await ffmpegInstance.exec(['-i','input.webm','-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','output.mp4']);
+  diagnosticLog('MP4','فایل ورودی به موتور تبدیل تحویل شد؛ تبدیل آغاز می‌شود.');
+  let execTimer;
+  const result=await Promise.race([
+   ffmpegInstance.exec(['-i','input.webm','-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','output.mp4']),
+   new Promise((_,reject)=>{execTimer=setTimeout(()=>reject(new Error('تبدیل پس از ۵ دقیقه به پایان نرسید؛ موتور تبدیل پاسخ نمی‌دهد.')),300000)})
+  ]).finally(()=>clearTimeout(execTimer));
   if(result!==0)throw new Error('موتور تبدیل نتوانست فایل MP4 بسازد.');
   const data=await ffmpegInstance.readFile('output.mp4');
   if(!data||!data.length)throw new Error('فایل MP4 خروجی خالی است.');
@@ -474,7 +510,9 @@ async function convertLastWebmToMp4(automatic=false){
   $('status').textContent='نسخه MP4 آماده است. روی «دانلود MP4 مخصوص استوری» بزن و همان فایل را به اینستاگرام بفرست.';
   return true;
  }catch(e){
-  console.error(e);$('status').textContent='تبدیل MP4 انجام نشد: '+(e.message||e)+'. اتصال اینترنت را بررسی کن؛ دکمه تبدیل دستی هم برای تلاش دوباره فعال است.';
+  diagnosticLog('خطا','تبدیل MP4 ناموفق: '+(e.stack||e.message||e));
+  if(ffmpegInstance&&!ffmpegInstance.loaded){try{ffmpegInstance.terminate()}catch(ignore){}ffmpegInstance=null;ffmpegLoading=null}
+  $('status').textContent='تبدیل MP4 انجام نشد: '+(e.message||e)+'. جزئیات در کادر گزارش خطاها ثبت شد.';
   return false;
  }finally{btn.disabled=false}
 }
