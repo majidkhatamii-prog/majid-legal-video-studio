@@ -337,6 +337,8 @@ function cachePhoto(key,url){
 }
 async function preloadVectorArt(sceneList){
  const total=sceneList.length;
+ // هر عکس موفق فقط یک بار در همین ویدئو استفاده شود تا پس‌زمینه اسلایدها تکراری نشود.
+ const usedBackgroundUrls=new Set();
  for(let index=0;index<total;index++){
   const kind=sceneKind(sceneList[index]),key=kind+'-'+index;
   if($('status'))$('status').textContent='در حال بارگذاری تصویر پس‌زمینه متناسب با اسلاید '+(index+1)+' از '+total+'...';
@@ -346,16 +348,24 @@ async function preloadVectorArt(sceneList){
   if(!vector)diagnosticLog('خطا','ساخت تصویر وکتور جلویی برای اسلاید '+(index+1)+' ناموفق بود.');
   const preferred=backgroundPhotoUrls[kind]||backgroundPhotoUrls.justice||[];
   const fallback=backgroundPhotoUrls.justice||[];
-  const candidates=[...preferred,...fallback].filter((url,i,arr)=>arr.indexOf(url)===i);
-  const offset=candidates.length?(index*2+Math.floor(Math.random()*candidates.length))%candidates.length:0;
-  const ordered=[...candidates.slice(offset),...candidates.slice(0,offset)];
-  let photo=null;
-  for(let attempt=0;attempt<ordered.length&&!photo;attempt++)photo=await cachePhoto('auto-'+index,ordered[attempt]);
+  const candidates=[...new Set([...preferred,...fallback])];
+  const unused=candidates.filter(url=>!usedBackgroundUrls.has(url));
+  const pool=unused.length?unused:candidates;
+  const offset=pool.length?index%pool.length:0;
+  const ordered=[...pool.slice(offset),...pool.slice(0,offset)];
+  let photo=null,selectedUrl=null;
+  for(let attempt=0;attempt<ordered.length&&!photo;attempt++){
+   selectedUrl=ordered[attempt];
+   photo=await cachePhoto('auto-'+index,selectedUrl);
+   if(!photo)selectedUrl=null;
+  }
+  if(photo&&selectedUrl)usedBackgroundUrls.add(selectedUrl);
   if(!photo&&loadedImages[index%Math.max(1,loadedImages.length)]){
    photo=loadedImages[index%loadedImages.length];
    diagnosticLog('تصویر','تصویر پس‌زمینه اسلاید '+(index+1)+' از فایل بارگذاری‌شده کاربر استفاده می‌کند.');
   }
   if(!photo)diagnosticLog('خطا','هیچ تصویر پس‌زمینه‌ای برای اسلاید '+(index+1)+' بارگذاری نشد؛ ویدئو با پس‌زمینه گرافیکی ادامه می‌یابد.');
+  else diagnosticLog('تصویر','پس‌زمینه اختصاصی اسلاید '+(index+1)+' انتخاب شد؛ تصویر تکراری برای اسلایدهای بعدی استفاده نمی‌شود.');
  }
 }
 function sceneImage(scene,index){
