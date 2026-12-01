@@ -483,11 +483,11 @@ async function convertLastWebmToMp4(automatic=false){
     // must resolve against the CDN module URL, not a temporary blob URL.
     try{
      $('status').textContent='در حال راه‌اندازی موتور تبدیل MP4؛ دریافت فایل‌های لازم ممکن است کمی طول بکشد...';
-     diagnosticLog('MP4','شروع بارگذاری کتابخانه و فایل‌های موتور تبدیل؛ استفاده از Worker اصلی کتابخانه.');
+     diagnosticLog('MP4','شروع بارگذاری کتابخانه و فایل‌های موتور تبدیل؛ Worker از مسیر هم‌دامنه GitHub Pages بارگذاری می‌شود.');
      let loadTimer;
      try{
       await Promise.race([
-       engine.load({coreURL,wasmURL}),
+       engine.load({coreURL,wasmURL,classWorkerURL:new URL('./ffmpeg-worker.js',location.href).href}),
        new Promise((_,reject)=>{loadTimer=setTimeout(()=>reject(new Error('راه‌اندازی موتور تبدیل پس از ۹۰ ثانیه پاسخ نداد؛ دریافت فایل‌های موتور یا اجرای Worker متوقف شده است.')),90000)})
       ]);
      }finally{clearTimeout(loadTimer)}
