@@ -2,8 +2,8 @@ name: Vendor FFmpeg browser assets
 
 on:
   push:
-    paths:
-      - ".github/workflows/vendor-ffmpeg.yml"
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
