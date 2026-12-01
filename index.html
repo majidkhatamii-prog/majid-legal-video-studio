@@ -197,8 +197,6 @@ function palette(){const t=$('theme').value;return t==='light'?{bg:'#f4f0e6',pan
 const vectorBackgroundCache={},vectorForegroundCache={},photoBackgroundCache={};
 function sceneKind(text){
  const t=String(text||'').replace(/[\\s\\u200c]+/g,' ').toLowerCase();
- // اشاره به قانون و شماره مواد: نمایش کتاب قانون، نه نمادهای عمومی.
- if(/قانون|ماده\\s*[۰-۹0-9]+|تبصره|بند\\s*[۰-۹0-9]+|اصل\\s*[۰-۹0-9]+/.test(t))return 'lawbook';
  // موضوعات بسیار مشخص پیش از دسته‌های عمومی بررسی می‌شوند.
  if(/تصادف|برخورد|تصادم|حادثه رانندگی|تصادف رانندگی|تصادف زنجیره|خسارت خودرو/.test(t))return 'accident';
  if(/پلیس|مامور انتظامی|مأمور انتظامی|نیروی انتظامی|کلانتری|بازداشت|دستبند|گشت انتظامی|ضابط قضایی/.test(t))return 'police';
@@ -213,6 +211,8 @@ function sceneKind(text){
  if(/ملک|خانه|مسکن|زمین|سند|مالکیت|خرید و فروش ملک|آپارتمان|مغازه|عرصه|اعیان|ملکی|مستغلات/.test(t))return 'property';
  if(/قرارداد|مبایعه|تعهد|چک|معامله|اجاره|فسخ|قولنامه/.test(t))return 'contract';
  if(/خانواده|طلاق|مهریه|نفقه|حضانت|زوج|زوجه|ازدواج/.test(t))return 'family';
+ if(/مجازات|کیفر|تعیین مجازات|حبس|جزای نقدی/.test(t))return 'justice';
+ if(/قانون|ماده\\s*[۰-۹0-9]+|تبصره|بند\\s*[۰-۹0-9]+|اصل\\s*[۰-۹0-9]+/.test(t))return 'lawbook';
  if(/کیفری|جرم|ضرب|تهدید|متهم|مجازات/.test(t))return 'criminal';
  if(/دادگاه|دادرسی|شکایت|دفاع|پرونده/.test(t))return 'court';
  return 'justice';
@@ -421,11 +421,11 @@ function stop(){if(timer){if(typeof timer.stop==='function')timer.stop();else cl
 async function play(){try{stop();$('status').textContent='در حال آماده‌سازی پیش‌نمایش...';await loadImages();const s=scenes();if(!s.length){$('status').textContent='ابتدا سناریو را وارد کنید.';return}await preloadVectorArt(s);let previewVoices=[];if($('autoNarration').checked&&localTtsConnected){$('status').textContent='در حال ساخت گویندگی هر اسلاید برای پیش‌نمایش...';for(let i=0;i<s.length;i++)previewVoices.push(await synthesizeLocal(s[i]));}let stopped=false;timer={stop:()=>{stopped=true}};$('stopBtn').disabled=false;$('status').textContent='پیش‌نمایش خودکار بر اساس پایان گویندگی در حال پخش است.';for(let i=0;i<s.length&&!stopped;i++){let audio=null,audioUrl=null,start=performance.now();if(previewVoices[i]){audioUrl=URL.createObjectURL(previewVoices[i]);audio=new Audio(audioUrl);try{await audio.play()}catch(e){audio=null}}const knownDuration=audio&&Number.isFinite(audio.duration)&&audio.duration>0?audio.duration*1000:Math.max(2200,s[i].trim().split(/\\s+/).length*380);while(!stopped&&(audio?!audio.ended&&performance.now()-start<knownDuration+2500:performance.now()-start<knownDuration)){const elapsed=performance.now()-start;draw(s[i],i,s.length,sceneImage(s[i],i),Math.min(1,elapsed/knownDuration));await new Promise(resolve=>requestAnimationFrame(resolve));}if(audio){audio.pause();audio.src='';}if(audioUrl)URL.revokeObjectURL(audioUrl);}stop();if(!stopped)$('status').textContent='پیش‌نمایش تمام شد.';}catch(e){stop();$('status').textContent='خطا در پیش‌نمایش: '+(e.message||e)}}
 $('previewBtn').onclick=()=>{play().catch(e=>{$('status').textContent='خطا در پیش‌نمایش: '+(e.message||e)})};$('stopBtn').onclick=()=>{stop();$('status').textContent='پیش‌نمایش متوقف شد.'};$('downloadVideoBtn').onclick=()=>{const link=$('download');if(link.href){link.click()}else{$('status').textContent='هنوز ویدئویی آماده دانلود نیست.'}};
 let lastWebmBlob=null,lastMp4Url=null,ffmpegInstance=null,ffmpegLoading=null;
-$('convertMp4Btn').onclick=async()=>{
- if(!lastWebmBlob){$('status').textContent='ابتدا ویدئو را بسازید.';return}
+async function convertLastWebmToMp4(automatic=false){
+ if(!lastWebmBlob){$('status').textContent='ابتدا ویدئو را بسازید.';return false}
  const btn=$('convertMp4Btn');btn.disabled=true;$('mp4Download').hidden=true;
  try{
-  $('status').textContent='در حال بارگذاری موتور تبدیل MP4؛ در بار اول ممکن است کمی طول بکشد...';
+  $('status').textContent=automatic?'ویدئو ساخته شد؛ تبدیل خودکار به MP4 در حال انجام است...':'در حال بارگذاری موتور تبدیل MP4؛ در بار اول ممکن است کمی طول بکشد...';
   if(!ffmpegInstance){
    if(!ffmpegLoading)ffmpegLoading=(async()=>{
     const [{FFmpeg},{toBlobURL}]=await Promise.all([
@@ -442,6 +442,8 @@ $('convertMp4Btn').onclick=async()=>{
    })();
    try{ffmpegInstance=await ffmpegLoading}catch(loadError){ffmpegLoading=null;throw loadError}
   }
+  try{await ffmpegInstance.deleteFile('input.webm')}catch(e){}
+  try{await ffmpegInstance.deleteFile('output.mp4')}catch(e){}
   $('status').textContent='در حال تبدیل ویدئو به MP4 با کیفیت مناسب استوری...';
   await ffmpegInstance.writeFile('input.webm',new Uint8Array(await lastWebmBlob.arrayBuffer()));
   const result=await ffmpegInstance.exec(['-i','input.webm','-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','output.mp4']);
@@ -452,10 +454,13 @@ $('convertMp4Btn').onclick=async()=>{
   lastMp4Url=URL.createObjectURL(new Blob([data],{type:'video/mp4'}));
   $('mp4Download').href=lastMp4Url;$('mp4Download').hidden=false;
   $('status').textContent='نسخه MP4 آماده است. روی «دانلود MP4 مخصوص استوری» بزن و همان فایل را به اینستاگرام بفرست.';
+  return true;
  }catch(e){
-  console.error(e);$('status').textContent='تبدیل MP4 انجام نشد: '+(e.message||e)+'. اتصال اینترنت را بررسی کن و دوباره امتحان کن.';
+  console.error(e);$('status').textContent='تبدیل MP4 انجام نشد: '+(e.message||e)+'. اتصال اینترنت را بررسی کن؛ دکمه تبدیل دستی هم برای تلاش دوباره فعال است.';
+  return false;
  }finally{btn.disabled=false}
-};
+}
+$('convertMp4Btn').onclick=()=>convertLastWebmToMp4(false);
 $('renderBtn').onclick=async()=>{if(rendering)return;const s=scenes();if(!s.length){$('status').textContent='سناریو خالی است.';return}// موسیقی اختیاری است؛ نبودن فایل موسیقی نباید مانع ساخت ویدئو شود.if(!canvas.captureStream||!window.MediaRecorder){$('status').textContent='ضبط ویدئو در این مرورگر پشتیبانی نمی‌شود؛ Chrome یا Edge به‌روز را امتحان کنید.';return}
 stop();rendering=true;$('renderBtn').disabled=true;$('download').hidden=true;$('downloadVideoBtn').hidden=true;$('convertMp4Btn').disabled=true;$('convertMp4Btn').textContent='تبدیل به MP4';
 let autoNarrationBlob=null;
@@ -528,7 +533,7 @@ try{
 let recorder;const mimeCandidates=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const chosenMime=mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type));try{recorder=chosenMime?new MediaRecorder(stream,{mimeType:chosenMime}):new MediaRecorder(stream)}catch(e){$('status').textContent='مرورگر نتوانست ضبط ویدئو را آغاز کند: '+e.message;rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close();return}
 recorder.onerror=e=>{$('status').textContent='خطای ضبط ویدئو: '+(e.error?.message||'خطای MediaRecorder');rendering=false;$('renderBtn').disabled=false};
 recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});if(!blob.size){$('status').textContent='فایل ویدئو خالی ساخته شد؛ دوباره با Chrome یا Edge امتحان کن.';rendering=false;$('renderBtn').disabled=false;return}lastWebmBlob=blob;$('convertMp4Btn').hidden=false;$('convertMp4Btn').disabled=false;$('convertMp4Btn').textContent='تبدیل به MP4';$('mp4Download').hidden=true;const url=URL.createObjectURL(blob);$('download').href=url;$('download').hidden=false;$('downloadVideoBtn').hidden=false;$('status').textContent='ویدئو آماده شد ('+Math.round(blob.size/1024/1024*10)/10+' مگابایت). برای ذخیره روی «دانلود ویدئو» بزن.';rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(musicElement){musicElement.pause();musicElement.src='';}if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);if(narrationElement){narrationElement.pause();narrationElement.src='';}voiceElements.forEach(el=>{el.pause();if(el.src)URL.revokeObjectURL(el.src)});if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}});musicNodes=[];if(audioContext)audioContext.close();if(narrationUrl)URL.revokeObjectURL(narrationUrl)};
+recorder.onstop=async()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});if(!blob.size){$('status').textContent='فایل ویدئو خالی ساخته شد؛ دوباره با Chrome یا Edge امتحان کن.';rendering=false;$('renderBtn').disabled=false;return}lastWebmBlob=blob;$('convertMp4Btn').hidden=false;$('convertMp4Btn').disabled=false;$('convertMp4Btn').textContent='تبدیل به MP4';$('mp4Download').hidden=true;const url=URL.createObjectURL(blob);$('download').href=url;$('download').hidden=false;$('downloadVideoBtn').hidden=false;$('status').textContent='ویدئو آماده شد ('+Math.round(blob.size/1024/1024*10)/10+' مگابایت). برای ذخیره روی «دانلود ویدئو» بزن.';rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(musicElement){musicElement.pause();musicElement.src='';}if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);if(narrationElement){narrationElement.pause();narrationElement.src='';}voiceElements.forEach(el=>{el.pause();if(el.src)URL.revokeObjectURL(el.src)});if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}});musicNodes=[];if(audioContext)audioContext.close();if(narrationUrl)URL.revokeObjectURL(narrationUrl);await convertLastWebmToMp4(true)};
 recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.warn('AudioContext resume:',e));musicElement.play().then(()=>{$('status').textContent='موسیقی وصل شد؛ در حال ضبط ویدئو...'}).catch(e=>{$('status').textContent='موسیقی پخش نشد؛ ساخت ویدئو بدون موسیقی ادامه دارد: '+e.message;});}for(let i=0;i<s.length;i++){
  $('status').textContent='در حال پخش و ضبط گویندگی اسلاید '+(i+1)+' از '+s.length+'؛ اسلاید بعدی پس از پایان صدا نمایش داده می‌شود.';
  const img=sceneImage(s[i],i);
