@@ -34,8 +34,8 @@ jobs:
           tar -xzf ffmpeg-core-0.12.6.tgz -C core --strip-components=1
           cp -R ffmpeg/dist/esm/. "$GITHUB_WORKSPACE/vendor/ffmpeg/"
           cp -R util/dist/esm/. "$GITHUB_WORKSPACE/vendor/ffmpeg-util/"
-          cp core/dist/umd/ffmpeg-core.js "$GITHUB_WORKSPACE/vendor/ffmpeg-core/"
-          cp core/dist/umd/ffmpeg-core.wasm "$GITHUB_WORKSPACE/vendor/ffmpeg-core/"
+          cp core/dist/esm/ffmpeg-core.js "$GITHUB_WORKSPACE/vendor/ffmpeg-core/"
+          cp core/dist/esm/ffmpeg-core.wasm "$GITHUB_WORKSPACE/vendor/ffmpeg-core/"
           test -s "$GITHUB_WORKSPACE/vendor/ffmpeg/index.js"
           test -s "$GITHUB_WORKSPACE/vendor/ffmpeg/worker.js"
           test -s "$GITHUB_WORKSPACE/vendor/ffmpeg-core/ffmpeg-core.js"
