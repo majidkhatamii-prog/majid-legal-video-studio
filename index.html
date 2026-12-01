@@ -479,23 +479,20 @@ async function convertLastWebmToMp4(automatic=false){
     const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
     const coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');
     const wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');
-    // The worker script must finish importing before the first LOAD message is handled.
-    const remoteWorker='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js';
-    const workerBootstrap='const remote='+JSON.stringify(remoteWorker)+';let pending=[];self.onmessage=e=>pending.push(e);import(remote).then(()=>{const handler=self.onmessage;for(const event of pending.splice(0))handler.call(self,event)}).catch(error=>{for(const event of pending.splice(0))self.postMessage({id:event.data.id,type:"ERROR",data:String(error)})});';
-    const classWorkerURL=URL.createObjectURL(new Blob([workerBootstrap],{type:'text/javascript'}));
+    // Use the package's own module worker. Its relative imports (const.js/errors.js)
+    // must resolve against the CDN module URL, not a temporary blob URL.
     try{
      $('status').textContent='در حال راه‌اندازی موتور تبدیل MP4؛ دریافت فایل‌های لازم ممکن است کمی طول بکشد...';
-     diagnosticLog('MP4','شروع بارگذاری کتابخانه و فایل‌های موتور تبدیل.');
+     diagnosticLog('MP4','شروع بارگذاری کتابخانه و فایل‌های موتور تبدیل؛ استفاده از Worker اصلی کتابخانه.');
      let loadTimer;
      try{
       await Promise.race([
-       engine.load({coreURL,wasmURL,classWorkerURL}),
+       engine.load({coreURL,wasmURL}),
        new Promise((_,reject)=>{loadTimer=setTimeout(()=>reject(new Error('راه‌اندازی موتور تبدیل پس از ۹۰ ثانیه پاسخ نداد؛ دریافت فایل‌های موتور یا اجرای Worker متوقف شده است.')),90000)})
       ]);
      }finally{clearTimeout(loadTimer)}
      diagnosticLog('MP4','موتور تبدیل با موفقیت راه‌اندازی شد.');
     }catch(loadError){engine.terminate();throw loadError}
-    finally{URL.revokeObjectURL(classWorkerURL)}
     return engine;
    })();
    try{ffmpegInstance=await ffmpegLoading}catch(loadError){ffmpegLoading=null;throw loadError}
