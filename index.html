@@ -79,7 +79,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 <label for="localSpeed">سرعت گویندگی: <span id="localSpeedValue">۱٫۲</span></label>
 <input id="localSpeed" type="range" min="0.65" max="1.60" step="0.05" value="1.2">
 <label style="display:flex;align-items:center;gap:8px"><input id="autoNarration" type="checkbox" checked style="width:auto"> ساخت خودکار گویندگی و افزودن آن به ویدئو</label>
-<div class="voice-action-row"><button type="button" class="alt" id="testLocalTts">ساخت و شنیدن نمونه با صدای انتخاب‌شده</button><button type="button" class="alt" id="speakScriptBtn">شنیدن سناریو با گوینده انتخاب‌شده</button><button type="button" class="alt" id="stopSpeechBtn">توقف گویندگی</button></div>
+<div class="voice-action-row"></div>
 <audio id="localAudioPreview" controls hidden style="width:100%;margin-top:10px"></audio>
 <p class="hint">تولید صدا روی همین رایانه انجام می‌شود. سرعت پیش‌فرض ۱٫۲ است و قابل تغییر است. اگر فایل گویندگی را جداگانه بارگذاری کنی، همان فایل جایگزین گویندگی خودکار می‌شود.</p>
 </div>
@@ -170,16 +170,6 @@ $('localSpeed').addEventListener('change',()=>{
   if(generatedNarrationUrl)URL.revokeObjectURL(generatedNarrationUrl);generatedNarrationUrl=null;generatedNarrationBlob=null;
   if(scriptPreviewUrl)URL.revokeObjectURL(scriptPreviewUrl);scriptPreviewUrl=null;
   localTtsStatus('سرعت تغییر کرد. نمونه بعدی با سرعت جدید ساخته می‌شود.');
-});
-$('testLocalTts').addEventListener('click',async()=>{
-  try{
-    $('testLocalTts').disabled=true;localTtsStatus('در حال ساخت نمونه صوتی...');
-    const blob=await synthesizeLocal(scenes().join(' . '));
-    if(generatedNarrationUrl)URL.revokeObjectURL(generatedNarrationUrl);
-    generatedNarrationBlob=blob;generatedNarrationUrl=URL.createObjectURL(blob);
-    $('localAudioPreview').src=generatedNarrationUrl;$('localAudioPreview').hidden=false;
-    await $('localAudioPreview').play();localTtsStatus('نمونه ساخته شد. اگر صدا را پسندیدی، ساخت ویدئو را بزن.');
-  }catch(e){localTtsStatus('خطا: '+e.message)}finally{$('testLocalTts').disabled=false}
 });
 
 let scriptPreviewUrl=null;
