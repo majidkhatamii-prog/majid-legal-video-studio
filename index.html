@@ -86,6 +86,44 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 .voice-action-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 .voice-action-row button{margin:8px 0 0!important}
 #localAudioPreview{max-height:38px}
+
+/* نوار ابزار شناور: پایینِ سمت چپ، جمع‌شده و در حالت باز افقی */
+#studioToolbar{
+  left:12px!important;right:auto!important;top:auto!important;bottom:22px!important;
+  transform:none!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;width:48px;min-height:48px;padding:4px;
+  direction:rtl;gap:7px;overflow:hidden;
+}
+#studioToolbar:hover,#studioToolbar:focus-within,#studioToolbar.is-open{
+  left:12px!important;right:auto!important;bottom:22px!important;top:auto!important;
+  width:min(520px,calc(100vw - 24px));padding:8px;
+}
+#studioToolbarToggle{flex:0 0 40px;width:40px;height:40px;margin:0}
+#studioToolbar>button:not(#studioToolbarToggle){
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;
+  white-space:nowrap;line-height:1.5;
+}
+#studioToolbar:hover>button:not(#studioToolbarToggle),
+#studioToolbar:focus-within>button:not(#studioToolbarToggle),
+#studioToolbar.is-open>button:not(#studioToolbarToggle){
+  height:40px!important;min-height:40px!important;padding:7px 10px!important;
+  margin:0!important;overflow:visible!important;
+}
+#studioToolbarStatus{display:none!important}
+#studioToolbar #quickWebmBtn:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:780px){
+  #studioToolbar{left:10px!important;right:auto!important;bottom:12px!important;top:auto!important}
+  #studioToolbar:hover,#studioToolbar:focus-within,#studioToolbar.is-open{
+    left:10px!important;right:auto!important;bottom:12px!important;top:auto!important;
+    width:min(520px,calc(100vw - 20px));padding:7px;gap:5px
+  }
+  #studioToolbar:hover>button:not(#studioToolbarToggle),
+  #studioToolbar:focus-within>button:not(#studioToolbarToggle),
+  #studioToolbar.is-open>button:not(#studioToolbarToggle){
+    padding:6px 8px!important;font-size:11px
+  }
+}
+
 </style>
 </head>
 <body>
@@ -156,7 +194,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 </main>
 <div id="studioToolbar" aria-label="ابزارهای شناور استودیو">
   <button type="button" id="studioToolbarToggle" aria-label="باز و بسته کردن ابزارها" aria-expanded="false">ابزارها</button>
-  <button type="button" id="quickWebmBtn" class="alt" hidden>تبدیل به WebM</button>
+  <button type="button" id="quickWebmBtn" class="alt" disabled>تبدیل به WebM</button>
   <div id="studioToolbarStatus" aria-live="polite">ابزارهای پیش‌نمایش و خروجی ویدئو</div>
 </div>
 <footer>استودیوی تولید محتوای حقوقی مجید خاتمی · نسخه در حال توسعه</footer>
@@ -651,7 +689,7 @@ async function convertLastWebmToMp4(automatic=false){
 }
 $('convertMp4Btn').onclick=()=>{if(lastMp4Url){$('mp4Download').click();return}convertLastWebmToMp4(false)};
 $('renderBtn').onclick=async()=>{if(rendering)return;const s=scenes();if(!s.length){$('status').textContent='سناریو خالی است.';return}// موسیقی اختیاری است؛ نبودن فایل موسیقی نباید مانع ساخت ویدئو شود.if(!canvas.captureStream||!window.MediaRecorder){$('status').textContent='ضبط ویدئو در این مرورگر پشتیبانی نمی‌شود؛ Chrome یا Edge به‌روز را امتحان کنید.';return}
-stop();rendering=true;$('renderBtn').disabled=true;$('download').hidden=true;$('downloadVideoBtn').hidden=true;$('quickWebmBtn').hidden=true;if(lastMp4Url){URL.revokeObjectURL(lastMp4Url);lastMp4Url=null;}$('convertMp4Btn').disabled=true;$('convertMp4Btn').textContent='تبدیل به MP4';
+stop();rendering=true;$('renderBtn').disabled=true;$('download').hidden=true;$('downloadVideoBtn').hidden=true;$('quickWebmBtn').disabled=true;if(lastMp4Url){URL.revokeObjectURL(lastMp4Url);lastMp4Url=null;}$('convertMp4Btn').disabled=true;$('convertMp4Btn').textContent='تبدیل به MP4';
 let autoNarrationBlob=null;
 if(!$('narration').files[0]&&$('autoNarration').checked){
   if(!localTtsConnected){$('status').textContent='ابتدا روی «اتصال به موتور فارسی روی این کامپیوتر» بزن و پنجره start_studio_bridge را باز نگه دار.';rendering=false;$('renderBtn').disabled=false;return}
@@ -722,7 +760,7 @@ try{
 let recorder;const mimeCandidates=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const chosenMime=mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type));try{recorder=chosenMime?new MediaRecorder(stream,{mimeType:chosenMime}):new MediaRecorder(stream)}catch(e){$('status').textContent='مرورگر نتوانست ضبط ویدئو را آغاز کند: '+e.message;rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close();return}
 recorder.onerror=e=>{$('status').textContent='خطای ضبط ویدئو: '+(e.error?.message||'خطای MediaRecorder');rendering=false;$('renderBtn').disabled=false};
 recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-recorder.onstop=async()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});if(!blob.size){$('status').textContent='فایل ویدئو خالی ساخته شد؛ دوباره با Chrome یا Edge امتحان کن.';rendering=false;$('renderBtn').disabled=false;return}lastWebmBlob=blob;$('convertMp4Btn').hidden=false;$('convertMp4Btn').disabled=false;$('convertMp4Btn').textContent='تبدیل به MP4';$('mp4Download').hidden=true;const url=URL.createObjectURL(blob);$('download').href=url;$('download').hidden=false;$('downloadVideoBtn').hidden=false;$('quickWebmBtn').hidden=false;$('status').textContent='ویدئو آماده شد ('+Math.round(blob.size/1024/1024*10)/10+' مگابایت). برای دریافت WebM از دکمه پایین استفاده کن؛ MP4 نیز خودکار آماده می‌شود.';rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(musicElement){musicElement.pause();musicElement.src='';}if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);if(narrationElement){narrationElement.pause();narrationElement.src='';}voiceElements.forEach(el=>{el.pause();if(el.src)URL.revokeObjectURL(el.src)});if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}});musicNodes=[];if(audioContext)audioContext.close();if(narrationUrl)URL.revokeObjectURL(narrationUrl);await convertLastWebmToMp4(true)};
+recorder.onstop=async()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});if(!blob.size){$('status').textContent='فایل ویدئو خالی ساخته شد؛ دوباره با Chrome یا Edge امتحان کن.';rendering=false;$('renderBtn').disabled=false;return}lastWebmBlob=blob;$('convertMp4Btn').hidden=false;$('convertMp4Btn').disabled=false;$('convertMp4Btn').textContent='تبدیل به MP4';$('mp4Download').hidden=true;const url=URL.createObjectURL(blob);$('download').href=url;$('download').hidden=false;$('downloadVideoBtn').hidden=false;$('quickWebmBtn').disabled=false;$('status').textContent='ویدئو آماده شد ('+Math.round(blob.size/1024/1024*10)/10+' مگابایت). برای دریافت WebM از دکمه پایین استفاده کن؛ MP4 نیز خودکار آماده می‌شود.';rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(musicElement){musicElement.pause();musicElement.src='';}if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);if(narrationElement){narrationElement.pause();narrationElement.src='';}voiceElements.forEach(el=>{el.pause();if(el.src)URL.revokeObjectURL(el.src)});if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}});musicNodes=[];if(audioContext)audioContext.close();if(narrationUrl)URL.revokeObjectURL(narrationUrl);await convertLastWebmToMp4(true)};
 recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.warn('AudioContext resume:',e));musicElement.play().then(()=>{$('status').textContent='موسیقی وصل شد؛ در حال ضبط ویدئو...'}).catch(e=>{$('status').textContent='موسیقی پخش نشد؛ ساخت ویدئو بدون موسیقی ادامه دارد: '+e.message;});}for(let i=0;i<s.length;i++){
  $('status').textContent='در حال پخش و ضبط گویندگی اسلاید '+(i+1)+' از '+s.length+'؛ اسلاید بعدی پس از پایان صدا نمایش داده می‌شود.';
  const img=sceneImage(s[i],i);
