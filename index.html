@@ -59,6 +59,8 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 #scriptTools .voice-timeline input{width:100%;min-width:0;padding:0;accent-color:#b99754}
 #scriptTools .voice-time{font-size:11px;color:#526174;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
 #scriptTools .voice-transport button{flex:0 0 auto;padding:6px 10px;font-size:12px;margin:0}
+#scriptTools .voice-transport button{width:34px;height:34px;min-width:34px;padding:7px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px}
+#scriptTools .voice-transport button svg{display:block;width:18px;height:18px}
 #scriptTools #voiceTimelineHint{display:block;font-size:10px;margin:3px 0 0;line-height:1.5;color:#78808a}
 #scriptSymbols button{flex:0 0 auto;min-width:27px;padding:3px 6px;font-size:13px;line-height:1.4;border-radius:7px}
 @media(max-width:780px){#scriptTools{padding:8px}#scriptTools .voice-transport{max-width:100%}}
@@ -104,10 +106,10 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
   <button type="button" data-insert="،" title="ویرگول فارسی">،</button><button type="button" data-insert="؛" title="نقطه‌ویرگول">؛</button><button type="button" data-insert="؟" title="علامت سؤال">؟</button><button type="button" data-insert="." title="نقطه">.</button><button type="button" data-insert=":" title="دونقطه">:</button>
 </div>
 <div class="voice-transport" aria-label="کنترل پخش گوینده">
-  <button type="button" class="alt" id="voicePlayBtn">پخش / ادامه</button>
-  <button type="button" class="alt" id="voicePauseBtn">مکث</button>
-  <button type="button" class="alt" id="voiceStopBtn">توقف</button>
-  <button type="button" class="alt" id="voiceReplayBtn">از ابتدا</button>
+  <button type="button" class="alt" id="voicePlayBtn" title="پخش / ادامه" aria-label="پخش / ادامه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button>
+  <button type="button" class="alt" id="voicePauseBtn" title="مکث" aria-label="مکث"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>
+  <button type="button" class="alt" id="voiceStopBtn" title="توقف" aria-label="توقف"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button>
+  <button type="button" class="alt" id="voiceReplayBtn" title="از ابتدا" aria-label="از ابتدا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10a8 8 0 1 1 .8 5.7M4.5 4.5V10h5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 <div class="voice-timeline">
   <span class="voice-time" id="voiceCurrentTime">00:00</span>
