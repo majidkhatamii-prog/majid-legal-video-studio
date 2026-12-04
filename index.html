@@ -785,11 +785,11 @@ window.addEventListener('error',event=>{
   while(node&&node!==end){const next=node.nextSibling;body.appendChild(node);node=next;}
  }
  foldRange('headline','localTtsPanel','۱. سناریو',true);
- // Keep symbol buttons, voice transport and seek/time display in one compact strip directly under the scenario textarea.
- const script=$('script'),symbols=$('scriptSymbols'),transport=root.querySelector('.voice-transport'),timeline=root.querySelector('.voice-timeline'),timelineHint=$('voiceTimelineHint');
- if(script&&symbols&&transport&&timeline){
+ // Place pronunciation marks and voice controls between the scenario label/help text and the scenario textarea.
+ const script=$('script'),scriptLabel=root.querySelector('label[for="script"]'),symbols=$('scriptSymbols'),transport=root.querySelector('.voice-transport'),timeline=root.querySelector('.voice-timeline'),timelineHint=$('voiceTimelineHint');
+ if(script&&scriptLabel&&symbols&&transport&&timeline){
   const tools=document.createElement('div');tools.id='scriptTools';tools.setAttribute('aria-label','اعراب، نشانه‌ها و کنترل زمان گویندگی');
-  script.insertAdjacentElement('afterend',tools);
+  scriptLabel.insertAdjacentElement('afterend',tools);
   [symbols,transport,timeline,timelineHint].forEach(el=>{if(el)tools.appendChild(el)});
  }
  foldRange('localTtsPanel','images','۲. گوینده و فایل صدا',true);
