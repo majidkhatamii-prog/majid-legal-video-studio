@@ -89,14 +89,14 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 
 /* نوار ابزار شناور: پایینِ سمت چپ، جمع‌شده و در حالت باز افقی */
 #studioToolbar{
-  left:12px!important;right:auto!important;top:auto!important;bottom:22px!important;
-  transform:none!important;flex-direction:row!important;align-items:center!important;
+  left:50%!important;right:auto!important;top:auto!important;bottom:22px!important;
+  transform:translateX(-50%)!important;flex-direction:row!important;align-items:center!important;
   justify-content:flex-start!important;width:48px;min-height:48px;padding:4px;
   direction:rtl;gap:7px;overflow:hidden;
 }
 #studioToolbar:hover,#studioToolbar:focus-within,#studioToolbar.is-open{
-  left:12px!important;right:auto!important;bottom:22px!important;top:auto!important;
-  width:min(520px,calc(100vw - 24px));padding:8px;
+  left:50%!important;right:auto!important;bottom:22px!important;top:auto!important;
+  transform:translateX(-50%)!important;width:min(520px,calc(100vw - 24px));padding:8px;
 }
 #studioToolbarToggle{flex:0 0 40px;width:40px;height:40px;margin:0}
 #studioToolbar>button:not(#studioToolbarToggle){
@@ -112,9 +112,9 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 #studioToolbarStatus{display:none!important}
 #studioToolbar #quickWebmBtn:disabled{opacity:.42;cursor:not-allowed}
 @media(max-width:780px){
-  #studioToolbar{left:10px!important;right:auto!important;bottom:12px!important;top:auto!important}
+  #studioToolbar{left:50%!important;right:auto!important;bottom:12px!important;top:auto!important;transform:translateX(-50%)!important}
   #studioToolbar:hover,#studioToolbar:focus-within,#studioToolbar.is-open{
-    left:10px!important;right:auto!important;bottom:12px!important;top:auto!important;
+    left:50%!important;right:auto!important;bottom:12px!important;top:auto!important;transform:translateX(-50%)!important;
     width:min(520px,calc(100vw - 20px));padding:7px;gap:5px
   }
   #studioToolbar:hover>button:not(#studioToolbarToggle),
