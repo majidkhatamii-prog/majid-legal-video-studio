@@ -38,16 +38,27 @@ details.ui-section>summary::-webkit-details-marker{display:none}
 details.ui-section>summary:after{content:'＋';margin-right:auto;color:#98783c;font-size:18px}
 details.ui-section[open]>summary:after{content:'−'}
 details.ui-section>.ui-section-body{padding:5px 13px 13px}
-#studioToolbar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(calc(100% - 32px),1180px);z-index:20;margin:0;padding:10px 14px;background:#101d35f2;backdrop-filter:blur(12px);border:1px solid #c7a45e88;border-radius:16px;box-shadow:0 12px 35px #101d3540;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-#studioToolbar button{margin:0;min-width:120px}
+#studioToolbar{position:fixed;right:8px;top:50%;transform:translateY(-50%);width:48px;z-index:30;margin:0;padding:4px;background:#101d35f2;backdrop-filter:blur(12px);border:1px solid #c7a45e99;border-radius:14px;box-shadow:0 12px 35px #101d3540;display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow:hidden;transition:width .22s ease,padding .22s ease}
+#studioToolbarToggle{display:flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;padding:4px;margin:0 auto;background:linear-gradient(135deg,#c7a45e,#e0c27e);color:#17243a;font-size:12px;box-shadow:none}
+#studioToolbar>button:not(#studioToolbarToggle),#studioToolbarStatus{opacity:0;visibility:hidden;pointer-events:none;height:0;min-height:0;min-width:0;width:100%;padding:0;margin:0;overflow:hidden;transition:opacity .15s ease}
+#studioToolbar:hover,#studioToolbar:focus-within,#studioToolbar.is-open{width:min(230px,calc(100vw - 24px));padding:9px;right:8px}
+#studioToolbar:hover>button:not(#studioToolbarToggle),#studioToolbar:focus-within>button:not(#studioToolbarToggle),#studioToolbar.is-open>button:not(#studioToolbarToggle),#studioToolbar:hover #studioToolbarStatus,#studioToolbar:focus-within #studioToolbarStatus,#studioToolbar.is-open #studioToolbarStatus{opacity:1;visibility:visible;pointer-events:auto;height:auto;min-height:38px;padding:9px 10px;margin:0;overflow:visible}
+#studioToolbar button{width:100%;min-width:0;font-size:12px;line-height:1.6}
 #studioToolbar #previewBtn{background:#eee9dd;color:#263650;box-shadow:none}
 #studioToolbar #renderBtn{background:linear-gradient(135deg,#176447,#21815b)}
 #studioToolbar #convertMp4Btn{background:linear-gradient(135deg,#245a91,#3279b7)}
 #studioToolbar #quickWebmBtn{background:linear-gradient(135deg,#75552a,#9b7438)}
 #studioToolbar button:disabled{opacity:.45}
-#studioToolbarStatus{color:#fff;font-size:12px;min-width:100%;text-align:center;line-height:1.7}
+#studioToolbarStatus{color:#fff;font-size:11px;text-align:center;line-height:1.7;white-space:normal}
 #download,#mp4Download,#downloadVideoBtn{display:none!important}
-@media(max-width:780px){main{margin:14px auto 110px;gap:14px}.panel:nth-child(2){position:static}#studioToolbar{left:8px;right:8px;bottom:6px;transform:none;width:auto;margin:0;padding:8px;gap:6px}#studioToolbar button{flex:1;min-width:calc(50% - 8px);padding:10px 8px;font-size:12px}}
+#scriptSymbols{display:flex;flex-wrap:nowrap;gap:4px;margin:6px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+#scriptSymbols button{flex:0 0 auto;min-width:27px;padding:3px 6px;font-size:13px;line-height:1.4;border-radius:7px}
+.voice-transport{display:flex;flex-wrap:nowrap;gap:5px;margin:6px 0;overflow-x:auto;scrollbar-width:thin}
+.voice-transport button{flex:0 0 auto;padding:6px 10px;font-size:12px}
+.voice-timeline{margin:5px 0;gap:7px}
+#voiceTimelineHint{display:none}
+#speakScriptBtn,#stopSpeechBtn{display:none!important}
+@media(max-width:780px){main{margin:14px auto 40px;gap:14px}.panel:nth-child(2){position:static}#studioToolbar{right:8px;top:auto;bottom:12px;transform:none;width:48px;padding:4px}#studioToolbar:hover,#studioToolbar:focus-within,#studioToolbar.is-open{right:8px;bottom:12px;width:min(230px,calc(100vw - 24px));padding:9px}#scriptSymbols{max-width:100%}.voice-transport{max-width:100%}}
 
 
 /* جمع‌وجور کردن کنترل‌های گویندگی */
@@ -131,9 +142,10 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 <p class="hint">ویدئو عمودی ۹:۱۶ و مناسب ریلز است. پیش از انتشار، متن حقوقی، تصاویر و مجوز استفاده از موسیقی را بررسی کنید.</p>
 </section>
 </main>
-<div id="studioToolbar" aria-label="دکمه‌های اصلی استودیو">
-  <button type="button" id="quickWebmBtn" class="alt" hidden>دانلود WebM</button>
-  <div id="studioToolbarStatus" aria-live="polite">دکمه‌های اصلی همیشه در دسترس هستند.</div>
+<div id="studioToolbar" aria-label="ابزارهای شناور استودیو">
+  <button type="button" id="studioToolbarToggle" aria-label="باز و بسته کردن ابزارها" aria-expanded="false">ابزارها</button>
+  <button type="button" id="quickWebmBtn" class="alt" hidden>تبدیل به WebM</button>
+  <div id="studioToolbarStatus" aria-live="polite">ابزارهای پیش‌نمایش و خروجی ویدئو</div>
 </div>
 <footer>استودیوی تولید محتوای حقوقی مجید خاتمی · نسخه در حال توسعه</footer>
 <script src="./vector-bank.js"></script>
@@ -767,7 +779,9 @@ window.addEventListener('error',event=>{
  foldRange('images','musicMode','۳. تصاویر دلخواه (اختیاری)',false);
  foldRange('musicMode','signatureLine','۴. موسیقی پس‌زمینه',false);
  foldRange('signatureLine','previewBtn','۵. امضا و قالب ویدئو',false);
- const dock=$('studioToolbar'),webm=$('quickWebmBtn'),toolbarStatus=$('studioToolbarStatus');
+ const dock=$('studioToolbar'),webm=$('quickWebmBtn'),toolbarStatus=$('studioToolbarStatus'),toggle=$('studioToolbarToggle');
+ toggle.addEventListener('click',()=>{const opened=dock.classList.toggle('is-open');toggle.setAttribute('aria-expanded',String(opened));});
+ dock.addEventListener('mouseleave',()=>{if(!dock.matches(':focus-within')){dock.classList.remove('is-open');toggle.setAttribute('aria-expanded','false')}});
  ['previewBtn','renderBtn','convertMp4Btn'].forEach(id=>{const el=$(id);if(el)dock.insertBefore(el,toolbarStatus)});
  webm.addEventListener('click',()=>{if($('download').href){$('download').click()}else{$('status').textContent='ابتدا ویدئو را بساز.'}});
  const status=$('status');
