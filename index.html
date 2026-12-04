@@ -789,7 +789,8 @@ window.addEventListener('error',event=>{
  const script=$('script'),scriptLabel=root.querySelector('label[for="script"]'),symbols=$('scriptSymbols'),transport=root.querySelector('.voice-transport'),timeline=root.querySelector('.voice-timeline'),timelineHint=$('voiceTimelineHint');
  if(script&&scriptLabel&&symbols&&transport&&timeline){
   const tools=document.createElement('div');tools.id='scriptTools';tools.setAttribute('aria-label','اعراب، نشانه‌ها و کنترل زمان گویندگی');
-  scriptLabel.insertAdjacentElement('afterend',tools);
+  // Insert immediately before the scenario textarea, guaranteeing tools stay below its label and above the text box.
+  script.parentNode.insertBefore(tools,script);
   [symbols,transport,timeline,timelineHint].forEach(el=>{if(el)tools.appendChild(el)});
  }
  foldRange('localTtsPanel','images','۲. گوینده و فایل صدا',true);
