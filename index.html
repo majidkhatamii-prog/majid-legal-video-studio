@@ -690,7 +690,14 @@ async function convertLastWebmToMp4(automatic=false){
     diagnosticLog('MP4','نشانی موتور: '+coreURL);
     diagnosticLog('MP4','نشانی Worker: '+classWorkerURL);
     const engine=new FFmpeg();
-    engine.on('progress',({progress})=>{$('status').textContent='در حال تبدیل به MP4: '+Math.round((progress||0)*100)+'٪';});
+    let lastProgressPercent=0;
+    engine.on('progress',({progress})=>{
+     const ratio=Number(progress);
+     if(!Number.isFinite(ratio)||ratio<0||ratio>100)return;
+     const percent=Math.max(lastProgressPercent,Math.min(100,Math.round(ratio<=1?ratio*100:ratio)));
+     lastProgressPercent=percent;
+     $('status').textContent='در حال تبدیل به MP4: '+percent+'٪';
+    });
     $('status').textContent='در حال راه‌اندازی موتور تبدیل MP4 از فایل‌های داخلی...';
     diagnosticLog('MP4','بارگذاری موتور محلی از پوشه vendor');
     await engine.load({coreURL,wasmURL,classWorkerURL});
@@ -812,16 +819,22 @@ recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.war
    ]);
   }
   const totalVoiceMs=Number.isFinite(narrationElement.duration)&&narrationElement.duration>0?Math.min(300000,narrationElement.duration*1000):180000;
+  // مدت هر صحنه را متناسب با تعداد کلمات همان صحنه تعیین کن؛ تقسیم مساوی باعث جلو افتادن صدا از تصویر می‌شد.
+  const sceneWeights=s.map(text=>Math.max(1,(String(text).match(/\\S+/g)||[]).length));
+  const totalSceneWeight=sceneWeights.reduce((sum,value)=>sum+value,0);
   await narrationElement.play();
-  const narrationStart=performance.now(),sceneSlice=totalVoiceMs/s.length;
+  let sceneOffsetMs=0;
   for(let i=0;i<s.length&&!renderStopRequested;i++){
-   $('status').textContent='در حال ضبط گویندگی از ابتدای ویدئو؛ اسلاید '+(i+1)+' از '+s.length;
-   const sceneStart=narrationStart+i*sceneSlice,sceneEnd=sceneStart+sceneSlice,img=sceneImage(s[i],i);
-   while(performance.now()<sceneEnd&&!narrationElement.ended&&!renderStopRequested){
-    const progress=Math.max(0,Math.min(1,(performance.now()-sceneStart)/sceneSlice));
+   const sceneDurationMs=totalVoiceMs*sceneWeights[i]/totalSceneWeight;
+   const sceneStartMs=sceneOffsetMs,sceneEndMs=sceneStartMs+sceneDurationMs;
+   $('status').textContent='در حال ضبط گویندگی از ابتدای ویدئو؛ صحنه '+(i+1)+' از '+s.length;
+   const img=sceneImage(s[i],i);
+   while(narrationElement.currentTime*1000<sceneEndMs&&!narrationElement.ended&&!renderStopRequested){
+    const progress=Math.max(0,Math.min(1,(narrationElement.currentTime*1000-sceneStartMs)/sceneDurationMs));
     draw(s[i],i,s.length,img,progress);
     await new Promise(resolve=>requestAnimationFrame(resolve));
    }
+   sceneOffsetMs=sceneEndMs;
   }
   while(!narrationElement.ended&&performance.now()-narrationStart<totalVoiceMs+3000&&!renderStopRequested){
    const last=s.length-1;
