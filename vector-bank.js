@@ -256,5 +256,74 @@
  };
  Object.keys(newColorArt).forEach(kind=>{if(!bank[kind])bank[kind]=[];bank[kind].push(...newColorArt[kind]);});
 
+
+ // مجموعه تازه: تصویرسازی‌های حرفه‌ای‌تر با لایه‌بندی، سایه، رنگ‌های متنوع و جزئیات موضوعی
+ const premiumArt={
+  lawbook:[
+   '<defs><linearGradient id="lb1" x2="1" y2="1"><stop stop-color="#f2bd62"/><stop offset="1" stop-color="#e97863"/></linearGradient><filter id="sh1"><feGaussianBlur stdDeviation="5"/></filter></defs><ellipse cx="180" cy="210" rx="125" ry="15" fill="#172b43" opacity=".18" filter="url(#sh1)"/><path d="M48 54q68-18 132 18v145q-64-36-132-18z" fill="#287d91" stroke="#f4ead2" stroke-width="7"/><path d="M312 54q-68-18-132 18v145q64-36 132-18z" fill="#6e91c9" stroke="#f4ead2" stroke-width="7"/><path d="M180 72v145" stroke="#f4ead2" stroke-width="8"/><path d="M75 91q40-8 78 8M75 124q40-8 78 8M75 157q40-8 78 8M207 99q40-12 78-4M207 132q40-12 78-4M207 165q40-12 78-4" stroke="#f2bd62" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M180 20l15 22 26 4-19 18 5 26-27-13-24 13 5-26-20-18 27-4z" fill="url(#lb1)" stroke="#f4ead2" stroke-width="5"/>',
+   '<rect x="50" y="35" width="260" height="180" rx="18" fill="#26384f" stroke="#f4ead2" stroke-width="7"/><path d="M75 55h210v140H75z" rx="8" fill="#287d91"/><path d="M180 55v140" stroke="#f2bd62" stroke-width="8"/><path d="M100 88h55M100 118h55M100 148h55M205 88h55M205 118h55M205 148h55" stroke="#f4ead2" stroke-width="7" stroke-linecap="round"/><circle cx="180" cy="190" r="20" fill="#e97863" stroke="#f4ead2" stroke-width="6"/>'
+  ],
+  judge:[
+   '<rect x="65" y="35" width="230" height="175" rx="18" fill="#287d91" stroke="#f4ead2" stroke-width="7"/><path d="M95 72h170v18H95z" fill="#f2bd62"/><circle cx="180" cy="112" r="31" fill="#e97863" stroke="#f4ead2" stroke-width="6"/><path d="M115 190q8-58 65-58t65 58" fill="#6e91c9" stroke="#f4ead2" stroke-width="7"/><path d="M150 44h60" stroke="#f4ead2" stroke-width="8" stroke-linecap="round"/>',
+   '<path d="M180 22v52M95 74h170M180 74l-73 53M180 74l73 53" stroke="#f4ead2" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M60 130l-38 62h76z" fill="#287d91" stroke="#f4ead2" stroke-width="6"/><path d="M300 130l-38 62h76z" fill="#e97863" stroke="#f4ead2" stroke-width="6"/><path d="M35 198q25 16 50 0M275 198q25 16 50 0" stroke="#f2bd62" stroke-width="9" fill="none"/><circle cx="180" cy="32" r="15" fill="#f2bd62" stroke="#f4ead2" stroke-width="5"/>'
+  ],
+  verdict:[
+   '<path d="M88 25h145l42 42v155H88z" fill="#287d91" stroke="#f4ead2" stroke-width="8" stroke-linejoin="round"/><path d="M233 25v44h42" fill="#6e91c9" stroke="#f4ead2" stroke-width="7"/><path d="M120 100h120M120 132h120M120 164h78" stroke="#f4ead2" stroke-width="7" stroke-linecap="round"/><circle cx="238" cy="183" r="34" fill="#e97863" stroke="#f4ead2" stroke-width="6"/><path d="M220 183l13 13 25-29" stroke="#f2bd62" stroke-width="9" fill="none" stroke-linecap="round"/>',
+   '<circle cx="180" cy="120" r="95" fill="#6e91c9" stroke="#f4ead2" stroke-width="8"/><circle cx="180" cy="120" r="67" fill="#287d91"/><path d="M130 120l34 35 70-80" stroke="#f2bd62" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M180 15v20M285 120h20M55 120h20" stroke="#e97863" stroke-width="9" stroke-linecap="round"/>'
+  ],
+  courtroom:[
+   '<path d="M28 82l152-64 152 64" fill="#f2bd62" stroke="#f4ead2" stroke-width="8" stroke-linejoin="round"/><path d="M48 88h264v22H48z" fill="#e97863" stroke="#f4ead2" stroke-width="6"/><path d="M68 115v90M125 115v90M235 115v90M292 115v90" stroke="#287d91" stroke-width="19"/><path d="M42 211h276" stroke="#f4ead2" stroke-width="10" stroke-linecap="round"/><rect x="145" y="130" width="70" height="74" rx="9" fill="#6e91c9" stroke="#f4ead2" stroke-width="6"/>',
+   '<rect x="45" y="35" width="270" height="180" rx="16" fill="#26384f" stroke="#f4ead2" stroke-width="7"/><path d="M65 55h230v35H65z" fill="#e97863"/><path d="M85 105h190v92H85z" fill="#287d91"/><path d="M110 128h140M110 158h140" stroke="#f4ead2" stroke-width="7" stroke-linecap="round"/><circle cx="180" cy="74" r="12" fill="#f2bd62"/>'
+  ],
+  property:[
+   '<path d="M28 112L180 20l152 92v108H28z" fill="#287d91" stroke="#f4ead2" stroke-width="8" stroke-linejoin="round"/><path d="M140 220v-90h80v90" fill="#e97863" stroke="#f4ead2" stroke-width="7"/><rect x="62" y="130" width="54" height="48" rx="5" fill="#f2bd62" stroke="#f4ead2" stroke-width="6"/><rect x="244" y="130" width="54" height="48" rx="5" fill="#6e91c9" stroke="#f4ead2" stroke-width="6"/><path d="M180 20v-9" stroke="#f4ead2" stroke-width="8"/>',
+   '<rect x="72" y="28" width="216" height="192" rx="12" fill="#6e91c9" stroke="#f4ead2" stroke-width="8"/><path d="M92 52h176v145H92z" fill="#287d91"/><path d="M148 197v-73h64v73" fill="#e97863" stroke="#f4ead2" stroke-width="6"/><path d="M112 80h35v38h-35zM213 80h35v38h-35z" fill="#f2bd62" stroke="#f4ead2" stroke-width="6"/><path d="M80 220h200" stroke="#f4ead2" stroke-width="8" stroke-linecap="round"/>'
+  ],
+  contract:[
+   '<path d="M82 22h150l46 46v150H82z" fill="#287d91" stroke="#f4ead2" stroke-width="8" stroke-linejoin="round"/><path d="M232 22v48h46" fill="#6e91c9" stroke="#f4ead2" stroke-width="7"/><path d="M112 98h135M112 132h135M112 166h82" stroke="#f4ead2" stroke-width="7" stroke-linecap="round"/><path d="M112 197q35-32 64 0t64-6" stroke="#f2bd62" stroke-width="9" fill="none" stroke-linecap="round"/>',
+   '<rect x="42" y="45" width="276" height="166" rx="16" fill="#6e91c9" stroke="#f4ead2" stroke-width="8"/><path d="M72 82h155M72 116h155M72 150h90" stroke="#f4ead2" stroke-width="7" stroke-linecap="round"/><circle cx="252" cy="158" r="35" fill="#287d91" stroke="#f4ead2" stroke-width="6"/><path d="M235 158l13 14 25-31" stroke="#f2bd62" stroke-width="9" fill="none" stroke-linecap="round"/>'
+  ],
+  signature:[
+   '<rect x="48" y="32" width="264" height="180" rx="12" fill="#287d91" stroke="#f4ead2" stroke-width="8"/><path d="M80 76h195M80 110h195" stroke="#f4ead2" stroke-width="7" stroke-linecap="round"/><path d="M82 172q35-52 65-10t56-17 68-7" stroke="#f2bd62" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="270" cy="184" r="18" fill="#e97863" stroke="#f4ead2" stroke-width="5"/>',
+   '<path d="M218 18l50 50-140 140-66 18 18-66z" fill="#f2bd62" stroke="#f4ead2" stroke-width="8" stroke-linejoin="round"/><path d="M90 204l-28 25 66-21" fill="#e97863" stroke="#f4ead2" stroke-width="6"/><path d="M239 38l50 50" stroke="#287d91" stroke-width="13"/>'
+  ],
+  family:[
+   '<circle cx="180" cy="62" r="31" fill="#f2bd62" stroke="#f4ead2" stroke-width="7"/><circle cx="90" cy="104" r="24" fill="#287d91" stroke="#f4ead2" stroke-width="6"/><circle cx="270" cy="104" r="24" fill="#e97863" stroke="#f4ead2" stroke-width="6"/><path d="M112 218q4-78 68-78t68 78" fill="#6e91c9" stroke="#f4ead2" stroke-width="7"/><path d="M18 218q3-62 72-62t72 62M198 218q3-62 72-62t72 62" fill="#287d91" stroke="#f4ead2" stroke-width="7"/>',
+   '<path d="M180 35c-65-57-132 25 0 124 132-99 65-181 0-124z" fill="#e97863" stroke="#f4ead2" stroke-width="8"/><path d="M55 212q125-82 250 0" stroke="#287d91" stroke-width="17" fill="none" stroke-linecap="round"/><circle cx="180" cy="105" r="19" fill="#f2bd62" stroke="#f4ead2" stroke-width="5"/>'
+  ],
+  police:[
+   '<path d="M180 18l96 36v68q0 70-96 106-96-36-96-106V54z" fill="#287d91" stroke="#f4ead2" stroke-width="8"/><circle cx="180" cy="94" r="29" fill="#f2bd62" stroke="#f4ead2" stroke-width="6"/><path d="M124 190q4-58 56-58t56 58" fill="#e97863" stroke="#f4ead2" stroke-width="7"/><path d="M145 58l35-27 35 27" stroke="#f4ead2" stroke-width="7" fill="none"/>',
+   '<path d="M35 155l22-55q8-18 28-18h190q20 0 28 18l22 55v40H35z" fill="#287d91" stroke="#f4ead2" stroke-width="8"/><path d="M92 85l-18 55h212l-18-55z" fill="#6e91c9" stroke="#f4ead2" stroke-width="6"/><circle cx="95" cy="198" r="18" fill="#26384f" stroke="#f4ead2" stroke-width="5"/><circle cx="265" cy="198" r="18" fill="#26384f" stroke="#f4ead2" stroke-width="5"/><path d="M145 64h70" stroke="#f2bd62" stroke-width="10"/>'
+  ],
+  accident:[
+   '<path d="M15 148l22-48q8-18 27-18h75q20 0 29 18l17 48v40H15z" fill="#287d91" stroke="#f4ead2" stroke-width="8"/><path d="M55 87l-18 52h116l-18-52z" fill="#6e91c9" stroke="#f4ead2" stroke-width="5"/><circle cx="58" cy="190" r="16" fill="#26384f" stroke="#f4ead2" stroke-width="5"/><circle cx="142" cy="190" r="16" fill="#26384f" stroke="#f4ead2" stroke-width="5"/><path d="M205 148l22-48q8-18 27-18h75q20 0 29 18l-17 48v40H205z" fill="#e97863" stroke="#f4ead2" stroke-width="8"/><path d="M245 87l-18 52h116l-18-52z" fill="#f2bd62" stroke="#f4ead2" stroke-width="5"/><circle cx="248" cy="190" r="16" fill="#26384f" stroke="#f4ead2" stroke-width="5"/><circle cx="332" cy="190" r="16" fill="#26384f" stroke="#f4ead2" stroke-width="5"/>',
+   '<path d="M180 18l20 48 52 8-38 37 9 52-43-25-43 25 9-52-38-37 52-8z" fill="#f2bd62" stroke="#f4ead2" stroke-width="7"/><path d="M55 180h250" stroke="#287d91" stroke-width="12" stroke-linecap="round"/><path d="M85 205h190" stroke="#e97863" stroke-width="12" stroke-linecap="round"/><circle cx="180" cy="120" r="22" fill="#6e91c9" stroke="#f4ead2" stroke-width="6"/>'
+  ],
+  car:[
+   '<path d="M35 150l24-58q8-20 28-20h150q20 0 31 20l28 58v48H35z" fill="#287d91" stroke="#f4ead2" stroke-width="8"/><path d="M95 76L72 138h205l-30-62z" fill="#6e91c9" stroke="#f4ead2" stroke-width="6"/><circle cx="98" cy="198" r="20" fill="#26384f" stroke="#f4ead2" stroke-width="6"/><circle cx="260" cy="198" r="20" fill="#26384f" stroke="#f4ead2" stroke-width="6"/><path d="M42 160h276" stroke="#f2bd62" stroke-width="8"/>',
+   '<path d="M55 150l20-62q8-20 28-20h120q20 0 32 20l30 62v48H55z" fill="#e97863" stroke="#f4ead2" stroke-width="8"/><path d="M110 70l-25 70h190l-30-70z" fill="#287d91" stroke="#f4ead2" stroke-width="6"/><circle cx="112" cy="198" r="21" fill="#26384f" stroke="#f4ead2" stroke-width="6"/><circle cx="250" cy="198" r="21" fill="#26384f" stroke="#f4ead2" stroke-width="6"/>'
+  ],
+  criminal:[
+   '<path d="M180 18l115 44v78q0 68-115 108Q65 208 65 140V62z" fill="#6e91c9" stroke="#f4ead2" stroke-width="8"/><path d="M180 70v105M130 122h100" stroke="#f2bd62" stroke-width="13" stroke-linecap="round"/><circle cx="180" cy="122" r="20" fill="#e97863" stroke="#f4ead2" stroke-width="6"/>',
+   '<rect x="60" y="35" width="240" height="180" rx="15" fill="#287d91" stroke="#f4ead2" stroke-width="8"/><path d="M100 82h160M100 120h160M100 158h100" stroke="#f4ead2" stroke-width="7" stroke-linecap="round"/><circle cx="250" cy="178" r="25" fill="#e97863" stroke="#f4ead2" stroke-width="6"/>'
+  ],
+  theft:[
+   '<path d="M90 95q0-75 90-75t90 75v120H90z" fill="#287d91" stroke="#f4ead2" stroke-width="8"/><path d="M135 105h90M135 145h90" stroke="#f2bd62" stroke-width="9" stroke-linecap="round"/><path d="M125 215v-20M235 215v-20" stroke="#e97863" stroke-width="12"/>',
+   '<rect x="55" y="45" width="250" height="175" rx="14" fill="#6e91c9" stroke="#f4ead2" stroke-width="8"/><path d="M95 90h170M95 130h170M95 170h110" stroke="#f4ead2" stroke-width="7" stroke-linecap="round"/><path d="M230 30l45 45" stroke="#e97863" stroke-width="14"/>'
+  ],
+  fraud:[
+   '<rect x="50" y="30" width="260" height="185" rx="15" fill="#287d91" stroke="#f4ead2" stroke-width="8"/><path d="M90 78h150M90 115h150M90 152h90" stroke="#f4ead2" stroke-width="7" stroke-linecap="round"/><circle cx="250" cy="172" r="30" fill="#e97863" stroke="#f4ead2" stroke-width="6"/><path d="M236 172l10 11 20-24" stroke="#f2bd62" stroke-width="8" fill="none"/>',
+   '<circle cx="180" cy="120" r="92" fill="#6e91c9" stroke="#f4ead2" stroke-width="8"/><path d="M122 62l116 116M238 62L122 178" stroke="#e97863" stroke-width="17" stroke-linecap="round"/><circle cx="180" cy="120" r="26" fill="#f2bd62" stroke="#f4ead2" stroke-width="6"/>'
+  ],
+  evidence:[
+   '<rect x="48" y="32" width="264" height="180" rx="14" fill="#287d91" stroke="#f4ead2" stroke-width="8"/><circle cx="130" cy="105" r="36" fill="#f2bd62" stroke="#f4ead2" stroke-width="6"/><path d="M190 82h82M190 118h82M88 174h184" stroke="#f4ead2" stroke-width="7" stroke-linecap="round"/>',
+   '<path d="M180 18l100 48v65q0 65-100 95-100-30-100-95V66z" fill="#6e91c9" stroke="#f4ead2" stroke-width="8"/><circle cx="180" cy="120" r="34" fill="#f2bd62" stroke="#f4ead2" stroke-width="6"/><path d="M180 86v68M146 120h68" stroke="#e97863" stroke-width="10"/>'
+  ],
+  inheritance:[
+   '<path d="M28 112L180 20l152 92v108H28z" fill="#287d91" stroke="#f4ead2" stroke-width="8"/><path d="M140 220v-88h80v88" fill="#e97863" stroke="#f4ead2" stroke-width="6"/><circle cx="95" cy="145" r="18" fill="#f2bd62" stroke="#f4ead2" stroke-width="5"/><circle cx="265" cy="145" r="18" fill="#6e91c9" stroke="#f4ead2" stroke-width="5"/>',
+   '<path d="M180 18l115 68v100l-115 48L65 186V86z" fill="#287d91" stroke="#f4ead2" stroke-width="8"/><path d="M120 128l38 38 82-92" stroke="#f2bd62" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M65 86l115 61 115-61" stroke="#e97863" stroke-width="7" fill="none"/>'
+  ]
+ };
+ Object.keys(premiumArt).forEach(kind=>{if(!bank[kind])bank[kind]=[];bank[kind].push(...premiumArt[kind]);});
  window.LEGAL_VECTOR_BANK=bank;
 })();
