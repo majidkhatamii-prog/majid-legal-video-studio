@@ -156,7 +156,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 </div>
 <p class="hint" id="voiceTimelineHint">پس از ساخت نمونه صوتی، می‌توانی نوار زمان را عقب و جلو ببری.</p>
 
-<p style="margin:8px 0 12px"><a href="https://huggingface.co/spaces/mehdi-hf/tiny-ava-demo" target="_blank" rel="noopener noreferrer">TinyAva</a></p>
+
 <div class="note" id="localTtsPanel">
 <strong>گویندگی فارسی خودکار با Sedabot روی همین کامپیوتر</strong>
 <p class="hint">برای اتصال، فایل‌های کمکی را کنار cli.py در پوشه Sedabot گذاشته و start_studio_bridge.bat را اجرا کن. پنجره سیاه باید هنگام کار باز بماند.</p>
@@ -170,7 +170,9 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 <audio id="localAudioPreview" controls hidden style="width:100%;margin-top:10px"></audio>
 <p class="hint">تولید صدا روی همین رایانه انجام می‌شود. سرعت پیش‌فرض ۱٫۲ است و قابل تغییر است. اگر فایل گویندگی را جداگانه بارگذاری کنی، همان فایل جایگزین گویندگی خودکار می‌شود.</p>
 </div>
-<button type="button" class="alt" id="speakScriptBtn">ساخت نمونه / پخش گویندگی</button><button type="button" class="alt" id="stopSpeechBtn">مکث گویندگی</button><label for="narration">فایل گویندگی فارسی (اختیاری؛ WAV یا MP3)</label><input id="narration" type="file" accept="audio/*"><p class="hint">فایل گویندگی آماده (WAV یا MP3) هنگام ساخت با ویدئو ترکیب می‌شود. گویندگی زنده مرورگر فقط برای پیش‌شنیدن است.</p>
+<div class="voice-action-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px">
+<button type="button" class="alt" id="speakScriptBtn">ساخت گویندگی</button><button type="button" class="alt" id="stopSpeechBtn">مکث گویندگی</button><a href="https://huggingface.co/spaces/mehdi-hf/tiny-ava-demo" target="_blank" rel="noopener noreferrer">TinyAva</a>
+</div><label for="narration">فایل گویندگی فارسی (اختیاری؛ WAV یا MP3)</label><input id="narration" type="file" accept="audio/*"><p class="hint">فایل گویندگی آماده (WAV یا MP3) هنگام ساخت با ویدئو ترکیب می‌شود. گویندگی زنده مرورگر فقط برای پیش‌شنیدن است.</p>
 <input id="images" type="file" accept="image/*" multiple><div id="imageOrder" class="image-order" aria-live="polite"></div>
 <p class="hint">اگر تعداد تصاویر کمتر از صحنه‌ها باشد، تصاویر به ترتیب تکرار می‌شوند. در صورت نداشتن تصویر، پس‌زمینه گرافیکی ساخته می‌شود.</p><select id="musicMode"><option value="online" selected>جست‌وجو و انتخاب موسیقی از اینترنت</option><option value="upload">استفاده از فایل موسیقی خودم</option><option value="off">بدون موسیقی</option></select>
 <div id="onlineMusicPanel"><label for="musicCategory">دسته‌بندی موسیقی</label><select id="musicCategory"><option value="cinematic">سینمایی و حماسی</option><option value="upbeat">پرانرژی و شاد</option><option value="corporate">رسمی و تجاری</option><option value="motivational">انگیزشی و الهام‌بخش</option><option value="piano">پیانو</option><option value="guitar">گیتار آکوستیک</option><option value="jazz">جاز</option><option value="orchestral">ارکسترال</option><option value="documentary">مستند</option><option value="suspense">تعلیق و دراماتیک</option><option value="electronic">الکترونیک</option><option value="ambient">ملایم و پس‌زمینه</option><option value="percussion">ضرب و ریتم</option><option value="classical">کلاسیک</option></select><div class="row"><button type="button" id="searchOnlineMusic">جست‌وجوی موسیقی‌های این دسته</button></div><div id="onlineMusicResults" class="image-order" aria-live="polite"></div><audio id="onlineMusicPlayer" controls hidden style="width:100%;margin-top:8px"></audio><p class="hint" id="onlineMusicStatus">یک دسته را انتخاب کن؛ آهنگ‌های همان دسته نمایش داده می‌شوند.</p></div>
