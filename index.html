@@ -156,11 +156,15 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 </div>
 <p class="hint" id="voiceTimelineHint">پس از ساخت نمونه صوتی، می‌توانی نوار زمان را عقب و جلو ببری.</p>
 
-<div class="note" id="tinyAvaPanel">
-<strong>گویندگی هوشمند فارسی — پریسا و مانا</strong>
-<p class="hint">صدای دلخواه را انتخاب کن، متن سناریو را بساز و فایل WAV را مستقیم به بخش گویندگی استودیو منتقل کن.</p>
-<iframe id="tinyAvaFrame" title="گویندگی پریسا و مانا" src="./tiny-ava/index.html" loading="lazy" style="width:100%;height:780px;border:1px solid #e7e2d7;border-radius:12px;background:#fbfaf7"></iframe>
-<div class="status" id="tinyAvaStatus">پس از ساخت صدا در پنجره بالا، فایل WAV به‌صورت خودکار به ورودی گویندگی منتقل می‌شود.</div>
+<div class="note" id="tinyAvaLinks">
+<strong>ساخت گویندگی در سایت اصلی Tiny Ava</strong>
+<p class="hint">برای اینکه صفحه استودیو شلوغ نشود، گویندگی در سایت اصلی Tiny Ava انجام می‌شود. متن را از کادر سناریو کپی کن، در صفحه بازشده بچسبان، صدای دلخواه را انتخاب کن و فایل WAV را دانلود کن؛ سپس در کادر «فایل گویندگی فارسی» همین صفحه بارگذاری کن.</p>
+<div class="voice-action-row">
+<a class="btn" href="https://huggingface.co/spaces/mehdi-hf/tiny-ava-demo" target="_blank" rel="noopener noreferrer">گویندگی با پریسا</a>
+<a class="btn" href="https://huggingface.co/spaces/mehdi-hf/tiny-ava-demo" target="_blank" rel="noopener noreferrer">گویندگی با مانا</a>
+<a class="btn" href="https://huggingface.co/spaces/mehdi-hf/tiny-ava-demo" target="_blank" rel="noopener noreferrer">گویندگی با مایا</a>
+</div>
+<p class="hint">هر سه دکمه صفحه اصلی Tiny Ava را باز می‌کنند؛ پس از ورود، صدای موردنظر را همان‌جا انتخاب کن. فایل دانلودشده را پایین‌تر، در بخش «فایل گویندگی فارسی» بارگذاری کن.</p>
 </div>
 <div class="note" id="localTtsPanel">
 <strong>گویندگی فارسی خودکار با Sedabot روی همین کامپیوتر</strong>
@@ -206,17 +210,6 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 <footer>استودیوی تولید محتوای حقوقی مجید خاتمی · نسخه در حال توسعه</footer>
 <script src="./vector-bank.js"></script>
 <script>
-window.addEventListener('message',event=>{
- if(event.origin!==location.origin||event.data?.type!=='tinyava-audio')return;
- try{
-  const blob=new Blob([event.data.buffer],{type:'audio/wav'});
-  const file=new File([blob],event.data.filename||'tiny-ava-voice.wav',{type:'audio/wav'});
-  const transfer=new DataTransfer();transfer.items.add(file);
-  $('narration').files=transfer.files;
-  $('tinyAvaStatus').textContent='فایل گویندگی '+file.name+' به استودیو منتقل شد. اکنون می‌توانی پیش‌نمایش یا ساخت ویدئو را اجرا کنی.';
-  $('status').textContent='گویندگی Tiny Ava به ویدئو اضافه خواهد شد.';
- }catch(error){$('tinyAvaStatus').textContent='انتقال فایل انجام نشد: '+error.message}
-});
 const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 let timer=null,loadedImages=[],imageUrls=[],rendering=false,animationFrame=0,musicTimer=null,musicNodes=[],selectedImageFiles=[];
