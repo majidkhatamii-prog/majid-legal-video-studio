@@ -820,9 +820,10 @@ recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.war
   }
   const totalVoiceMs=Number.isFinite(narrationElement.duration)&&narrationElement.duration>0?Math.min(300000,narrationElement.duration*1000):180000;
   // مدت هر صحنه را متناسب با تعداد کلمات همان صحنه تعیین کن؛ تقسیم مساوی باعث جلو افتادن صدا از تصویر می‌شد.
-  const sceneWeights=s.map(text=>Math.max(1,(String(text).match(/\\S+/g)||[]).length));
+  const sceneWeights=s.map(text=>Math.max(1,(String(text).match(/\S+/g)||[]).length));
   const totalSceneWeight=sceneWeights.reduce((sum,value)=>sum+value,0);
   await narrationElement.play();
+  const narrationStart=performance.now();
   let sceneOffsetMs=0;
   for(let i=0;i<s.length&&!renderStopRequested;i++){
    const sceneDurationMs=totalVoiceMs*sceneWeights[i]/totalSceneWeight;
