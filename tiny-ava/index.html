@@ -282,11 +282,14 @@ let worker;
 try {
   worker = new Worker("./worker.js");
   worker.onerror = (ev) => {
+    ready = false;
     $("go").disabled = false;
+    $("dlmodel").disabled = false;
     $("stop").hidden = true;
     $("load").hidden = true;
+    updateModelBox("not_cached");
     $("status").className = "err";
-    $("status").textContent = "خطا در راه‌اندازی موتور صدا: " + (ev.message || "فایل پردازشگر یا کتابخانه موردنیاز بارگیری نشد.");
+    $("status").textContent = "موتور صدا بارگیری نشد. اتصال اینترنت و فایل worker.js را بررسی کنید و صفحه را تازه‌سازی کنید. " + (ev.message || "");
   };
 } catch (err) {
   $("status").className = "err";
@@ -294,7 +297,7 @@ try {
   $("dlmodel").disabled = true;
   $("go").disabled = true;
 }
-worker.onmessage = async (ev) => {
+if (worker) worker.onmessage = async (ev) => {
   const m = ev.data;
   if (m.type === "cache_status") {
     if (m.cached) { updateModelBox("downloading"); $("status").textContent = "Loading cached models..."; }
@@ -346,14 +349,18 @@ worker.onmessage = async (ev) => {
     $("status").textContent = `Done in ${st.totalSec.toFixed(2)}s (first audio in ${(st.ttfbSec * 1000).toFixed(0)} ms).`;
     if (!streamedThisRun) $("player").play().catch(() => {});
   } else if (m.type === "error") {
-    $("go").disabled = false; $("stop").hidden = true; $("load").hidden = true;
-    $("status").textContent = m.message; $("status").className = "err";
+    ready = false;
+    $("go").disabled = false; $("dlmodel").disabled = false;
+    $("stop").hidden = true; $("load").hidden = true;
+    updateModelBox("not_cached");
+    $("status").textContent = "خطا در ساخت گویندگی: " + m.message;
+    $("status").className = "err";
   }
 };
 
 $("dlmodel").onclick = () => {
   if (!worker) { $("status").textContent = "موتور صدا راه‌اندازی نشده است؛ صفحه را تازه‌سازی کن."; return; }
-  updateModelBox("downloading"); $("go").disabled = true; worker.postMessage({ type: "load" });
+  updateModelBox("downloading"); $("go").disabled = true; $("status").className = ""; $("status").textContent = "در حال بارگیری مدل‌ها؛ لطفاً این صفحه را باز نگه دارید..."; worker.postMessage({ type: "load" });
 };
 $("rmmodel").onclick = (e) => { e.preventDefault(); if (worker) worker.postMessage({ type: "clear_cache" }); };
 $("go").onclick = () => {
@@ -370,7 +377,7 @@ $("go").onclick = () => {
   if (!ready) updateModelBox("downloading");
   if (!worker) { $("status").textContent = "موتور صدا در دسترس نیست؛ صفحه را تازه‌سازی کن."; return; }
   worker.postMessage({
-    type: "speak", id: activeId, text: txt,
+    type: "speak", id: activeId, text: txt, voice: selectedVoice,
     speed: Number($("speed").value), pitchShift: Number($("pitch").value) * 0.058, pitchRange: Number($("range").value),
   });
 };
