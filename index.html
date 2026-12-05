@@ -765,7 +765,38 @@ let recorder;const mimeCandidates=['video/webm;codecs=vp9,opus','video/webm;code
 recorder.onerror=e=>{$('status').textContent='خطای ضبط ویدئو: '+(e.error?.message||'خطای MediaRecorder');rendering=false;$('renderBtn').disabled=false};
 recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
 recorder.onstop=async()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});if(!blob.size){$('status').textContent='فایل ویدئو خالی ساخته شد؛ دوباره با Chrome یا Edge امتحان کن.';rendering=false;$('renderBtn').disabled=false;return}lastWebmBlob=blob;$('convertMp4Btn').hidden=false;$('convertMp4Btn').disabled=false;$('convertMp4Btn').textContent='تبدیل به MP4';$('mp4Download').hidden=true;const url=URL.createObjectURL(blob);$('download').href=url;$('download').hidden=false;$('downloadVideoBtn').hidden=false;$('quickWebmBtn').disabled=false;$('status').textContent='ویدئو آماده شد ('+Math.round(blob.size/1024/1024*10)/10+' مگابایت). برای دریافت WebM از دکمه پایین استفاده کن؛ MP4 نیز خودکار آماده می‌شود.';rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(musicElement){musicElement.pause();musicElement.src='';}if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);if(narrationElement){narrationElement.pause();narrationElement.src='';}voiceElements.forEach(el=>{el.pause();if(el.src)URL.revokeObjectURL(el.src)});if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}});musicNodes=[];if(audioContext)audioContext.close();if(narrationUrl)URL.revokeObjectURL(narrationUrl);await convertLastWebmToMp4(true)};
-recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.warn('AudioContext resume:',e));musicElement.play().then(()=>{$('status').textContent='موسیقی وصل شد؛ در حال ضبط ویدئو...'}).catch(e=>{$('status').textContent='موسیقی پخش نشد؛ ساخت ویدئو بدون موسیقی ادامه دارد: '+e.message;});}for(let i=0;i<s.length;i++){
+recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.warn('AudioContext resume:',e));musicElement.play().then(()=>{$('status').textContent='موسیقی وصل شد؛ در حال ضبط ویدئو...'}).catch(e=>{$('status').textContent='موسیقی پخش نشد؛ ساخت ویدئو بدون موسیقی ادامه دارد: '+e.message;});}if(narrationElement){
+ // فایل گویندگی کامل باید از ابتدای ویدئو پخش شود، نه پس از پایان اسلایدها.
+ try{
+  narrationElement.currentTime=0;
+  if(narrationElement.readyState<1){
+   await Promise.race([
+    new Promise((resolve,reject)=>{narrationElement.addEventListener('loadedmetadata',resolve,{once:true});narrationElement.addEventListener('error',()=>reject(new Error('خواندن فایل گویندگی ممکن نشد.')),{once:true});}),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error('آماده‌سازی فایل گویندگی بیش از ۱۰ ثانیه طول کشید.')),10000))
+   ]);
+  }
+  const totalVoiceMs=Number.isFinite(narrationElement.duration)&&narrationElement.duration>0?Math.min(300000,narrationElement.duration*1000):180000;
+  await narrationElement.play();
+  const narrationStart=performance.now(),sceneSlice=totalVoiceMs/s.length;
+  for(let i=0;i<s.length;i++){
+   $('status').textContent='در حال ضبط گویندگی از ابتدای ویدئو؛ اسلاید '+(i+1)+' از '+s.length;
+   const sceneStart=narrationStart+i*sceneSlice,sceneEnd=sceneStart+sceneSlice,img=sceneImage(s[i],i);
+   while(performance.now()<sceneEnd&&!narrationElement.ended){
+    const progress=Math.max(0,Math.min(1,(performance.now()-sceneStart)/sceneSlice));
+    draw(s[i],i,s.length,img,progress);
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+   }
+  }
+  while(!narrationElement.ended&&performance.now()-narrationStart<totalVoiceMs+3000){
+   const last=s.length-1;
+   draw(s[last],last,s.length,sceneImage(s[last],last),1);
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
+ }catch(narrationError){
+  $('status').textContent='پخش گویندگی از ابتدای ویدئو ناموفق بود: '+narrationError.message;
+ }
+}else{
+for(let i=0;i<s.length;i++){
  $('status').textContent='در حال پخش و ضبط گویندگی اسلاید '+(i+1)+' از '+s.length+'؛ اسلاید بعدی پس از پایان صدا نمایش داده می‌شود.';
  const img=sceneImage(s[i],i);
  let voice=voiceElements[i]||null;
@@ -790,17 +821,7 @@ recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.war
  if(voice&&!voice.ended)voice.pause();
  if(voice&&musicGainNode)musicGainNode.gain.setTargetAtTime(.72,audioContext.currentTime,.25);
 }
-if(narrationElement){
- try{
-  narrationElement.currentTime=0;
-  await narrationElement.play();
-  const narrationStart=performance.now();
-  const narrationLimit=Number.isFinite(narrationElement.duration)&&narrationElement.duration>0?Math.min(300000,narrationElement.duration*1000+2000):180000;
-  while(!narrationElement.ended&&performance.now()-narrationStart<narrationLimit){
-   draw(s[s.length-1],s.length-1,s.length,sceneImage(s[s.length-1],s.length-1),1);
-   await new Promise(r=>requestAnimationFrame(r));
-  }
- }catch(narrationError){$('status').textContent='گویندگی فایل صوتی پخش نشد؛ ویدئو بدون توقف ادامه یافت.'}
+
 }
 if(musicElement)musicElement.pause();if(narrationElement)narrationElement.pause();if(musicTimer){clearInterval(musicTimer);musicTimer=null}recorder.stop()};
 // خطاهای پیش‌بینی‌نشده را به‌جای بی‌واکنش ماندن دکمه، در صفحه نشان بده.
