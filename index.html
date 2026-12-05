@@ -46,6 +46,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 #studioToolbar button{width:100%;min-width:0;font-size:12px;line-height:1.6}
 #studioToolbar #previewBtn{background:#eee9dd;color:#263650;box-shadow:none}
 #studioToolbar #renderBtn{background:linear-gradient(135deg,#176447,#21815b)}
+#studioToolbar #pauseRenderBtn{background:linear-gradient(135deg,#8b3d35,#b65346);color:#fff}
 #studioToolbar #convertMp4Btn{background:linear-gradient(135deg,#245a91,#3279b7)}
 #studioToolbar #quickWebmBtn{background:linear-gradient(135deg,#75552a,#9b7438)}
 #studioToolbar button:disabled{opacity:.45}
@@ -183,7 +184,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 <div><label>تعویض خودکار اسلاید</label><div class="hint">هر اسلاید پس از پایان واقعی گویندگی خودش به اسلاید بعدی می‌رود؛ زمان ثابت ندارد.</div></div>
 <div><label for="theme">قالب گرافیکی</label><select id="theme"><option value="classic">سرمه‌ای و طلایی</option><option value="light">روشن و رسمی</option><option value="minimal">مینیمال تیره</option><option value="cinema">سینمایی سرمه‌ای</option></select></div>
 </div>
-<button id="previewBtn">پیش‌نمایش</button><button id="renderBtn">ساخت ویدئو</button><button type="button" class="alt" id="convertMp4Btn" disabled>تبدیل به MP4</button>
+<button id="previewBtn">پیش‌نمایش</button><button id="renderBtn">ساخت ویدئو</button><button type="button" class="alt" id="pauseRenderBtn" disabled>توقف ساخت</button><button type="button" class="alt" id="convertMp4Btn" disabled>تبدیل به MP4</button>
 <div class="status" id="status" role="status">آماده دریافت سناریو.</div>
 <details class="diagnostic-box" id="diagnosticPanel"><summary>گزارش خطاها و وضعیت تصاویر و تبدیل MP4</summary><p class="hint">اگر تصویر پس‌زمینه بارگذاری نشود یا تبدیل MP4 متوقف شود، جزئیات فنی اینجا ثبت می‌شود. متن این کادر را برای بررسی بفرست.</p><div class="diagnostic-actions"><button type="button" class="alt" id="copyDiagnostics">کپی گزارش خطاها</button><button type="button" class="alt" id="clearDiagnostics">پاک‌کردن گزارش</button></div><pre id="diagnosticLog" class="diagnostic-log">گزارشی ثبت نشده است.</pre></details>
 <div class="note"><strong>نکته:</strong> برای گویندگی خودکار باید اتصال محلی Sedabot برقرار باشد. در غیر این صورت می‌توانی فایل WAV یا MP3 آماده بارگذاری کنی.</div><p class="hint">پس از پایان ساخت ویدئو، دکمه «تبدیل به MP4» فعال می‌شود. برای دریافت نسخه مناسب استوری، همان دکمه را بزن.</p>
@@ -206,7 +207,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 <script>
 const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let timer=null,loadedImages=[],imageUrls=[],rendering=false,animationFrame=0,musicTimer=null,musicNodes=[],selectedImageFiles=[];
+let timer=null,loadedImages=[],imageUrls=[],rendering=false,renderStopRequested=false,animationFrame=0,musicTimer=null,musicNodes=[],selectedImageFiles=[];
 const diagnosticEntries=[];
 function diagnosticLog(kind,message){
  const line='['+new Date().toLocaleTimeString('fa-IR')+'] ['+kind+'] '+String(message);
@@ -407,11 +408,11 @@ const backgroundPhotoUrls={
  judge:['https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1751367674327-21d8c2115f34?auto=format&fit=crop&w=900&q=82'],
  verdict:['https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=82'],
  courtroom:['https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1751367674327-21d8c2115f34?auto=format&fit=crop&w=900&q=82'],
- property:['https://images.unsplash.com/photo-1600585154340-be6161a56c0c?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=82'],
+ property:['https://images.unsplash.com/photo-1600585154340-be6161a56c0c?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=82'],
  contract:['https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=82'],
  court:['https://images.unsplash.com/photo-1751367674327-21d8c2115f34?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=900&q=82'],
  justice:['https://images.unsplash.com/photo-1751367674327-21d8c2115f34?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=900&q=82'],
- family:['https://images.unsplash.com/photo-1677028123493-e25851429418?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1476703993599-0035a21b17a9?auto=format&fit=crop&w=900&q=82'],
+ family:['https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=82'],
  criminal:['https://images.unsplash.com/photo-1751367674327-21d8c2115f34?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&q=82'],
  car:['https://images.unsplash.com/photo-1719513460470-3e9f23322231?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=82'],
  signature:['https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=82','https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=82'],
@@ -433,10 +434,10 @@ const sharedBackgroundPhotoUrls=[
 'https://images.unsplash.com/photo-1600585154340-be6161a56c0c?auto=format&fit=crop&w=1100&q=84',
 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1100&q=84',
 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1100&q=84',
+'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1100&q=84',
+'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1100&q=84',
+'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1100&q=84',
 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1677028123493-e25851429418?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1476703993599-0035a21b17a9?auto=format&fit=crop&w=1100&q=84',
 'https://images.unsplash.com/photo-1719513460470-3e9f23322231?auto=format&fit=crop&w=1100&q=84',
 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1100&q=84',
 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1100&q=84',
@@ -449,32 +450,10 @@ const sharedBackgroundPhotoUrls=[
 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1100&q=84',
 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1100&q=84',
 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1489824904134-891ab64532f1?auto=format&fit=crop&w=1100&q=84',
 'https://images.unsplash.com/photo-1455390582262-044c0f7d1b3a?auto=format&fit=crop&w=1100&q=84',
 'https://images.unsplash.com/photo-1456324504439-367cee3b3c32?auto=format&fit=crop&w=1100&q=84',
 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1100&q=84',
-'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1100&q=84'
+'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1100&q=84'
 ];
 const foregroundVariants={
  property:[
@@ -746,15 +725,16 @@ async function convertLastWebmToMp4(automatic=false){
  }finally{btn.disabled=false}
 }
 $('convertMp4Btn').onclick=()=>{if(lastMp4Url){$('mp4Download').click();return}convertLastWebmToMp4(false)};
+$('pauseRenderBtn').onclick=()=>{if(!rendering)return;renderStopRequested=true;$('pauseRenderBtn').disabled=true;$('status').textContent='در حال توقف ساخت ویدئو؛ چند لحظه صبر کن...'};
 $('renderBtn').onclick=async()=>{if(rendering)return;const s=scenes();if(!s.length){$('status').textContent='سناریو خالی است.';return}// موسیقی اختیاری است؛ نبودن فایل موسیقی نباید مانع ساخت ویدئو شود.if(!canvas.captureStream||!window.MediaRecorder){$('status').textContent='ضبط ویدئو در این مرورگر پشتیبانی نمی‌شود؛ Chrome یا Edge به‌روز را امتحان کنید.';return}
-stop();rendering=true;$('renderBtn').disabled=true;$('download').hidden=true;$('downloadVideoBtn').hidden=true;$('quickWebmBtn').disabled=true;if(lastMp4Url){URL.revokeObjectURL(lastMp4Url);lastMp4Url=null;}$('convertMp4Btn').disabled=true;$('convertMp4Btn').textContent='تبدیل به MP4';
+stop();renderStopRequested=false;rendering=true;$('renderBtn').disabled=true;$('pauseRenderBtn').disabled=false;$('download').hidden=true;$('downloadVideoBtn').hidden=true;$('quickWebmBtn').disabled=true;if(lastMp4Url){URL.revokeObjectURL(lastMp4Url);lastMp4Url=null;}$('convertMp4Btn').disabled=true;$('convertMp4Btn').textContent='تبدیل به MP4';
 let autoNarrationBlob=null;
 if(!$('narration').files[0]&&$('autoNarration').checked){
-  if(!localTtsConnected){$('status').textContent='ابتدا روی «اتصال به موتور فارسی روی این کامپیوتر» بزن و پنجره start_studio_bridge را باز نگه دار.';rendering=false;$('renderBtn').disabled=false;return}
-  try{$('status').textContent='در حال ساخت گویندگی جداگانه برای هر جمله...';autoNarrationBlob=[];for(let i=0;i<s.length;i++){ $('status').textContent='در حال ساخت صدای جمله '+(i+1)+' از '+s.length+'...';autoNarrationBlob.push(await synthesizeLocal(s[i]));}}
-  catch(e){$('status').textContent='ساخت گویندگی ناموفق بود: '+e.message;rendering=false;$('renderBtn').disabled=false;return}
+  if(!localTtsConnected){$('status').textContent='ابتدا روی «اتصال به موتور فارسی روی این کامپیوتر» بزن و پنجره start_studio_bridge را باز نگه دار.';rendering=false;$('renderBtn').disabled=false;$('pauseRenderBtn').disabled=true;return}
+  try{$('status').textContent='در حال ساخت گویندگی جداگانه برای هر جمله...';autoNarrationBlob=[];for(let i=0;i<s.length;i++){ $('status').textContent='در حال ساخت صدای جمله '+(i+1)+' از '+s.length+'...';autoNarrationBlob.push(await synthesizeLocal(s[i]));if(renderStopRequested){rendering=false;$('renderBtn').disabled=false;$('pauseRenderBtn').disabled=true;$('status').textContent='ساخت ویدئو متوقف شد؛ اصلاحات را انجام بده و دوباره پیش‌نمایش بگیر.';renderStopRequested=false;return}}}
+  catch(e){$('status').textContent='ساخت گویندگی ناموفق بود: '+e.message;rendering=false;$('renderBtn').disabled=false;$('pauseRenderBtn').disabled=true;renderStopRequested=false;return}
 }
-$('status').textContent='در حال آماده‌سازی تصاویر بارگذاری‌شده...';await loadImages();await preloadVectorArt(s);$('status').textContent='تصاویر آماده شد؛ در حال آماده‌سازی موسیقی...';
+$('status').textContent='در حال آماده‌سازی تصاویر بارگذاری‌شده...';await loadImages();if(renderStopRequested){renderStopRequested=false;rendering=false;$('renderBtn').disabled=false;$('pauseRenderBtn').disabled=true;$('status').textContent='ساخت ویدئو متوقف شد؛ اصلاحات را انجام بده و دوباره پیش‌نمایش بگیر.';return}await preloadVectorArt(s);if(renderStopRequested){renderStopRequested=false;rendering=false;$('renderBtn').disabled=false;$('pauseRenderBtn').disabled=true;$('status').textContent='ساخت ویدئو متوقف شد؛ اصلاحات را انجام بده و دوباره پیش‌نمایش بگیر.';return}$('status').textContent='تصاویر آماده شد؛ در حال آماده‌سازی موسیقی...';
 const fps=30,stream=canvas.captureStream(fps),chunks=[];let audioContext=null,musicElement=null,musicObjectUrl=null,narrationElement=null,narrationUrl=null,musicGainNode=null,voiceElements=[];
 try{
  const musicMode=$('musicMode').value,musicFile=$('music').files[0],voiceFile=$('narration').files[0],voiceBlobs=Array.isArray(autoNarrationBlob)?autoNarrationBlob:null;
@@ -815,10 +795,11 @@ try{
  $('renderBtn').disabled=false;
  return;
 }
+if(renderStopRequested){renderStopRequested=false;rendering=false;$('renderBtn').disabled=false;$('pauseRenderBtn').disabled=true;$('status').textContent='ساخت ویدئو متوقف شد؛ اصلاحات را انجام بده و دوباره پیش‌نمایش بگیر.';stream.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close();return}
 let recorder;const mimeCandidates=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const chosenMime=mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type));try{recorder=chosenMime?new MediaRecorder(stream,{mimeType:chosenMime}):new MediaRecorder(stream)}catch(e){$('status').textContent='مرورگر نتوانست ضبط ویدئو را آغاز کند: '+e.message;rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close();return}
-recorder.onerror=e=>{$('status').textContent='خطای ضبط ویدئو: '+(e.error?.message||'خطای MediaRecorder');rendering=false;$('renderBtn').disabled=false};
+recorder.onerror=e=>{$('status').textContent='خطای ضبط ویدئو: '+(e.error?.message||'خطای MediaRecorder');rendering=false;$('renderBtn').disabled=false;$('pauseRenderBtn').disabled=true;renderStopRequested=false};
 recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-recorder.onstop=async()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});if(!blob.size){$('status').textContent='فایل ویدئو خالی ساخته شد؛ دوباره با Chrome یا Edge امتحان کن.';rendering=false;$('renderBtn').disabled=false;return}lastWebmBlob=blob;$('convertMp4Btn').hidden=false;$('convertMp4Btn').disabled=false;$('convertMp4Btn').textContent='تبدیل به MP4';$('mp4Download').hidden=true;const url=URL.createObjectURL(blob);$('download').href=url;$('download').hidden=false;$('downloadVideoBtn').hidden=false;$('quickWebmBtn').disabled=false;$('status').textContent='ویدئو آماده شد ('+Math.round(blob.size/1024/1024*10)/10+' مگابایت). برای دریافت WebM از دکمه پایین استفاده کن؛ MP4 نیز خودکار آماده می‌شود.';rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(musicElement){musicElement.pause();musicElement.src='';}if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);if(narrationElement){narrationElement.pause();narrationElement.src='';}voiceElements.forEach(el=>{el.pause();if(el.src)URL.revokeObjectURL(el.src)});if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}});musicNodes=[];if(audioContext)audioContext.close();if(narrationUrl)URL.revokeObjectURL(narrationUrl);await convertLastWebmToMp4(true)};
+recorder.onstop=async()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});if(!blob.size){$('status').textContent='فایل ویدئو خالی ساخته شد؛ دوباره با Chrome یا Edge امتحان کن.';rendering=false;$('renderBtn').disabled=false;return}lastWebmBlob=blob;$('convertMp4Btn').hidden=false;$('convertMp4Btn').disabled=false;$('convertMp4Btn').textContent='تبدیل به MP4';$('mp4Download').hidden=true;const url=URL.createObjectURL(blob);$('download').href=url;$('download').hidden=false;$('downloadVideoBtn').hidden=false;$('quickWebmBtn').disabled=false;$('status').textContent='ویدئو آماده شد ('+Math.round(blob.size/1024/1024*10)/10+' مگابایت). برای دریافت WebM از دکمه پایین استفاده کن؛ MP4 نیز خودکار آماده می‌شود.';rendering=false;$('renderBtn').disabled=false;stream.getTracks().forEach(t=>t.stop());if(musicElement){musicElement.pause();musicElement.src='';}if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);if(narrationElement){narrationElement.pause();narrationElement.src='';}voiceElements.forEach(el=>{el.pause();if(el.src)URL.revokeObjectURL(el.src)});if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicNodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}});musicNodes=[];if(audioContext)audioContext.close();if(narrationUrl)URL.revokeObjectURL(narrationUrl);if(renderStopRequested){renderStopRequested=false;lastWebmBlob=null;URL.revokeObjectURL(url);$('download').removeAttribute('href');$('download').hidden=true;$('downloadVideoBtn').hidden=true;$('convertMp4Btn').disabled=true;$('quickWebmBtn').disabled=true;$('pauseRenderBtn').disabled=true;$('status').textContent='ساخت ویدئو متوقف شد؛ اصلاحات را انجام بده و دوباره پیش‌نمایش بگیر.';return}$('pauseRenderBtn').disabled=true;await convertLastWebmToMp4(true)};
 recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.warn('AudioContext resume:',e));musicElement.play().then(()=>{$('status').textContent='موسیقی وصل شد؛ در حال ضبط ویدئو...'}).catch(e=>{$('status').textContent='موسیقی پخش نشد؛ ساخت ویدئو بدون موسیقی ادامه دارد: '+e.message;});}if(narrationElement){
  // فایل گویندگی کامل باید از ابتدای ویدئو پخش شود، نه پس از پایان اسلایدها.
  try{
@@ -832,16 +813,16 @@ recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.war
   const totalVoiceMs=Number.isFinite(narrationElement.duration)&&narrationElement.duration>0?Math.min(300000,narrationElement.duration*1000):180000;
   await narrationElement.play();
   const narrationStart=performance.now(),sceneSlice=totalVoiceMs/s.length;
-  for(let i=0;i<s.length;i++){
+  for(let i=0;i<s.length&&!renderStopRequested;i++){
    $('status').textContent='در حال ضبط گویندگی از ابتدای ویدئو؛ اسلاید '+(i+1)+' از '+s.length;
    const sceneStart=narrationStart+i*sceneSlice,sceneEnd=sceneStart+sceneSlice,img=sceneImage(s[i],i);
-   while(performance.now()<sceneEnd&&!narrationElement.ended){
+   while(performance.now()<sceneEnd&&!narrationElement.ended&&!renderStopRequested){
     const progress=Math.max(0,Math.min(1,(performance.now()-sceneStart)/sceneSlice));
     draw(s[i],i,s.length,img,progress);
     await new Promise(resolve=>requestAnimationFrame(resolve));
    }
   }
-  while(!narrationElement.ended&&performance.now()-narrationStart<totalVoiceMs+3000){
+  while(!narrationElement.ended&&performance.now()-narrationStart<totalVoiceMs+3000&&!renderStopRequested){
    const last=s.length-1;
    draw(s[last],last,s.length,sceneImage(s[last],last),1);
    await new Promise(resolve=>requestAnimationFrame(resolve));
@@ -850,7 +831,7 @@ recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.war
   $('status').textContent='پخش گویندگی از ابتدای ویدئو ناموفق بود: '+narrationError.message;
  }
 }else{
-for(let i=0;i<s.length;i++){
+for(let i=0;i<s.length&&!renderStopRequested;i++){
  $('status').textContent='در حال پخش و ضبط گویندگی اسلاید '+(i+1)+' از '+s.length+'؛ اسلاید بعدی پس از پایان صدا نمایش داده می‌شود.';
  const img=sceneImage(s[i],i);
  let voice=voiceElements[i]||null;
@@ -867,7 +848,7 @@ for(let i=0;i<s.length;i++){
  }
  const fallbackDuration=Math.max(2200,Math.min(30000,s[i].trim().split(/\\s+/).length*380));
  const voiceDuration=voice&&Number.isFinite(voice.duration)&&voice.duration>0?Math.min(180000,voice.duration*1000+1800):fallbackDuration;
- while(voice?!voice.ended&&performance.now()-start<voiceDuration:performance.now()-start<voiceDuration){
+ while(voice?!voice.ended&&performance.now()-start<voiceDuration&&!renderStopRequested:performance.now()-start<voiceDuration&&!renderStopRequested){
   const elapsed=performance.now()-start;
   draw(s[i],i,s.length,img,Math.min(1,elapsed/voiceDuration));
   await new Promise(resolve=>requestAnimationFrame(resolve));
@@ -877,16 +858,16 @@ for(let i=0;i<s.length;i++){
 }
 
 }
-if(musicElement)musicElement.pause();if(narrationElement)narrationElement.pause();if(musicTimer){clearInterval(musicTimer);musicTimer=null}recorder.stop()};
+if(musicElement)musicElement.pause();if(narrationElement)narrationElement.pause();voiceElements.forEach(el=>el.pause());if(musicTimer){clearInterval(musicTimer);musicTimer=null}recorder.stop()};
 // خطاهای پیش‌بینی‌نشده را به‌جای بی‌واکنش ماندن دکمه، در صفحه نشان بده.
 window.addEventListener('unhandledrejection',event=>{
   const message=event.reason&&(event.reason.message||String(event.reason))||'خطای نامشخص';
   $('status').textContent='ساخت ویدئو متوقف شد: '+message;
-  rendering=false;$('renderBtn').disabled=false;
+  rendering=false;$('renderBtn').disabled=false;$('pauseRenderBtn').disabled=true;renderStopRequested=false;
 });
 window.addEventListener('error',event=>{
   if($('status'))$('status').textContent='خطای برنامه: '+(event.message||'خطای جاوااسکریپت');
-  rendering=false;if($('renderBtn'))$('renderBtn').disabled=false;
+  rendering=false;if($('renderBtn'))$('renderBtn').disabled=false;if($('pauseRenderBtn'))$('pauseRenderBtn').disabled=true;renderStopRequested=false;
 });
 
 /* چیدمان فشرده و مرتب بخش‌های سناریو، گوینده و تصاویر؛ منطق تولید حفظ می‌شود. */
@@ -919,7 +900,7 @@ window.addEventListener('error',event=>{
  const dock=$('studioToolbar'),webm=$('quickWebmBtn'),toolbarStatus=$('studioToolbarStatus'),toggle=$('studioToolbarToggle');
  toggle.addEventListener('click',()=>{const opened=dock.classList.toggle('is-open');toggle.setAttribute('aria-expanded',String(opened));});
  dock.addEventListener('mouseleave',()=>{if(!dock.matches(':focus-within')){dock.classList.remove('is-open');toggle.setAttribute('aria-expanded','false')}});
- ['previewBtn','renderBtn','convertMp4Btn'].forEach(id=>{const el=$(id);if(el)dock.insertBefore(el,toolbarStatus)});
+ ['previewBtn','renderBtn','pauseRenderBtn','convertMp4Btn'].forEach(id=>{const el=$(id);if(el)dock.insertBefore(el,toolbarStatus)});
  webm.addEventListener('click',()=>{if($('download').href){$('download').click()}else{$('status').textContent='ابتدا ویدئو را بساز.'}});
  const status=$('status');
  if(status&&toolbarStatus){const observer=new MutationObserver(()=>{toolbarStatus.textContent=status.textContent});observer.observe(status,{childList:true,subtree:true,characterData:true});}
