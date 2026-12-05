@@ -304,6 +304,18 @@ worker.onmessage = (ev) => {
     const blob = encodeWav(m.audio, m.sampleRate);
     if (wavUrl) URL.revokeObjectURL(wavUrl);
     wavUrl = URL.createObjectURL(blob);
+    // Send the generated WAV to the parent video studio for direct narration import.
+    try {
+      const transferBuffer = await blob.arrayBuffer();
+      window.parent.postMessage({
+        type: "tinyava-audio",
+        filename: `tiny-ava-v2-${vName.toLowerCase()}.wav`,
+        buffer: transferBuffer
+      }, location.origin, [transferBuffer]);
+    } catch (transferError) {
+      $("status").textContent = "Audio generated, but automatic transfer to the studio failed: " + transferError.message;
+    }
+
     $("player").src = wavUrl; $("dl").href = wavUrl; $("dl").hidden = false;
     const st = m.stats;
     const vName = st.voice === "en_f2" ? "Maya" : st.voice === "mana" ? "Mana" : "Parisa";
