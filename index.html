@@ -555,8 +555,8 @@ async function preloadVectorArt(sceneList){
   if(!vector)diagnosticLog('خطا','ساخت تصویر وکتور جلویی برای اسلاید '+(index+1)+' ناموفق بود.');
   const preferred=backgroundPhotoUrls[kind]||backgroundPhotoUrls.justice||[];
   const fallback=backgroundPhotoUrls.justice||[];
-  const userImage=loadedImages[index];
-  if(userImage){photo=userImage;diagnosticLog('تصویر','تصویر انتخابی کاربر برای اسلاید '+(index+1)+' در اولویت استفاده شد.');}
+  let photo=loadedImages[index]||null;
+  if(photo)diagnosticLog('تصویر','تصویر انتخابی کاربر برای اسلاید '+(index+1)+' در اولویت استفاده شد.');
   const candidates=[...new Set([...preferred,...fallback,...sharedBackgroundPhotoUrls])];
   let selectedUrl=null;
   if(!photo){
