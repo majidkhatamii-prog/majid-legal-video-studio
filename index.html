@@ -394,7 +394,7 @@ function sceneKind(text){
  if(/سرقت|دزدی|ربایش|کیف قاپی/.test(t))return 'theft';
  if(/کلاهبرداری|فریب|تحصیل مال نامشروع|پولشویی/.test(t))return 'fraud';
  if(/خودرو|ماشین|وسیله نقلیه|اتومبیل|رانندگی|خرید ماشین|فروش خودرو/.test(t))return 'car';
- if(/ملک|خانه|مسکن|زمین|سند|مالکیت|خرید و فروش ملک|آپارتمان|مغازه|عرصه|اعیان|ملکی|مستغلات/.test(t))return 'property';
+ if(/ملک|خانه|مسکن|زمین|سند|مالکیت|خرید و فروش ملک|آپارتمان|مغازه|عرصه|اعیان|ملکی|مستغلات|ساختمان|ساخت.?وساز|پیش.?فروش|پیش.?خرید|سازنده|مصالح|پایان.?کار|صورت.?جلسه تفکیکی|واحد مسکونی|تحویل واحد|نقشه معماری|نقشه ساختمان/.test(t))return 'property';
  if(/قرارداد|مبایعه|تعهد|چک|معامله|اجاره|فسخ|قولنامه/.test(t))return 'contract';
  if(/خانواده|طلاق|مهریه|نفقه|حضانت|زوج|زوجه|ازدواج/.test(t))return 'family';
  if(/مجازات|کیفر|تعیین مجازات|حبس|جزای نقدی/.test(t))return 'justice';
@@ -546,6 +546,7 @@ async function preloadVectorArt(sceneList){
  // هر عکس موفق فقط یک بار در همین ویدئو استفاده شود تا پس‌زمینه اسلایدها تکراری نشود.
  const usedBackgroundUrls=new Set();
  for(let index=0;index<total;index++){
+  if(renderStopRequested)return;
   const kind=sceneKind(sceneList[index]),key=kind+'-'+index;
   if($('status'))$('status').textContent='در حال بارگذاری تصویر پس‌زمینه متناسب با اسلاید '+(index+1)+' از '+total+'...';
   diagnosticLog('تصویر','شروع بارگذاری اسلاید '+(index+1)+' از '+total+'؛ دسته تشخیص‌داده‌شده: '+kind);
@@ -560,7 +561,7 @@ async function preloadVectorArt(sceneList){
   const offset=pool.length?index%pool.length:0;
   const ordered=[...pool.slice(offset),...pool.slice(0,offset)];
   let photo=null,selectedUrl=null;
-  for(let attempt=0;attempt<ordered.length&&!photo;attempt++){
+  for(let attempt=0;attempt<ordered.length&&!photo&&!renderStopRequested;attempt++){
    selectedUrl=ordered[attempt];
    photo=await cachePhoto('auto-'+index,selectedUrl);
    if(!photo)selectedUrl=null;
