@@ -278,8 +278,23 @@ function updateModelBox(state) {
   }
 }
 
-const worker = new Worker("worker.js");
-worker.onmessage = (ev) => {
+let worker;
+try {
+  worker = new Worker("./worker.js");
+  worker.onerror = (ev) => {
+    $("go").disabled = false;
+    $("stop").hidden = true;
+    $("load").hidden = true;
+    $("status").className = "err";
+    $("status").textContent = "خطا در راه‌اندازی موتور صدا: " + (ev.message || "فایل پردازشگر یا کتابخانه موردنیاز بارگیری نشد.");
+  };
+} catch (err) {
+  $("status").className = "err";
+  $("status").textContent = "موتور صدا اجرا نشد: " + err.message;
+  $("dlmodel").disabled = true;
+  $("go").disabled = true;
+}
+worker.onmessage = async (ev) => {
   const m = ev.data;
   if (m.type === "cache_status") {
     if (m.cached) { updateModelBox("downloading"); $("status").textContent = "Loading cached models..."; }
@@ -304,6 +319,8 @@ worker.onmessage = (ev) => {
     const blob = encodeWav(m.audio, m.sampleRate);
     if (wavUrl) URL.revokeObjectURL(wavUrl);
     wavUrl = URL.createObjectURL(blob);
+    const st = m.stats;
+    const vName = st.voice === "en_f2" ? "Maya" : st.voice === "mana" ? "Mana" : "Parisa";
     // Send the generated WAV to the parent video studio for direct narration import.
     try {
       const transferBuffer = await blob.arrayBuffer();
@@ -313,12 +330,10 @@ worker.onmessage = (ev) => {
         buffer: transferBuffer
       }, location.origin, [transferBuffer]);
     } catch (transferError) {
-      $("status").textContent = "Audio generated, but automatic transfer to the studio failed: " + transferError.message;
+      $("status").textContent = "صدا ساخته شد، اما انتقال خودکار به استودیو انجام نشد: " + transferError.message;
     }
 
     $("player").src = wavUrl; $("dl").href = wavUrl; $("dl").hidden = false;
-    const st = m.stats;
-    const vName = st.voice === "en_f2" ? "Maya" : st.voice === "mana" ? "Mana" : "Parisa";
     $("dl").download = `tiny-ava-v2-${vName.toLowerCase()}.wav`;
     $("out").hidden = false; drawWave(curAudio, 0);
     $("stats").innerHTML = `
@@ -336,8 +351,11 @@ worker.onmessage = (ev) => {
   }
 };
 
-$("dlmodel").onclick = () => { updateModelBox("downloading"); $("go").disabled = true; worker.postMessage({ type: "load" }); };
-$("rmmodel").onclick = (e) => { e.preventDefault(); worker.postMessage({ type: "clear_cache" }); };
+$("dlmodel").onclick = () => {
+  if (!worker) { $("status").textContent = "موتور صدا راه‌اندازی نشده است؛ صفحه را تازه‌سازی کن."; return; }
+  updateModelBox("downloading"); $("go").disabled = true; worker.postMessage({ type: "load" });
+};
+$("rmmodel").onclick = (e) => { e.preventDefault(); if (worker) worker.postMessage({ type: "clear_cache" }); };
 $("go").onclick = () => {
   const txt = $("text").value.trim(); if (!txt) return;
   stopWebAudio();
@@ -350,14 +368,15 @@ $("go").onclick = () => {
   }
   activeId++; $("go").disabled = true; $("stop").hidden = false;
   if (!ready) updateModelBox("downloading");
+  if (!worker) { $("status").textContent = "موتور صدا در دسترس نیست؛ صفحه را تازه‌سازی کن."; return; }
   worker.postMessage({
-    type: "speak", id: activeId, text: txt, voice: selectedVoice,
+    type: "speak", id: activeId, text: txt,
     speed: Number($("speed").value), pitchShift: Number($("pitch").value) * 0.058, pitchRange: Number($("range").value),
   });
 };
-$("stop").onclick = () => { worker.postMessage({ type: "cancel", id: activeId }); activeId++; stopWebAudio(); $("player").pause(); $("go").disabled = false; $("stop").hidden = true; $("status").textContent = "Stopped."; };
+$("stop").onclick = () => { if (worker) worker.postMessage({ type: "cancel", id: activeId }); activeId++; stopWebAudio(); $("player").pause(); $("go").disabled = false; $("stop").hidden = true; $("status").textContent = "Stopped."; };
 
-worker.postMessage({ type: "check_cache" });
+if (worker) worker.postMessage({ type: "check_cache" });
 </script>
 </body>
 </html>
