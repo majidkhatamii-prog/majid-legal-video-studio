@@ -57,7 +57,7 @@ def generate_script(body):
         api_key = str(body.get("api_key", "")).strip()
         if not api_key or len(api_key) > 500:
             raise ValueError("کلید API وارد نشده یا معتبر نیست.")
-        payload = {"model": model or "gpt-6-luna", "messages": messages,
+        payload = {"model": model or "gpt-4.1-mini", "messages": messages,
                    "response_format": {"type": "json_object"}, "max_completion_tokens": 3000}
         request = urllib.request.Request(OPENAI_ENDPOINT,
             data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
