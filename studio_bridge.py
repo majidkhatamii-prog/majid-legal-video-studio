@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 import re
+import urllib.request
+import urllib.error
 
 ROOT = Path(__file__).resolve().parent
 CLI = ROOT / "cli.py"
@@ -18,6 +20,86 @@ ALLOWED_ORIGINS = {
     "http://localhost:8765",
 }
 VOICE_RE = re.compile(r"^fa_IR-[a-z0-9_]+-medium$")
+OPENAI_ENDPOINT = "https://api.openai.com/v1/chat/completions"
+OLLAMA_ENDPOINT = "http://127.0.0.1:11434/api/chat"
+
+def make_script_prompt(topic, duration, legal_source):
+    return """تو دستیار تولید محتوای حقوقی فارسی برای ویدئوهای آموزشی کوتاه هستی.
+فقط JSON معتبر برگردان و هیچ متن اضافه‌ای ننویس.
+ساختار دقیق:
+{"title":"عنوان کوتاه","scenes":[{"narration":"متن گویندگی این صحنه","visual_type":"flow|checklist|comparison|timeline|icon","visual_title":"عنوان نمودار","visual_points":["عبارت کوتاه ۱","عبارت کوتاه ۲"]}]}
+قواعد:
+- فارسی روان و دقیق، لحن حرفه‌ای و قابل فهم برای عموم.
+- شروع با قلاب جذاب، سپس توضیح مرحله‌ای و پایان با دعوت کوتاه به اقدام.
+- 3 تا 8 صحنه متناسب با مدت ویدئو؛ هر narration کوتاه و مناسب گویندگی باشد.
+- برای هر صحنه 2 تا 4 عبارت تصویری بسیار کوتاه بساز؛ visual_type را متناسب با مفهوم انتخاب کن.
+- از چارت، فلوچارت، چک‌لیست، مقایسه یا خط زمانی استفاده کن؛ از متن‌های طولانی داخل تصویر پرهیز کن.
+- قانون، شماره ماده، رأی وحدت رویه یا مهلت قانونی را جعل نکن. اگر منبع مشخص در ورودی نیست و از صحت جزئیات مطمئن نیستی، از شماره ماده و ادعای قطعی استفاده نکن و موضوع را به‌صورت توضیح عمومی بیان کن.
+- اگر منبع حقوقی در ورودی داده شده، همان را مبنا قرار بده و از افزودن استناد تأییدنشده خودداری کن.
+- مدت ویدئو: """ + str(duration) + """ ثانیه.
+- موضوع: """ + topic + """
+- منبع/نکته حقوقی ارائه‌شده توسط کاربر: """ + (legal_source or "ارائه نشده")
+
+def generate_script(body):
+    provider = str(body.get("provider", ""))
+    topic = str(body.get("topic", "")).strip()
+    duration = int(body.get("duration", 60))
+    legal_source = str(body.get("legal_source", "")).strip()
+    model = str(body.get("model", "")).strip()
+    if not topic or len(topic) > 500:
+        raise ValueError("موضوع خالی یا بیش از حد طولانی است.")
+    if duration not in (30, 45, 60, 75, 90):
+        raise ValueError("مدت ویدئو معتبر نیست.")
+    prompt = make_script_prompt(topic, duration, legal_source)
+    messages = [{"role": "system", "content": prompt},
+                {"role": "user", "content": "بر اساس دستورها، سناریو و طرح تصویری را تولید کن."}]
+    if provider == "openai":
+        api_key = str(body.get("api_key", "")).strip()
+        if not api_key or len(api_key) > 500:
+            raise ValueError("کلید API وارد نشده یا معتبر نیست.")
+        payload = {"model": model or "gpt-5.4-mini", "messages": messages,
+                   "response_format": {"type": "json_object"}, "max_completion_tokens": 3000}
+        request = urllib.request.Request(OPENAI_ENDPOINT,
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"},
+            method="POST")
+    elif provider == "ollama":
+        payload = {"model": model or "qwen2.5:1.5b", "messages": messages,
+                   "stream": False, "format": "json", "options": {"temperature": 0.4}}
+        request = urllib.request.Request(OLLAMA_ENDPOINT,
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json"}, method="POST")
+    else:
+        raise ValueError("موتور هوش مصنوعی انتخاب‌شده معتبر نیست.")
+    try:
+        with urllib.request.urlopen(request, timeout=180) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[-1200:]
+        raise RuntimeError("خطای سرویس هوش مصنوعی: " + detail)
+    except urllib.error.URLError as exc:
+        if provider == "ollama":
+            raise RuntimeError("به Ollama وصل نشدیم. مطمئن شوید Ollama اجراست و مدل انتخابی نصب شده است.")
+        raise RuntimeError("ارتباط با سرویس ChatGPT برقرار نشد: " + str(exc.reason))
+    if provider == "openai":
+        choices = result.get("choices") or []
+        raw = choices[0].get("message", {}).get("content", "") if choices else ""
+    else:
+        raw = (result.get("message") or {}).get("content", "")
+    if not raw:
+        raise RuntimeError("مدل پاسخ متنی برنگرداند.")
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError:
+        match = re.search(r"\{[\s\S]*\}", raw)
+        if not match:
+            raise RuntimeError("پاسخ مدل JSON معتبر نبود.")
+        data = json.loads(match.group(0))
+    scenes = data.get("scenes")
+    if not isinstance(scenes, list) or not 3 <= len(scenes) <= 9:
+        raise RuntimeError("مدل تعداد صحنه معتبر تولید نکرد؛ دوباره تلاش کنید.")
+    return data
+
 
 def run_cli(args, timeout=180):
     return subprocess.run(
@@ -84,6 +166,15 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Origin", "") not in ALLOWED_ORIGINS:
             self.send_error(403, "Open the studio from its official GitHub Pages address.")
             return
+        if self.path == "/ai-health":
+            try:
+                req = urllib.request.Request("http://127.0.0.1:11434/api/tags", method="GET")
+                with urllib.request.urlopen(req, timeout=4) as response:
+                    models = json.loads(response.read().decode("utf-8")).get("models", [])
+                self.send_json(200, {"ok": True, "ollama": True, "models": [m.get("name", "") for m in models]})
+            except Exception as exc:
+                self.send_json(200, {"ok": True, "ollama": False, "models": [], "message": str(exc)})
+            return
         if self.path not in ("/health", "/voices"):
             self.send_error(404)
             return
@@ -101,6 +192,18 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.headers.get("Origin", "") not in ALLOWED_ORIGINS:
             self.send_error(403, "Origin not allowed")
+            return
+        if self.path == "/generate-script":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if length < 1 or length > 100000:
+                    self.send_json(413, {"ok": False, "error": "درخواست خالی یا بیش از حد بزرگ است."})
+                    return
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                data = generate_script(body)
+                self.send_json(200, {"ok": True, "data": data})
+            except Exception as exc:
+                self.send_json(400, {"ok": False, "error": str(exc)})
             return
         if self.path != "/synthesize":
             self.send_error(404)
