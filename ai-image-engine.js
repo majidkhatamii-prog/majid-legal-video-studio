@@ -5,6 +5,7 @@
 
   const $ = id => document.getElementById(id);
   const generated = new Map();
+  const missingBackgrounds = new Set();
   let running = false;
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -19,7 +20,16 @@
     '#freeAiImagesGallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}',
     '#freeAiImagesGallery figure{margin:0;min-width:0;border:1px solid #e4dccb;border-radius:9px;padding:6px;background:#fff}',
     '#freeAiImagesGallery img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:6px}',
-    '#freeAiImagesGallery figcaption{font-size:10px;line-height:1.7;color:#526174;margin-top:4px}'
+    '#freeAiImagesGallery figcaption{font-size:10px;line-height:1.7;color:#526174;margin-top:4px}',
+    '#freeAiImagesGallery .image-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}',
+    '#freeAiImagesGallery .image-actions button{flex:1;font-size:11px;padding:7px 8px;background:#a33b36}',
+    '#freeAiGenerateMissing{background:linear-gradient(135deg,#a66a1d,#c18b35)}',
+    '#vectorReviewPanel{margin:12px 0;padding:13px;border:1px solid #c7a45e;border-radius:12px;background:#fffdf8}',
+    '#vectorReviewGallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}',
+    '#vectorReviewGallery figure{margin:0;border:1px solid #e4dccb;border-radius:9px;padding:6px;background:#fff}',
+    '#vectorReviewGallery img{width:100%;height:130px;object-fit:contain;background:#f2efe8;border-radius:6px}',
+    '#vectorReviewGallery .image-actions{display:flex;gap:6px;margin-top:6px}',
+    '#vectorReviewGallery button{flex:1;font-size:11px;padding:7px 8px;background:#a33b36}
   ].join('');
   document.head.append(style);
 
@@ -39,7 +49,7 @@
   if (!panel) return;
 
   const status = message => { const el = $('freeAiImagesStatus'); if (el) el.textContent = message; };
-  status('موتور تصویرسازی بارگذاری شد. سناریو را آماده کن و دکمه تولید تصویر را بزن.');
+  status('موتور تصویرسازی بارگذاری شد. تصاویر را بررسی کن؛ موارد نامناسب را حذف و فقط جایگزین همان‌ها را بساز.');
   const presets = {
     property: 'A refined Iranian real estate transaction scene: a modern apartment interior, two adults seated at a tasteful desk reviewing and signing property sale documents, house keys and a small architectural model on the desk.',
     contract: 'A professional contract signing scene in a contemporary office, two people reviewing a legal agreement across a desk, fountain pen, organized papers and subtle legal office details.',
@@ -93,13 +103,29 @@
 
   function addThumbnail(index, scene, img) {
     const gallery = $('freeAiImagesGallery');
+    if (!gallery) return;
+    const old = gallery.querySelector('[data-background-index="'+index+'"]');
+    if (old) old.remove();
     const figure = document.createElement('figure');
+    figure.dataset.backgroundIndex = String(index);
     const thumb = document.createElement('img');
     thumb.src = img.src;
-    thumb.alt = 'تصویر تولیدشده برای صحنه ' + (index + 1);
+    thumb.alt = 'تصویر پس‌زمینه صحنه ' + (index + 1);
     const caption = document.createElement('figcaption');
-    caption.textContent = 'صحنه ' + (index + 1) + ': ' + String(scene).slice(0, 68);
-    figure.append(thumb, caption);
+    caption.textContent = 'پس‌زمینه صحنه ' + (index + 1) + ': ' + String(scene).slice(0, 68);
+    const actions = document.createElement('div');
+    actions.className = 'image-actions';
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'حذف این تصویر';
+    remove.addEventListener('click',()=>{
+      generated.delete(index);
+      missingBackgrounds.add(index);
+      figure.remove();
+      status('تصویر پس‌زمینه صحنه '+(index+1)+' حذف شد. برای ساخت جایگزین، دکمه «ساخت جایگزین تصاویر حذف‌شده» را بزن.');
+    });
+    actions.append(remove);
+    figure.append(thumb,caption,actions);
     gallery.append(figure);
   }
 
@@ -120,52 +146,73 @@
 
   const generateButton = $('freeAiGenerateAll');
   if (!generateButton) { status('خطا: دکمه تولید تصویر در صفحه پیدا نشد.'); return; }
-  generateButton.addEventListener('click', async () => {
+  let missingButton = $('freeAiGenerateMissing');
+  if (!missingButton) {
+    missingButton = document.createElement('button');
+    missingButton.type = 'button';
+    missingButton.id = 'freeAiGenerateMissing';
+    missingButton.textContent = 'ساخت جایگزین تصاویر حذف‌شده';
+    generateButton.insertAdjacentElement('afterend', missingButton);
+  }
+  function refreshBackgroundGallery(sceneList) {
+    const gallery = $('freeAiImagesGallery');
+    if (!gallery) return;
+    gallery.innerHTML = '';
+    [...generated.entries()].sort((a,b)=>a[0]-b[0]).forEach(([index,entry]) => addThumbnail(index,entry.scene,entry.image));
+    if (sceneList) {
+      const absent = sceneList.filter((scene,index)=>!generated.has(index)||generated.get(index).scene!==scene).length;
+      status('تصاویر پس‌زمینه آماده: '+generated.size+'؛ تصویرهای نیازمند تولید: '+absent+'؛ تصویرهای حذف‌شده تا زمان جایگزینی حفظ نمی‌شوند.');
+    }
+  }
+  async function generateBackgroundIndices(indices, sceneList) {
     if (running) return;
-    const sceneList = typeof scenes === 'function' ? scenes() : [];
-    if (!sceneList.length) {
-      status('ابتدا سناریو را در کادر اصلی وارد کن.');
-      return;
-    }
-    if (sceneList.length > 10) {
-      status('این نسخه رایگان برای حداکثر ۱۰ صحنه در هر نوبت آماده شده است. سناریو را کوتاه‌تر و صحنه‌ها را کمتر کن.');
-      return;
-    }
-
+    if (!indices.length) { status('تصویر جایگزینی برای ساخت وجود ندارد.'); return; }
     running = true;
-    const button = generateButton;
-    button.disabled = true;
-    button.textContent = 'در حال تولید تصاویر...';
-    generated.clear();
-    $('freeAiImagesGallery').innerHTML = '';
-
+    const buttons = [generateButton,missingButton];
+    buttons.forEach(b=>{if(b)b.disabled=true;});
     try {
-      for (let i = 0; i < sceneList.length; i++) {
-        if (i > 0) {
-          for (let left = 45; left > 0; left--) {
-            status('تصویر ' + (i + 1) + ' از ' + sceneList.length + ' آماده می‌شود. به‌دلیل محدودیت نسخه رایگان، ' + left + ' ثانیه تا درخواست بعدی باقی مانده است.');
+      let completed = 0;
+      for (const index of indices) {
+        if (completed > 0) {
+          for (let left=45;left>0;left--) {
+            status('در حال انتظار برای محدودیت سرویس رایگان؛ '+left+' ثانیه تا تصویر بعدی.');
             await wait(1000);
           }
         }
-        status('در حال ساخت تصویر اختصاصی صحنه ' + (i + 1) + ' از ' + sceneList.length + '...');
-        const seed = Math.floor(Date.now() / 1000) + (i + 1) * 7919 + Math.floor(Math.random() * 1000);
-        const prompt = scenePrompt(sceneList[i], i);
-        const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) +
-          '?width=432&height=768&seed=' + seed + '&safe=true';
+        status('در حال ساخت تصویر جایگزین صحنه '+(index+1)+' از '+sceneList.length+'...');
+        const seed = Math.floor(Date.now()/1000)+(index+1)*7919+Math.floor(Math.random()*1000000);
+        const prompt = scenePrompt(sceneList[index],index);
+        const url = 'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=432&height=768&seed='+seed+'&safe=true';
         const img = await loadAndCheckImage(url);
-        generated.set(i, { image: img, scene: sceneList[i], url });
-        addThumbnail(i, sceneList[i], img);
-        status('تصویر صحنه ' + (i + 1) + ' از ' + sceneList.length + ' ساخته شد.');
+        generated.set(index,{image:img,scene:sceneList[index],url});
+        missingBackgrounds.delete(index);
+        addThumbnail(index,sceneList[index],img);
+        completed++;
+        status('تصویر صحنه '+(index+1)+' ساخته شد؛ '+completed+' از '+indices.length+' تصویر.');
       }
-
-      status('تمام شد: ' + generated.size + ' تصویر اختصاصی آماده است. حالا پیش‌نمایش یا ساخت ویدئو را بزن.');
-      if (typeof draw === 'function' && generated.has(0)) draw(sceneList[0], 0, sceneList.length, generated.get(0).image, 1);
-    } catch (error) {
-      status('تولید متوقف شد: ' + error.message + '\nتصاویر موفق تا این مرحله نگه داشته شده‌اند. اگر سرویس رایگان محدود شده باشد، بعداً دوباره امتحان کن.');
+      status('تمام شد: '+completed+' تصویر جدید ساخته شد. تصاویر قبلیِ تأییدشده تغییر نکردند.');
+      if (typeof draw==='function' && generated.has(0)) draw(sceneList[0],0,sceneList.length,generated.get(0).image,1);
+    } catch(error) {
+      status('تولید متوقف شد: '+error.message+'\nتصاویر موفق تا این مرحله نگه داشته شدند.');
     } finally {
-      running = false;
-      button.disabled = false;
-      button.textContent = 'تولید دوباره تصاویر همه صحنه‌ها';
+      running=false;
+      buttons.forEach(b=>{if(b)b.disabled=false;});
     }
+  }
+  generateButton.addEventListener('click', async () => {
+    if (running) return;
+    const sceneList = typeof scenes === 'function' ? scenes() : [];
+    if (!sceneList.length) { status('ابتدا سناریو را در کادر اصلی وارد کن.'); return; }
+    if (sceneList.length > 10) { status('این نسخه رایگان برای حداکثر ۱۰ صحنه در هر نوبت آماده شده است.'); return; }
+    [...generated.keys()].forEach(index=>{if(sceneList[index]!==generated.get(index).scene)generated.delete(index);});
+    const missing = sceneList.map((scene,index)=>index).filter(index=>!generated.has(index)||generated.get(index).scene!==sceneList[index]);
+    await generateBackgroundIndices(missing,sceneList);
+  });
+  missingButton.addEventListener('click',async()=>{
+    const sceneList=typeof scenes==='function'?scenes():[];
+    if(!sceneList.length){status('ابتدا سناریو را وارد کن.');return;}
+    const missing=[...new Set([...missingBackgrounds,...sceneList.map((_,i)=>i).filter(i=>!generated.has(i)||generated.get(i).scene!==sceneList[i])])].filter(i=>i<sceneList.length);
+    await generateBackgroundIndices(missing,sceneList);
+  });
   });
 })();
