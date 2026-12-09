@@ -84,12 +84,38 @@
     justice: 'A sophisticated legal office scene with case files, a fountain pen, legal books and a professional desk, no scales or judge hammer.'
   };
 
+  function detectSceneKind(text) {
+    const t = String(text || '').toLowerCase();
+    const rules = [
+      ['property', /ملک|ملکی|زمین|آپارتمان|خانه|مبایعه.?نامه|قولنامه|سند مالکیت|خلع ید|تصرف عدوانی|افراز|تفکیک/],
+      ['signature', /جعل|امضا|اثر انگشت|کارشناسی خط|انکار امضا|سند مجعول/],
+      ['contract', /قرارداد|تعهد|فسخ|ابطال معامله|تنظیم سند|الزام به تنظیم|اجاره.?نامه/],
+      ['inheritance', /ارث|وراث|میراث|ترکه|وصیت|انحصار وراثت|سهم.?الارث/],
+      ['family', /طلاق|مهریه|نفقه|حضانت|تمکین|زوج|زوجه|خانواده|ملاقات فرزند/],
+      ['accident', /تصادف|حادثه رانندگی|خسارت خودرو|دیه تصادف|راننده|بیمه شخص ثالث/],
+      ['car', /خودرو|ماشین|اتومبیل|معامله خودرو|قولنامه خودرو|پلاک|تعویض پلاک/],
+      ['police', /پلیس|کلانتری|ضابط|بازداشت|دستگیری|تحقیقات مقدماتی/],
+      ['theft', /سرقت|دزدی|ربایش|مال مسروقه/],
+      ['fraud', /کلاهبرداری|تحصیل مال نامشروع|فریب در معامله|برداشت غیرمجاز/],
+      ['criminal', /کیفری|جرم|متهم|شاکی|مجرم|حبس|قصاص|تهدید|ضرب و جرح|خیانت در امانت/],
+      ['verdict', /رأی|رای|حکم|دادنامه|محکومیت|تبرئه|اعتراض به رأی|تجدیدنظر/],
+      ['courtroom', /دادگاه|جلسه رسیدگی|قاضی|دادرسی|دادسرا|شعبه|محاکمه/],
+      ['lawbook', /ماده قانون|قانون مدنی|قانون مجازات|تبصره|قانون ثبت|قانون آیین دادرسی/]
+    ];
+    for (const [kind, pattern] of rules) if (pattern.test(t)) return kind;
+    return 'justice';
+  }
+
   function scenePrompt(scene, index) {
-    const exactScene = String(scene || '').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 800);
-    return 'Create a REAL PHOTOGRAPH, not an illustration. The image must look like a real photograph captured by a professional full-frame DSLR or cinema camera, with real human beings, real physical objects, authentic skin texture, natural facial features, realistic hands, true-to-life materials, natural environmental lighting, realistic shadows, optical depth of field, and documentary-level photographic detail. ' +
-      'The exact scene to photograph is described in Persian below. Understand the Persian text and reproduce its actual subject, action, people, and setting faithfully. Do not replace it with a generic legal scene. EXACT SCENE: "' + exactScene + '". ' +
-      'Photographic direction: photorealistic documentary photography, cinematic live-action still frame, 50mm lens, natural color grading, believable contemporary Iranian environment when appropriate, vertical 9:16 framing. Keep the scene uncluttered and make the described event the unmistakable focal point. ' +
-      'STRICTLY FORBIDDEN: cartoon, caricature, anime, illustration, vector art, SVG style, flat design, 3D render, CGI, game art, painting, drawing, sketch, plastic-looking faces, toy-like people, infographic, collage, split screen, decorative symbols, unrelated objects, random animals, insects, flowers, plants, food, or honey unless explicitly stated in the exact scene. No text, letters, captions, logos, or watermark.';
+    const exactScene = String(scene || '').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 650);
+    const kind = detectSceneKind(exactScene);
+    const visual = presets[kind] || presets.justice;
+    return 'Create ONE photorealistic live-action documentary photograph for a Persian legal explainer video. ' +
+      'PRIMARY VISUAL INSTRUCTION IN ENGLISH (follow this, not a literal interpretation of Persian): ' + visual + ' ' +
+      'The Persian script is context only: "' + exactScene + '". Do not invent a person or subject that is not part of the English visual instruction. ' +
+      'The image must be a realistic photograph with natural lighting, believable Iranian setting, real objects and documentary composition, vertical 9:16. Show a medium or wide environmental shot where the legal activity and relevant objects are clearly visible. ' +
+      'Do NOT create a beauty portrait, fashion photo, model headshot, glamour image, random woman, random man, or close-up face. People may appear only when the described legal scene requires them, and must be shown performing the legal action with relevant documents, objects or setting visible. ' +
+      'Strictly avoid unrelated people, flowers, gardens, bees, honey, insects, cartoons, illustrations, vectors, 3D renders, paintings, text, letters, logos, watermarks, collage or split panels. No readable text.';
   }
 
   async function loadAndCheckImage(url) {
