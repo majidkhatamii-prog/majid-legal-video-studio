@@ -29,7 +29,7 @@
     '#vectorReviewGallery figure{margin:0;border:1px solid #e4dccb;border-radius:9px;padding:6px;background:#fff}',
     '#vectorReviewGallery img{width:100%;height:130px;object-fit:contain;background:#f2efe8;border-radius:6px}',
     '#vectorReviewGallery .image-actions{display:flex;gap:6px;margin-top:6px}',
-    '#vectorReviewGallery button{flex:1;font-size:11px;padding:7px 8px;background:#a33b36}
+    '#vectorReviewGallery button{flex:1;font-size:11px;padding:7px 8px;background:#a33b36}'
   ].join('');
   document.head.append(style);
 
