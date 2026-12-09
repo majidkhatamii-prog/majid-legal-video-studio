@@ -63,9 +63,10 @@
   function scenePrompt(scene, index) {
     const kind = typeof sceneKind === 'function' ? sceneKind(scene) : 'justice';
     const subject = presets[kind] || presets.justice;
-    return subject +
-      ' Create a premium semi-realistic editorial illustration with crisp vector-like forms, elegant cinematic composition, natural human proportions, detailed environment, navy blue and muted antique-gold color palette, warm controlled lighting, professional legal campaign art. Vertical portrait 9:16 composition, subject clearly readable, clean uncluttered scene. No words, no letters, no captions, no logos, no watermark added by the artist. Legal scene context: ' +
-      String(scene).slice(0, 420);
+    const exactScene = String(scene || '').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 650);
+    return 'PRIMARY INSTRUCTION — faithfully illustrate this exact scene and nothing unrelated. The scene description is in Persian; understand and depict its actual meaning, people, objects, and action. Do not substitute a generic subject. Exact scene description: "' + exactScene + '". ' +
+      'Visual reference for legal atmosphere only (must not override the exact scene): ' + subject + '. ' +
+      'Create a premium photorealistic cinematic editorial photograph, natural realistic people and objects, believable Iranian setting where appropriate, coherent physical details, clear focal subject, navy and muted antique-gold color palette used subtly, warm controlled lighting. Vertical portrait 9:16 composition. Show only objects and actions that logically belong to the exact scene description. Do not invent unrelated topics, symbols, animals, insects, flowers, plants, food, honey, beehives, landscapes, or decorative objects unless they are explicitly part of the described scene. No words, letters, captions, logos, watermarks, collage, split panels, charts, or random stock imagery.';
   }
 
   function loadAndCheckImage(url) {
