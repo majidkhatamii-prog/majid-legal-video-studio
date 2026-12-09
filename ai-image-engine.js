@@ -8,6 +8,20 @@
   const missingBackgrounds = new Set();
   let running = false;
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const MIN_REQUEST_GAP = 46000;
+  const RATE_KEY = 'majidPollinationsLastRequestAtV2';
+  async function waitForRequestSlot() {
+    let last = 0;
+    try { last = Number(localStorage.getItem(RATE_KEY)) || 0; } catch (_) {}
+    let remaining = MIN_REQUEST_GAP - (Date.now() - last);
+    while (remaining > 0) {
+      status('محدودیت رایگان Pollinations: '+Math.ceil(remaining/1000)+' ثانیه تا درخواست بعدی صبر می‌کنیم.');
+      await wait(Math.min(1000, remaining));
+      try { last = Number(localStorage.getItem(RATE_KEY)) || last; } catch (_) {}
+      remaining = MIN_REQUEST_GAP - (Date.now() - last);
+    }
+    try { localStorage.setItem(RATE_KEY, String(Date.now())); } catch (_) {}
+  }
 
   const style = document.createElement('style');
   style.textContent = [
@@ -40,7 +54,7 @@
     panel.id = 'freeAiImages';
     panel.innerHTML =
       '<h3>✦ تصویرسازی هوشمند برای صحنه‌های حقوقی</h3>' +
-      '<p>برای هر صحنه، تصویر تازه و متناسب با متن ساخته می‌شود؛ بدون نصب برنامه و بدون واردکردن کلید API. سرویس رایگان است و ممکن است محدودیت دسترسی یا سهمیه داشته باشد. خروجی تصویرسازی است، نه SVG قابل ویرایش.</p>' +
+      '<p>برای هر صحنه، تصویر تازه و متناسب با متن ساخته می‌شود. نسخه رایگان Pollinations محدودیت درخواست دارد و ممکن است بین تصاویر نیاز به انتظار باشد. خروجی تصویرسازی است، نه SVG قابل ویرایش.</p>' +
       '<button type="button" id="freeAiGenerateAll">تولید تصویر برای همه صحنه‌ها</button>' +
       '<div id="freeAiImagesStatus" role="status" aria-live="polite">سناریو را آماده کن و دکمه تولید را بزن.</div>' +
       '<div id="freeAiImagesGallery"></div>';
@@ -78,13 +92,41 @@
       'STRICTLY FORBIDDEN: cartoon, caricature, anime, illustration, vector art, SVG style, flat design, 3D render, CGI, game art, painting, drawing, sketch, plastic-looking faces, toy-like people, infographic, collage, split screen, decorative symbols, unrelated objects, random animals, insects, flowers, plants, food, or honey unless explicitly stated in the exact scene. No text, letters, captions, logos, or watermark.';
   }
 
-  function loadAndCheckImage(url) {
+  async function loadAndCheckImage(url) {
+    // Use a non-image Accept header: the legacy service can otherwise return its
+    // promotional rate-limit banner as a successful JPEG (HTTP 200).
+    let response;
+    try {
+      response = await fetch(url, { cache: 'no-store', headers: { Accept: '*/*' } });
+    } catch (error) {
+      throw new Error('پاسخ سرویس تصویرساز قابل بررسی نیست؛ احتمال محدودیت شبکه یا CORS وجود دارد. تصویر ثبت نشد.');
+    }
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    if (response.status === 402 || response.status === 429) {
+      let detail = '';
+      try { const data = await response.json(); detail = data?.error?.message || data?.message || ''; } catch (_) {}
+      throw new Error('سهمیه رایگان Pollinations فعلاً اجازه درخواست نمی‌دهد. '+detail+' هیچ تصویر خطایی ذخیره نشد و تولید متوقف شد.');
+    }
+    if (!response.ok) throw new Error('سرویس تصویرساز خطای HTTP '+response.status+' برگرداند؛ تصویر ثبت نشد.');
+    if (!contentType.startsWith('image/')) {
+      let detail = '';
+      try { const data = await response.json(); detail = data?.error?.message || data?.message || ''; } catch (_) {}
+      throw new Error('پاسخ سرویس فایل تصویر نبود؛ '+detail+' تصویر وارد گالری نشد.');
+    }
+    const blob = await response.blob();
+    if (blob.size < 5000) throw new Error('فایل تصویر برگشتی غیرعادی و کوچک است؛ رد شد.');
+    const objectUrl = URL.createObjectURL(blob);
     return new Promise((resolve, reject) => {
       const img = new Image();
-      const timer = setTimeout(() => reject(new Error('بارگذاری تصویر بیش از ۹۰ ثانیه طول کشید.')), 90000);
-      img.crossOrigin = 'anonymous';
+      const timer = setTimeout(() => { URL.revokeObjectURL(objectUrl); reject(new Error('بارگذاری تصویر بیش از ۹۰ ثانیه طول کشید.')); }, 90000);
       img.onload = () => {
         clearTimeout(timer);
+        const ratio = img.naturalWidth / img.naturalHeight;
+        if (img.naturalWidth < 250 || img.naturalHeight < 350 || ratio < 0.45 || ratio > 0.72) {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('ابعاد تصویر با خروجی عمودی ۹:۱۶ سازگار نیست؛ احتمالاً پاسخ تبلیغاتی یا خطای سرویس است و ذخیره نشد.'));
+          return;
+        }
         try {
           const test = document.createElement('canvas');
           test.width = 2; test.height = 2;
@@ -92,15 +134,15 @@
           ctx.drawImage(img, 0, 0, 2, 2);
           ctx.getImageData(0, 0, 1, 1);
           resolve(img);
-        } catch (error) {
-          reject(new Error('سرویس اجازه استفاده امن از تصویر در ویدئو را نداد (CORS).'));
+        } catch (_) {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('تصویر به‌دلیل محدودیت CORS قابل استفاده در ویدئو نیست؛ ذخیره نشد.'));
         }
       };
-      img.onerror = () => { clearTimeout(timer); reject(new Error('سرویس تصویرساز پاسخ نداد؛ ممکن است دسترسی شبکه یا سهمیه رایگان محدود شده باشد.')); };
-      img.src = url;
+      img.onerror = () => { clearTimeout(timer); URL.revokeObjectURL(objectUrl); reject(new Error('فایل برگشتی تصویر قابل خواندن نیست؛ وارد گالری نشد.')); };
+      img.src = objectUrl;
     });
   }
-
   function addThumbnail(index, scene, img) {
     const gallery = $('freeAiImagesGallery');
     if (!gallery) return;
@@ -173,12 +215,7 @@
     try {
       let completed = 0;
       for (const index of indices) {
-        if (completed > 0) {
-          for (let left=45;left>0;left--) {
-            status('در حال انتظار برای محدودیت سرویس رایگان؛ '+left+' ثانیه تا تصویر بعدی.');
-            await wait(1000);
-          }
-        }
+        await waitForRequestSlot();
         status('در حال ساخت تصویر جایگزین صحنه '+(index+1)+' از '+sceneList.length+'...');
         const seed = Math.floor(Date.now()/1000)+(index+1)*7919+Math.floor(Math.random()*1000000);
         const prompt = scenePrompt(sceneList[index],index);
@@ -193,7 +230,7 @@
       status('تمام شد: '+completed+' تصویر جدید ساخته شد. تصاویر قبلیِ تأییدشده تغییر نکردند.');
       if (typeof draw==='function' && generated.has(0)) draw(sceneList[0],0,sceneList.length,generated.get(0).image,1);
     } catch(error) {
-      status('تولید متوقف شد: '+error.message+'\nتصاویر موفق تا این مرحله نگه داشته شدند.');
+      status('تولید متوقف شد: '+error.message+'\nتصاویر سالم قبلی حفظ شدند؛ پاسخ محدودیت یا تصویر نامعتبر وارد گالری نشد و درخواست‌های بعدی متوقف شدند.');
     } finally {
       running=false;
       buttons.forEach(b=>{if(b)b.disabled=false;});
