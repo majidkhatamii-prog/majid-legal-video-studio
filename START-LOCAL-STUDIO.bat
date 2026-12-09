@@ -1,49 +1,48 @@
 @echo off
-chcp 65001 >nul
-title Majid Legal Video Studio - Local AI Bridge
+setlocal
+title Majid Legal Video Studio
 cd /d "%~dp0"
-where python >nul 2>nul
-if errorlevel 1 (
-  where winget >nul 2>nul
-  if errorlevel 1 (
-    echo Python پيدا نشد و ابزار winget هم در ويندوز موجود نيست.
-    echo بايد Python 3 را از python.org نصب کنيم.
-    pause
-    exit /b 1
-  )
-  echo Python 3 در حال نصب از منبع رسمي Microsoft Store/winget است...
-  winget install --id Python.Python.3.12 -e --accept-package-agreements --accept-source-agreements
-  if errorlevel 1 (
-    echo نصب خودکار Python کامل نشد. Python 3 را نصب کن و دوباره اجرا کن.
-    pause
-    exit /b 1
-  )
-  echo نصب Python انجام شد. اين پنجره را ببند و دوباره START-LOCAL-STUDIO.bat را اجرا کن.
+
+if not exist "studio_bridge.py" (
+  echo ERROR: studio_bridge.py was not found in this folder.
   pause
-  exit /b 0
+  exit /b 1
 )
+
 where ollama >nul 2>nul
 if errorlevel 1 (
-  echo Ollama پيدا نشد. آن را نصب کن و دوباره اجرا کن.
+  echo ERROR: Ollama was not found. Install or repair Ollama first.
   pause
   exit /b 1
 )
-if not exist "studio_bridge.py" (
-  echo studio_bridge.py کنار اين فايل پيدا نشد.
-  pause
-  exit /b 1
+
+where py >nul 2>nul
+if errorlevel 1 (
+  where python >nul 2>nul
+  if errorlevel 1 (
+    echo ERROR: Python 3 was not found.
+    echo Install Python 3, then restart this file.
+    pause
+    exit /b 1
+  )
 )
-echo در حال بررسی Ollama...
+
 curl -s http://127.0.0.1:11434/api/tags >nul
 if errorlevel 1 (
-  echo سرويس Ollama اجرا نيست؛ تلاش براي اجرا...
-  start "Ollama Server" cmd /k ollama serve
+  echo Starting Ollama service...
+  start "Ollama Server" /min ollama serve
   timeout /t 5 /nobreak >nul
 )
-echo.
-echo پل محلي آماده مي‌شود. اين پنجره را باز نگه دار.
-echo سپس استوديو را در مرورگر باز کن:
+
+echo Starting local bridge. Keep this window open.
+echo Open the studio in your browser:
 echo https://majidkhatamii-prog.github.io/majid-legal-video-studio/
 echo.
-python studio_bridge.py
+
+where py >nul 2>nul
+if errorlevel 1 (
+  python studio_bridge.py
+) else (
+  py -3 studio_bridge.py
+)
 pause
