@@ -133,7 +133,11 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 .vector-card-actions{display:flex;flex-direction:row;gap:7px;width:100%;direction:rtl}
 .vector-card-actions button{flex:1 1 50%;min-width:0;margin:0!important;padding:7px 5px;font-size:12px}
 .vector-card-actions .vector-replace-btn{background:#e8dfc9;color:#4b3b1c}
-.vector-card-actions .vector-remove-btn{background:#f5e5e2;color:#8b3028}
+.vector-card-actions .vector-remove-btn{background:#a83b32;color:#fff!important}
+.vector-options-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;width:100%;margin-top:10px;padding-top:10px;border-top:1px solid #e8dfcd}
+.vector-option{display:flex;flex-direction:column;align-items:center;gap:5px;margin:0!important;padding:7px!important;background:#f7f4ec!important;color:#263650!important;border:1px solid #ded3bb!important;box-shadow:none!important}
+.vector-option img{width:100%;height:78px;object-fit:contain;background:#172b43;border-radius:7px;padding:5px}
+.vector-option span{font-size:11px;font-weight:700}
 #vectorGenerateMissing{width:100%;margin-top:12px}
 @media(max-width:440px){#vectorReviewGallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vector-review-card{padding:7px}.vector-review-card img{height:112px}}
 </style>
@@ -194,8 +198,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 <div id="freeAiImagesGallery"></div>
 </section>
 <section id="vectorReviewPanel" class="panel" style="margin:12px 0;padding:13px;border:1px solid #c7a45e;border-radius:12px;background:#fffdf8">
-<h3>تصویرسازی‌های جلویی وکتوری هر صحنه</h3>
-<p class="hint">وکتور هر صحنه را بررسی کن. موارد نامناسب را حذف کن؛ سپس فقط برای وکتورهای حذف‌شده تصویرسازی جایگزین ساخته می‌شود.</p>
+
 <div id="vectorReviewStatus" class="hint" aria-live="polite">پس از آماده‌سازی پیش‌نمایش، وکتورها اینجا نمایش داده می‌شوند.</div>
 <div id="vectorReviewGallery"></div>
 <button type="button" id="vectorGenerateMissing" class="secondary">ساخت جایگزین وکتورهای حذف‌شده</button>
@@ -228,7 +231,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
   <div id="studioToolbarStatus" aria-live="polite">ابزارهای پیش‌نمایش و خروجی ویدئو</div>
 </div>
 <footer>استودیوی تولید محتوای حقوقی مجید خاتمی · نسخه در حال توسعه</footer>
-<script src="./vector-bank.js?v=20261209-monochrome1"></script>
+<script src="./vector-bank.js?v=20261209-no-plus-options2"></script>
 <script>
 const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -596,24 +599,56 @@ function renderVectorReview(sceneList){
   const key=vectorReviewKey(scene,index),img=vectorForegroundCache[key];
   if(!img||removedVectorIndices.has(index))return;
   count++;
-  const figure=document.createElement('figure');figure.className='vector-review-card';
-  const preview=document.createElement('img');preview.src=img.src;preview.alt='وکتور '+(labels[sceneKind(scene)]||'حقوقی')+' صحنه '+(index+1);
-  const caption=document.createElement('figcaption');caption.textContent=(labels[sceneKind(scene)]||'نماد حقوقی')+' · صحنه '+(index+1);
+  const kind=sceneKind(scene),figure=document.createElement('figure');figure.className='vector-review-card';
+  const preview=document.createElement('img');preview.src=img.src;preview.alt='وکتور '+(labels[kind]||'حقوقی')+' صحنه '+(index+1);
+  const caption=document.createElement('figcaption');caption.textContent=(labels[kind]||'نماد حقوقی')+' · صحنه '+(index+1);
   const actions=document.createElement('div');actions.className='vector-card-actions';
   const replace=document.createElement('button');replace.type='button';replace.className='vector-replace-btn';replace.textContent='جایگزینی';
-  replace.addEventListener('click',async()=>{
-   replace.disabled=true;
-   try{removedVectorIndices.add(index);delete vectorForegroundCache[key];await regenerateSingleVector(index,sceneList);renderVectorReview(sceneList)}
-   finally{replace.disabled=false}
+  replace.addEventListener('click',()=>{
+   const existing=figure.querySelector('.vector-options-grid');
+   if(existing){existing.remove();return}
+   const bank=window.LEGAL_VECTOR_BANK||{};
+   const total=Math.max(0,Number(typeof bank.sceneArtworkCount==='function'?bank.sceneArtworkCount(kind):(bank[kind]||[]).length)||0);
+   const current=vectorVariantHistory.has(index)?vectorVariantHistory.get(index):-1;
+   const options=Array.from({length:total},(_,variant)=>variant).filter(variant=>variant!==current);
+   const grid=document.createElement('div');grid.className='vector-options-grid';
+   options.forEach(variant=>{
+    const option=document.createElement('button');option.type='button';option.className='vector-option';
+    const svg=foregroundSvg(kind,variant),thumb=document.createElement('img');
+    thumb.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    thumb.alt='طرح جایگزین '+(variant+1);
+    const label=document.createElement('span');label.textContent='گزینه '+(variant+1);
+    option.append(thumb,label);
+    option.addEventListener('click',async()=>{
+     grid.querySelectorAll('button').forEach(button=>button.disabled=true);
+     const previousImage=vectorForegroundCache[key];
+     delete vectorForegroundCache[key];
+     const selected=await cacheVectorImage(vectorForegroundCache,key,svg);
+     if(!selected){
+      vectorForegroundCache[key]=previousImage;
+      grid.querySelectorAll('button').forEach(button=>button.disabled=false);
+      $('vectorReviewStatus').textContent='بارگذاری این طرح ممکن نشد؛ گزینه دیگری را انتخاب کن.';
+      return;
+     }
+     vectorVariantHistory.set(index,variant);
+     let used=usedVectorVariants.get(kind);if(!used){used=new Set();usedVectorVariants.set(kind,used)}used.add(variant);
+     removedVectorIndices.delete(index);
+     renderVectorReview(sceneList);
+     $('vectorReviewStatus').textContent='طرح انتخاب‌شده برای صحنه '+(index+1)+' جایگزین شد.';
+    });
+    grid.append(option);
+   });
+   if(!options.length){const empty=document.createElement('p');empty.className='hint';empty.textContent='گزینه جایگزین دیگری برای این دسته موجود نیست.';grid.append(empty)}
+   figure.append(grid);
   });
   const remove=document.createElement('button');remove.type='button';remove.className='vector-remove-btn';remove.textContent='حذف';
   remove.addEventListener('click',()=>{
    delete vectorForegroundCache[key];removedVectorIndices.add(index);figure.remove();
-   $('vectorReviewStatus').textContent='وکتور صحنه '+(index+1)+' حذف شد؛ برای ساخت جایگزین از دکمه کنار آن یا دکمه پایین استفاده کن.';
+   $('vectorReviewStatus').textContent='وکتور صحنه '+(index+1)+' حذف شد؛ برای ساخت جایگزین از دکمه پایین استفاده کن.';
   });
   actions.append(replace,remove);figure.append(preview,caption,actions);gallery.append(figure);
  });
- $('vectorReviewStatus').textContent='وکتورهای آماده: '+count+' از '+sceneList.length+' صحنه. حذف و جایگزینی هر تصویر از دکمه‌های کنار هم انجام می‌شود.';
+ $('vectorReviewStatus').textContent='وکتورهای آماده: '+count+' از '+sceneList.length+' صحنه. برای جایگزینی، یکی از طرح‌های پیشنهادی را انتخاب کن.';
 }
 async function regenerateSingleVector(index,list){
  const scene=list[index],kind=sceneKind(scene),key=vectorReviewKey(scene,index);
@@ -861,7 +896,7 @@ try{
    musicElement.loop=true;
    const musicSource=audioContext.createMediaElementSource(musicElement);
    musicGainNode=audioContext.createGain();
-   musicGainNode.gain.value=.72;
+   musicGainNode.gain.value=.62;
    musicSource.connect(musicGainNode);
    musicGainNode.connect(audioDestination);
    musicElement.load();
@@ -888,7 +923,7 @@ try{
   }
   if(musicGainNode&&narrationElement){
    narrationElement.onplay=()=>musicGainNode.gain.setTargetAtTime(.22,audioContext.currentTime,.2);
-   narrationElement.onended=()=>musicGainNode.gain.setTargetAtTime(.72,audioContext.currentTime,.35);
+   narrationElement.onended=()=>musicGainNode.gain.setTargetAtTime(.62,audioContext.currentTime,.35);
   }
  }
 }catch(e){
