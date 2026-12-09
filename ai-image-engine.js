@@ -61,12 +61,11 @@
   };
 
   function scenePrompt(scene, index) {
-    const kind = typeof sceneKind === 'function' ? sceneKind(scene) : 'justice';
-    const subject = presets[kind] || presets.justice;
-    const exactScene = String(scene || '').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 650);
-    return 'PRIMARY INSTRUCTION — faithfully illustrate this exact scene and nothing unrelated. The scene description is in Persian; understand and depict its actual meaning, people, objects, and action. Do not substitute a generic subject. Exact scene description: "' + exactScene + '". ' +
-      'Visual reference for legal atmosphere only (must not override the exact scene): ' + subject + '. ' +
-      'Create a premium photorealistic cinematic editorial photograph, natural realistic people and objects, believable Iranian setting where appropriate, coherent physical details, clear focal subject, navy and muted antique-gold color palette used subtly, warm controlled lighting. Vertical portrait 9:16 composition. Show only objects and actions that logically belong to the exact scene description. Do not invent unrelated topics, symbols, animals, insects, flowers, plants, food, honey, beehives, landscapes, or decorative objects unless they are explicitly part of the described scene. No words, letters, captions, logos, watermarks, collage, split panels, charts, or random stock imagery.';
+    const exactScene = String(scene || '').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 800);
+    return 'Create a REAL PHOTOGRAPH, not an illustration. The image must look like a real photograph captured by a professional full-frame DSLR or cinema camera, with real human beings, real physical objects, authentic skin texture, natural facial features, realistic hands, true-to-life materials, natural environmental lighting, realistic shadows, optical depth of field, and documentary-level photographic detail. ' +
+      'The exact scene to photograph is described in Persian below. Understand the Persian text and reproduce its actual subject, action, people, and setting faithfully. Do not replace it with a generic legal scene. EXACT SCENE: "' + exactScene + '". ' +
+      'Photographic direction: photorealistic documentary photography, cinematic live-action still frame, 50mm lens, natural color grading, believable contemporary Iranian environment when appropriate, vertical 9:16 framing. Keep the scene uncluttered and make the described event the unmistakable focal point. ' +
+      'STRICTLY FORBIDDEN: cartoon, caricature, anime, illustration, vector art, SVG style, flat design, 3D render, CGI, game art, painting, drawing, sketch, plastic-looking faces, toy-like people, infographic, collage, split screen, decorative symbols, unrelated objects, random animals, insects, flowers, plants, food, or honey unless explicitly stated in the exact scene. No text, letters, captions, logos, or watermark.';
   }
 
   function loadAndCheckImage(url) {
