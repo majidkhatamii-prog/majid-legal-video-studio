@@ -214,5 +214,4 @@
     const missing=[...new Set([...missingBackgrounds,...sceneList.map((_,i)=>i).filter(i=>!generated.has(i)||generated.get(i).scene!==sceneList[i])])].filter(i=>i<sceneList.length);
     await generateBackgroundIndices(missing,sceneList);
   });
-  });
 })();
