@@ -24,9 +24,8 @@
   document.head.append(style);
 
   const imageInput = $('images');
-  if (!imageInput || !imageInput.parentNode) return;
   let panel = $('freeAiImages');
-  if (!panel) {
+  if (!panel && imageInput && imageInput.parentNode) {
     panel = document.createElement('section');
     panel.id = 'freeAiImages';
     panel.innerHTML =
@@ -37,8 +36,10 @@
       '<div id="freeAiImagesGallery"></div>';
     imageInput.parentNode.insertBefore(panel, imageInput);
   }
+  if (!panel) return;
 
   const status = message => { const el = $('freeAiImagesStatus'); if (el) el.textContent = message; };
+  status('موتور تصویرسازی بارگذاری شد. سناریو را آماده کن و دکمه تولید تصویر را بزن.');
   const presets = {
     property: 'A refined Iranian real estate transaction scene: a modern apartment interior, two adults seated at a tasteful desk reviewing and signing property sale documents, house keys and a small architectural model on the desk.',
     contract: 'A professional contract signing scene in a contemporary office, two people reviewing a legal agreement across a desk, fountain pen, organized papers and subtle legal office details.',
@@ -117,7 +118,9 @@
     };
   }
 
-  $('freeAiGenerateAll').addEventListener('click', async () => {
+  const generateButton = $('freeAiGenerateAll');
+  if (!generateButton) { status('خطا: دکمه تولید تصویر در صفحه پیدا نشد.'); return; }
+  generateButton.addEventListener('click', async () => {
     if (running) return;
     const sceneList = typeof scenes === 'function' ? scenes() : [];
     if (!sceneList.length) {
@@ -130,7 +133,7 @@
     }
 
     running = true;
-    const button = $('freeAiGenerateAll');
+    const button = generateButton;
     button.disabled = true;
     button.textContent = 'در حال تولید تصاویر...';
     generated.clear();
