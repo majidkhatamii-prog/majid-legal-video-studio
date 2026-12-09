@@ -26,22 +26,20 @@ OLLAMA_ENDPOINT = "http://127.0.0.1:11434/api/chat"
 LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 def make_script_prompt(topic, duration, legal_source):
-    return """تو دستیار تولید محتوای حقوقی فارسی برای ویدئوهای آموزشی کوتاه هستی.
-فقط JSON معتبر برگردان و هیچ متن اضافه‌ای ننویس.
-ساختار دقیق:
-{"title":"عنوان کوتاه","scenes":[{"narration":"متن گویندگی این صحنه","visual_type":"flow|checklist|comparison|timeline|icon","visual_title":"عنوان نمودار","visual_points":["عبارت کوتاه ۱","عبارت کوتاه ۲"]}]}
-قواعد:
-- فارسی روان و دقیق، لحن حرفه‌ای و قابل فهم برای عموم.
-- شروع با قلاب جذاب، سپس توضیح مرحله‌ای و پایان با دعوت کوتاه به اقدام.
-- 3 تا 8 صحنه متناسب با مدت ویدئو؛ هر narration کوتاه و مناسب گویندگی باشد.
-- برای هر صحنه 2 تا 4 عبارت تصویری بسیار کوتاه بساز؛ visual_type را متناسب با مفهوم انتخاب کن.
-- از چارت، فلوچارت، چک‌لیست، مقایسه یا خط زمانی استفاده کن؛ از متن‌های طولانی داخل تصویر پرهیز کن.
-- قانون، شماره ماده، رأی وحدت رویه یا مهلت قانونی را جعل نکن. اگر منبع مشخص در ورودی نیست و از صحت جزئیات مطمئن نیستی، از شماره ماده و ادعای قطعی استفاده نکن و موضوع را به‌صورت توضیح عمومی بیان کن.
-- اگر منبع حقوقی در ورودی داده شده، همان را مبنا قرار بده و از افزودن استناد تأییدنشده خودداری کن.
+    return """تو نویسنده سناریوی ویدئوی حقوقی فارسی هستی.
+فقط یک شیء JSON معتبر برگردان؛ هیچ مقدمه، توضیح یا کد مارک‌داون ننویس.
+دقیقاً همین ساختار را رعایت کن و دقیقاً 3 صحنه بساز:
+{"title":"عنوان کوتاه","scenes":[{"narration":"متن گویندگی","visual_type":"flow","visual_title":"عنوان تصویر","visual_points":["نکته اول","نکته دوم"]},{"narration":"متن گویندگی","visual_type":"checklist","visual_title":"عنوان تصویر","visual_points":["نکته اول","نکته دوم"]},{"narration":"متن گویندگی","visual_type":"icon","visual_title":"عنوان تصویر","visual_points":["نکته اول","نکته دوم"]}]}
+قواعد مهم:
+- فقط JSON بالا؛ دقیقاً 3 صحنه.
+- هر صحنه narration فارسی روان و کوتاه، حدود 2 جمله.
+- هر صحنه دقیقاً 2 visual_points کوتاه و فارسی داشته باشد.
+- visual_type فقط یکی از این‌ها باشد: flow یا checklist یا comparison یا timeline یا icon.
+- صحنه اول شروع جذاب، صحنه دوم توضیح اصلی، صحنه سوم جمع‌بندی و دعوت کوتاه به اقدام باشد.
+- شماره ماده، رأی یا مهلت قانونی را حدس نزن و جعل نکن. اگر منبع مطمئن نداری، توضیح عمومی بده.
 - مدت ویدئو: """ + str(duration) + """ ثانیه.
 - موضوع: """ + topic + """
-- منبع/نکته حقوقی ارائه‌شده توسط کاربر: """ + (legal_source or "ارائه نشده")
-
+- منبع حقوقی کاربر: """ + (legal_source or "ارائه نشده")
 def generate_script(body):
     provider = str(body.get("provider", ""))
     topic = str(body.get("topic", "")).strip()
@@ -67,7 +65,7 @@ def generate_script(body):
             method="POST")
     elif provider == "ollama":
         payload = {"model": model or "qwen2.5:1.5b", "messages": messages,
-                   "stream": False, "format": "json", "options": {"temperature": 0.4}}
+                   "stream": False, "format": "json", "options": {"temperature": 0.2, "num_predict": 1400}}
         request = urllib.request.Request(OLLAMA_ENDPOINT,
             data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
             headers={"Content-Type": "application/json"}, method="POST")
