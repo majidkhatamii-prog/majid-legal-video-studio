@@ -25,15 +25,18 @@
 
   const imageInput = $('images');
   if (!imageInput || !imageInput.parentNode) return;
-  const panel = document.createElement('section');
-  panel.id = 'freeAiImages';
-  panel.innerHTML =
-    '<h3>✦ تصویرسازی هوشمند برای صحنه‌های حقوقی</h3>' +
-    '<p>برای هر صحنه، تصویر تازه و متناسب با متن ساخته می‌شود؛ بدون نصب برنامه و بدون واردکردن کلید API. سرویس رایگان است اما هر درخواست دست‌کم ۴۵ ثانیه فاصله دارد و تصویر خروجی نشان کوچک Pollinations دارد. خروجی تصویرسازی است، نه فایل SVG قابل ویرایش.</p>' +
-    '<button type="button" id="freeAiGenerateAll">تولید تصویر برای همه صحنه‌ها</button>' +
-    '<div id="freeAiImagesStatus" role="status" aria-live="polite">سناریو را آماده کن و دکمه تولید را بزن. تصاویر ساخته‌شده در پیش‌نمایش و ویدئو استفاده می‌شوند.</div>' +
-    '<div id="freeAiImagesGallery"></div>';
-  imageInput.parentNode.insertBefore(panel, imageInput);
+  let panel = $('freeAiImages');
+  if (!panel) {
+    panel = document.createElement('section');
+    panel.id = 'freeAiImages';
+    panel.innerHTML =
+      '<h3>✦ تصویرسازی هوشمند برای صحنه‌های حقوقی</h3>' +
+      '<p>برای هر صحنه، تصویر تازه و متناسب با متن ساخته می‌شود؛ بدون نصب برنامه و بدون واردکردن کلید API. سرویس رایگان است و ممکن است محدودیت دسترسی یا سهمیه داشته باشد. خروجی تصویرسازی است، نه SVG قابل ویرایش.</p>' +
+      '<button type="button" id="freeAiGenerateAll">تولید تصویر برای همه صحنه‌ها</button>' +
+      '<div id="freeAiImagesStatus" role="status" aria-live="polite">سناریو را آماده کن و دکمه تولید را بزن.</div>' +
+      '<div id="freeAiImagesGallery"></div>';
+    imageInput.parentNode.insertBefore(panel, imageInput);
+  }
 
   const status = message => { const el = $('freeAiImagesStatus'); if (el) el.textContent = message; };
   const presets = {
