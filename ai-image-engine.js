@@ -8,19 +8,24 @@
   const missingBackgrounds = new Set();
   let running = false;
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const MIN_REQUEST_GAP = 46000;
-  const RATE_KEY = 'majidPollinationsLastRequestAtV2';
-  async function waitForRequestSlot() {
-    let last = 0;
-    try { last = Number(localStorage.getItem(RATE_KEY)) || 0; } catch (_) {}
-    let remaining = MIN_REQUEST_GAP - (Date.now() - last);
-    while (remaining > 0) {
-      status('محدودیت رایگان Pollinations: '+Math.ceil(remaining/1000)+' ثانیه تا درخواست بعدی صبر می‌کنیم.');
-      await wait(Math.min(1000, remaining));
-      try { last = Number(localStorage.getItem(RATE_KEY)) || last; } catch (_) {}
-      remaining = MIN_REQUEST_GAP - (Date.now() - last);
+  const MIN_REQUEST_GAP = 47000;
+  const RATE_KEY = 'majidPollinationsNextSlotAtV3';
+  async function waitForRequestSlot(minDelayMs = 0) {
+    const now = Date.now();
+    let slot = now;
+    try {
+      const next = Number(localStorage.getItem(RATE_KEY)) || 0;
+      slot = Math.max(now, next, now + Math.max(0, minDelayMs));
+      // Reserve the following slot immediately so another tab cannot use the same time.
+      localStorage.setItem(RATE_KEY, String(slot + MIN_REQUEST_GAP));
+    } catch (_) {
+      slot = now + Math.max(0, minDelayMs);
     }
-    try { localStorage.setItem(RATE_KEY, String(Date.now())); } catch (_) {}
+    while (Date.now() < slot) {
+      const remaining = slot - Date.now();
+      status('برای رعایت محدودیت هر IP، درخواست بعدی در '+Math.ceil(remaining/1000)+' ثانیه دیگر ارسال می‌شود.');
+      await wait(Math.min(1000, remaining));
+    }
   }
 
   const style = document.createElement('style');
@@ -130,8 +135,13 @@
     const contentType = (response.headers.get('content-type') || '').toLowerCase();
     if (response.status === 402 || response.status === 429) {
       let detail = '';
-      try { const data = await response.json(); detail = data?.error?.message || data?.message || ''; } catch (_) {}
-      throw new Error('سهمیه رایگان Pollinations فعلاً اجازه درخواست نمی‌دهد. '+detail+' هیچ تصویر خطایی ذخیره نشد و تولید متوقف شد.');
+      try { const data = await response.json(); detail = data?.error?.message || data?.message || data?.error || ''; } catch (_) {}
+      const retryMatch = String(detail).match(/retry\\s+after\\s+(\\d+)\\s*s/i);
+      const retryMs = retryMatch ? (Number(retryMatch[1]) + 2) * 1000 : 47000;
+      const error = new Error('محدودیت سرعت Pollinations برای این IP فعال شده است. '+detail+' تصویر خطا ذخیره نشد؛ همان تصویر بعد از زمان اعلام‌شده دوباره درخواست می‌شود.');
+      error.retryAfterMs = retryMs;
+      error.rateLimited = true;
+      throw error;
     }
     if (!response.ok) throw new Error('سرویس تصویرساز خطای HTTP '+response.status+' برگرداند؛ تصویر ثبت نشد.');
     if (!contentType.startsWith('image/')) {
@@ -247,18 +257,27 @@
         const prompt = scenePrompt(sceneList[index],index);
         const url = 'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=432&height=768&seed='+seed+'&safe=true';
         let img = null;
-        for (let attempt = 1; attempt <= 2; attempt++) {
+        let attempt = 0;
+        while (!img && attempt < 4) {
+          attempt++;
           try {
             img = await loadAndCheckImage(url);
-            break;
           } catch (requestError) {
             const temporary = /HTTP 503|HTTP 502|HTTP 504/i.test(requestError.message);
-            if (!temporary || attempt === 2) throw requestError;
-            status('سرویس موقتاً در دسترس نیست (503). تصویر سالم قبلی حفظ شده؛ پس از رعایت فاصله مجاز، یک بار دیگر تلاش می‌کنیم.');
-            await waitForRequestSlot();
+            if (requestError.rateLimited && attempt < 4) {
+              status('سرویس محدودیت ۴۵ ثانیه‌ای را اعلام کرد؛ این تصویر حذف نمی‌شود. پس از زمان اعلام‌شده دوباره تلاش می‌کنیم.');
+              await waitForRequestSlot(requestError.retryAfterMs || 47000);
+              continue;
+            }
+            if (temporary && attempt < 4) {
+              status('سرویس موقتاً خطای '+requestError.message.match(/HTTP 5\\d\\d/)?.[0]+' داده؛ یک بار دیگر با رعایت فاصله درخواست می‌کنیم.');
+              await waitForRequestSlot(47000);
+              continue;
+            }
+            throw requestError;
           }
         }
-        if (!img) throw new Error('تصویر این صحنه ساخته نشد؛ می‌توانی فقط همین تصویر را دوباره درخواست کنی.');
+        if (!img) throw new Error('پس از چند تلاش، تصویر این صحنه ساخته نشد؛ تصاویر سالم قبلی حفظ شدند.');
         generated.set(index,{image:img,scene:sceneList[index],url});
         missingBackgrounds.delete(index);
         addThumbnail(index,sceneList[index],img);
