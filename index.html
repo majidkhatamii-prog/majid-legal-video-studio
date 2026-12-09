@@ -182,6 +182,13 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 <div id="freeAiImagesStatus" role="status" aria-live="polite">در حال آماده‌سازی موتور تصویرسازی...</div>
 <div id="freeAiImagesGallery"></div>
 </section>
+<section id="vectorReviewPanel" class="panel" style="margin:12px 0;padding:13px;border:1px solid #c7a45e;border-radius:12px;background:#fffdf8">
+<h3>تصویرسازی‌های جلویی وکتوری هر صحنه</h3>
+<p class="hint">وکتور هر صحنه را بررسی کن. موارد نامناسب را حذف کن؛ سپس فقط برای وکتورهای حذف‌شده تصویرسازی جایگزین ساخته می‌شود.</p>
+<div id="vectorReviewStatus" class="hint" aria-live="polite">پس از آماده‌سازی پیش‌نمایش، وکتورها اینجا نمایش داده می‌شوند.</div>
+<div id="vectorReviewGallery"></div>
+<button type="button" id="vectorGenerateMissing" class="secondary">ساخت جایگزین وکتورهای حذف‌شده</button>
+</section>
 <input id="images" type="file" accept="image/*" multiple><div id="imageOrder" class="image-order" aria-live="polite"></div>
 <p class="hint">تصاویر بارگذاری‌شده شما در اولویت‌اند؛ برای صحنه‌های بدون تصویر اختصاصی، استودیو ابتدا تصویر هوش مصنوعی و سپس تصاویر آماده داخلی را امتحان می‌کند.</p><select id="musicMode"><option value="online" selected>جست‌وجو و انتخاب موسیقی از اینترنت</option><option value="upload">استفاده از فایل موسیقی خودم</option><option value="off">بدون موسیقی</option></select>
 <div id="onlineMusicPanel"><label for="musicCategory">دسته‌بندی موسیقی</label><select id="musicCategory"><option value="cinematic">سینمایی و حماسی</option><option value="upbeat">پرانرژی و شاد</option><option value="corporate">رسمی و تجاری</option><option value="motivational">انگیزشی و الهام‌بخش</option><option value="piano">پیانو</option><option value="guitar">گیتار آکوستیک</option><option value="jazz">جاز</option><option value="orchestral">ارکسترال</option><option value="documentary">مستند</option><option value="suspense">تعلیق و دراماتیک</option><option value="electronic">الکترونیک</option><option value="ambient">ملایم و پس‌زمینه</option><option value="percussion">ضرب و ریتم</option><option value="classical">کلاسیک</option></select><div class="row"><button type="button" id="searchOnlineMusic">جست‌وجوی موسیقی‌های این دسته</button></div><div id="onlineMusicResults" class="image-order" aria-live="polite"></div><audio id="onlineMusicPlayer" controls hidden style="width:100%;margin-top:8px"></audio><p class="hint" id="onlineMusicStatus">یک دسته را انتخاب کن؛ آهنگ‌های همان دسته نمایش داده می‌شوند.</p></div>
@@ -549,6 +556,46 @@ function cachePhoto(key,url){
   im.src=url;
  });
 }
+const removedVectorIndices=new Set();
+function vectorReviewKey(scene,index){return sceneKind(scene)+'-'+index}
+function renderVectorReview(sceneList){
+ const gallery=$('vectorReviewGallery');if(!gallery)return;
+ gallery.innerHTML='';
+ let count=0;
+ sceneList.forEach((scene,index)=>{
+  const key=vectorReviewKey(scene,index),img=vectorForegroundCache[key];
+  if(!img||removedVectorIndices.has(index))return;
+  count++;
+  const figure=document.createElement('figure');
+  const preview=document.createElement('img');preview.src=img.src;preview.alt='وکتور صحنه '+(index+1);
+  const caption=document.createElement('figcaption');caption.textContent='وکتور صحنه '+(index+1)+': '+String(scene).slice(0,60);
+  const actions=document.createElement('div');actions.className='image-actions';
+  const remove=document.createElement('button');remove.type='button';remove.textContent='حذف وکتور';
+  remove.addEventListener('click',()=>{
+   delete vectorForegroundCache[key];removedVectorIndices.add(index);figure.remove();
+   $('vectorReviewStatus').textContent='وکتور صحنه '+(index+1)+' حذف شد. برای ساخت جایگزین، دکمه پایین را بزن.';
+  });
+  actions.append(remove);figure.append(preview,caption,actions);gallery.append(figure);
+ });
+ $('vectorReviewStatus').textContent='وکتورهای آماده: '+count+' از '+sceneList.length+' صحنه. موارد نامناسب را حذف کن.';
+}
+async function regenerateRemovedVectors(){
+ const list=scenes(),indices=[...removedVectorIndices].filter(i=>i<list.length);
+ if(!indices.length){$('vectorReviewStatus').textContent='وکتور حذف‌شده‌ای برای جایگزینی وجود ندارد.';return}
+ const btn=$('vectorGenerateMissing');btn.disabled=true;
+ try{
+  for(const index of indices){
+   const kind=sceneKind(list[index]),key=vectorReviewKey(list[index],index);
+   const count=(window.LEGAL_VECTOR_BANK&&window.LEGAL_VECTOR_BANK[kind]&&window.LEGAL_VECTOR_BANK[kind].length)||3;
+   const variant=Math.floor(Math.random()*100000)+count;
+   const img=await cacheVectorImage(vectorForegroundCache,key,foregroundSvg(kind,variant));
+   if(img)removedVectorIndices.delete(index);
+  }
+  renderVectorReview(list);
+ }finally{btn.disabled=false}
+}
+const vectorMissingButton=$('vectorGenerateMissing');
+if(vectorMissingButton)vectorMissingButton.addEventListener('click',regenerateRemovedVectors);
 async function preloadVectorArt(sceneList){
  const total=sceneList.length;
  // هر عکس موفق فقط یک بار در همین ویدئو استفاده شود تا پس‌زمینه اسلایدها تکراری نشود.
@@ -559,6 +606,7 @@ async function preloadVectorArt(sceneList){
   if($('status'))$('status').textContent='در حال بارگذاری تصویر پس‌زمینه متناسب با اسلاید '+(index+1)+' از '+total+'...';
   diagnosticLog('تصویر','شروع بارگذاری اسلاید '+(index+1)+' از '+total+'؛ دسته تشخیص‌داده‌شده: '+kind);
   const vectorCount=(window.LEGAL_VECTOR_BANK&&window.LEGAL_VECTOR_BANK[kind]&&window.LEGAL_VECTOR_BANK[kind].length)||3;
+  if(removedVectorIndices.has(index))continue;
   const vector=await cacheVectorImage(vectorForegroundCache,key,foregroundSvg(kind,(index+1)%vectorCount));
   if(!vector)diagnosticLog('خطا','ساخت تصویر وکتور جلویی برای اسلاید '+(index+1)+' ناموفق بود.');
   const preferred=backgroundPhotoUrls[kind]||backgroundPhotoUrls.justice||[];
@@ -582,6 +630,7 @@ async function preloadVectorArt(sceneList){
   if(!photo)diagnosticLog('خطا','هیچ تصویر پس‌زمینه‌ای برای اسلاید '+(index+1)+' بارگذاری نشد؛ ویدئو با پس‌زمینه گرافیکی ادامه می‌یابد.');
   else diagnosticLog('تصویر','پس‌زمینه اختصاصی اسلاید '+(index+1)+' انتخاب شد؛ تصویر تکراری برای اسلایدهای بعدی استفاده نمی‌شود.');
  }
+ renderVectorReview(sceneList);
 }
 function sceneImage(scene,index){
  return loadedImages[index]||photoBackgroundCache['auto-'+index]||null;
@@ -935,5 +984,5 @@ window.addEventListener('error',event=>{
 })();showImageOrder();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw('سناریوی حقوقی خود را وارد کنید',0,1,null));else draw('سناریوی حقوقی خود را وارد کنید',0,1,null);
 </script>
 <script src="./ai-assistant.js?v=20261209-manual3"></script>
-<script src="./ai-image-engine.js?v=20261209-pollinations4"></script>
+<script src="./ai-image-engine.js?v=20261209-review1"></script>
 </body></html>
