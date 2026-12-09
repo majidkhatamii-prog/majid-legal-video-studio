@@ -22,6 +22,8 @@ ALLOWED_ORIGINS = {
 VOICE_RE = re.compile(r"^fa_IR-[a-z0-9_]+-medium$")
 OPENAI_ENDPOINT = "https://api.openai.com/v1/chat/completions"
 OLLAMA_ENDPOINT = "http://127.0.0.1:11434/api/chat"
+# Local Ollama traffic must bypass any system/VPN HTTP proxy.
+LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 def make_script_prompt(topic, duration, legal_source):
     return """تو دستیار تولید محتوای حقوقی فارسی برای ویدئوهای آموزشی کوتاه هستی.
@@ -72,7 +74,7 @@ def generate_script(body):
     else:
         raise ValueError("موتور هوش مصنوعی انتخاب‌شده معتبر نیست.")
     try:
-        with urllib.request.urlopen(request, timeout=180) as response:
+        with (LOCAL_OPENER.open(request, timeout=180) if provider == "ollama" else urllib.request.urlopen(request, timeout=180)) as response:
             result = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")[-1200:]
@@ -171,7 +173,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/ai-health":
             try:
                 req = urllib.request.Request("http://127.0.0.1:11434/api/tags", method="GET")
-                with urllib.request.urlopen(req, timeout=4) as response:
+                with LOCAL_OPENER.open(req, timeout=4) as response:
                     models = json.loads(response.read().decode("utf-8")).get("models", [])
                 self.send_json(200, {"ok": True, "ollama": True, "models": [m.get("name", "") for m in models]})
             except Exception as exc:
