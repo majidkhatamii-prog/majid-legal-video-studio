@@ -4,9 +4,23 @@ title Majid Legal Video Studio - Local AI Bridge
 cd /d "%~dp0"
 where python >nul 2>nul
 if errorlevel 1 (
-  echo Python پيدا نشد. لطفاً Python 3 را نصب کن و هنگام نصب Add Python to PATH را فعال کن.
+  where winget >nul 2>nul
+  if errorlevel 1 (
+    echo Python پيدا نشد و ابزار winget هم در ويندوز موجود نيست.
+    echo بايد Python 3 را از python.org نصب کنيم.
+    pause
+    exit /b 1
+  )
+  echo Python 3 در حال نصب از منبع رسمي Microsoft Store/winget است...
+  winget install --id Python.Python.3.12 -e --accept-package-agreements --accept-source-agreements
+  if errorlevel 1 (
+    echo نصب خودکار Python کامل نشد. Python 3 را نصب کن و دوباره اجرا کن.
+    pause
+    exit /b 1
+  )
+  echo نصب Python انجام شد. اين پنجره را ببند و دوباره START-LOCAL-STUDIO.bat را اجرا کن.
   pause
-  exit /b 1
+  exit /b 0
 )
 where ollama >nul 2>nul
 if errorlevel 1 (
