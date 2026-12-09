@@ -637,6 +637,8 @@ function draw(text,index,total,img,progress=1){
   ctx.fillStyle=halo;ctx.beginPath();ctx.arc(360,805,150,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.98;ctx.drawImage(art,220,700,280,205);ctx.restore();
  }
+ // Per-scene legal infographic overlay; built locally from the approved script.
+ if(typeof window.drawLegalSceneOverlay==='function')window.drawLegalSceneOverlay(ctx,text,index,total);
  // Footer identity and progress
  ctx.save();ctx.textAlign='center';ctx.direction='rtl';
  ctx.strokeStyle=p.gold;ctx.globalAlpha=.8;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(105,1065);ctx.lineTo(615,1065);ctx.stroke();
@@ -924,5 +926,5 @@ window.addEventListener('error',event=>{
  if(status&&toolbarStatus){const observer=new MutationObserver(()=>{toolbarStatus.textContent=status.textContent});observer.observe(status,{childList:true,subtree:true,characterData:true});}
 })();showImageOrder();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw('سناریوی حقوقی خود را وارد کنید',0,1,null));else draw('سناریوی حقوقی خود را وارد کنید',0,1,null);
 </script>
-<script src="./ai-assistant.js?v=20261209-ai1"></script>
+<script src="./ai-assistant.js?v=20261209-manual3"></script>
 </body></html>
