@@ -325,5 +325,25 @@
   ]
  };
  Object.keys(premiumArt).forEach(kind=>{if(!bank[kind])bank[kind]=[];bank[kind].push(...premiumArt[kind]);});
+
+ // ساخت تصویرسازی برداری ترکیبی و اختصاصی برای هر صحنه، کاملاً در مرورگر و بدون API یا هزینه.
+ // پس‌زمینه‌های Pollinations و تصاویر انتخابی کاربر مستقل می‌مانند و این SVG فقط لایه جلویی است.
+ bank.sceneArtwork=function(kind,variant){
+  const list=bank[kind]||bank.justice,raw=list&&list.length?list[((variant%list.length)+list.length)%list.length]:(bank.justice||[])[0]||'';
+  const skin=['#e8b99a','#d7a17f','#f0c7a8'][variant%3],coat=['#173b57','#245b69','#304a70'][variant%3];
+  const hair=['#273746','#42342e','#202a35'][variant%3],accent=['#c5a45b','#e0b76b','#a9c5c4'][variant%3];
+  const person=(x,scale,flip)=>'<g transform="translate('+x+' 0) scale('+scale+' 1)" stroke="#f4ead2" stroke-width="5" stroke-linejoin="round"><circle cx="48" cy="68" r="25" fill="'+skin+'"/><path d="M25 62q2-36 25-35 25 0 25 34-12-17-25-16-13 0-25 17" fill="'+hair+'" stroke="none"/><path d="M12 180q2-74 36-78 38 0 40 78z" fill="'+coat+'"/><path d="M48 105l-15 35 15 13 15-13z" fill="'+accent+'"/><path d="M20 142l28 22 28-22" fill="none" stroke="#f4ead2" stroke-width="4"/></g>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="330" viewBox="0 0 500 330">'+
+   '<ellipse cx="250" cy="294" rx="220" ry="18" fill="#071923" opacity=".18"/>'+
+   '<circle cx="250" cy="145" r="130" fill="#c5a45b" opacity=".08"/>'+
+   person(24,.86)+
+   '<g transform="translate(345 8) scale(.82 1)">'+person(0,1)+'</g>'+
+   '<path d="M24 205q226-26 452 0v30H24z" fill="#173b57" opacity=".94" stroke="#f4ead2" stroke-width="5"/>'+
+   '<path d="M55 236v65M445 236v65" stroke="#c5a45b" stroke-width="9" stroke-linecap="round"/>'+
+   '<g transform="translate(145 36) scale(.59)">'+raw+'</g>'+
+   '<path d="M192 210h116l-12 17H204z" fill="'+accent+'" opacity=".95"/>'+
+   '<path d="M218 202l20-13 20 13" fill="none" stroke="#f4ead2" stroke-width="5" stroke-linecap="round"/>'+
+   '</svg>';
+ };
  window.LEGAL_VECTOR_BANK=bank;
 })();
