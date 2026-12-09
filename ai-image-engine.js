@@ -65,23 +65,23 @@
   const status = message => { const el = $('freeAiImagesStatus'); if (el) el.textContent = message; };
   status('موتور تصویرسازی بارگذاری شد. تصاویر را بررسی کن؛ موارد نامناسب را حذف و فقط جایگزین همان‌ها را بساز.');
   const presets = {
-    property: 'A refined Iranian real estate transaction scene: a modern apartment interior, two adults seated at a tasteful desk reviewing and signing property sale documents, house keys and a small architectural model on the desk.',
-    contract: 'A professional contract signing scene in a contemporary office, two people reviewing a legal agreement across a desk, fountain pen, organized papers and subtle legal office details.',
-    signature: 'A forensic document examination scene, close view of a specialist comparing handwriting and signatures on paper with a magnifying glass, pen and evidence folder, no readable writing.',
-    courtroom: 'A dignified contemporary courtroom scene with a judge, lawyers and clients, cinematic architectural composition, respectful and realistic legal atmosphere.',
-    verdict: 'A legal judgment being delivered in a formal courtroom, a judge at the bench and a lawyer receiving an official document, dignified professional atmosphere.',
-    judge: 'A judge reviewing a case file at a desk in a dignified modern courtroom, books and legal documents, cinematic side lighting.',
-    police: 'A realistic legal-police interaction, a uniformed police officer speaking calmly with a civilian near a police station desk, respectful nonviolent scene.',
-    accident: 'A road traffic accident aftermath with two modern cars stopped safely on a city street, people discussing the incident with an officer, no injuries or graphic content.',
-    car: 'A modern car purchase and ownership document scene, vehicle visible through an office window, buyer and seller reviewing papers and keys.',
-    family: 'A calm family-law mediation meeting in a modern office, two adults seated with a legal adviser reviewing documents, respectful and non-confrontational.',
-    inheritance: 'Family members reviewing inheritance and estate papers around a table, old house keys and a property folder, thoughtful respectful atmosphere.',
-    theft: 'A non-graphic investigation scene with an investigator reviewing evidence and a security camera monitor in a professional office.',
-    fraud: 'A financial fraud investigation scene, suspicious contract papers and transaction records being examined by a legal professional, no readable text.',
-    criminal: 'A non-graphic criminal law consultation scene, lawyer reviewing a case file with a client in a professional office.',
-    lawbook: 'A close-up of legal reference books, official case folders and a lawyer researching at a wooden desk.',
-    court: 'A professional lawyer preparing a case file in a modern courthouse corridor, cinematic perspective.',
-    justice: 'A sophisticated legal office scene with case files, a fountain pen, legal books and a professional desk, no scales or judge hammer.'
+    property: 'Photorealistic close-to-medium view of an Iranian property sale file laid out on a lawyer desk: a Persian-style real estate deed folder, a detailed sale agreement (mobaye-nameh), ownership document, cadastral land map, house keys, a black fountain pen and a calculator. Focus on the documents and property papers; no people and no faces.',
+    contract: 'Photorealistic overhead documentary photograph of a formal contract signing desk: several pages of a Persian-style legal agreement, signature lines, black fountain pen, identity-document folder and paper clips. Only a modestly dressed hand may enter the frame; no faces or people portraits.',
+    signature: 'Photorealistic forensic handwriting examination: close-up of two disputed signature samples on separate legal papers, magnifying glass, evidence envelope, archival folder and gloved examiner hands. The documents are the clear subject; no faces.',
+    courtroom: 'Photorealistic wide interior of a contemporary Iranian courtroom, judge bench, empty counsel tables, rows of seats, official wooden furniture and case folders. No visible women, no portraits, no decorative scales.',
+    verdict: 'Photorealistic close-up of an official court judgment file on a judge or lawyer desk: stamped-looking but unreadable Persian document pages, a bound case dossier, black pen and courthouse interior softly visible in the background. Documents dominate; no people.',
+    judge: 'Photorealistic formal judge desk inside a dignified courtroom: thick case dossier, court judgment papers, legal code books, wooden gavel only if natural to the setting, green desk lamp. No people or faces.',
+    police: 'Photorealistic police investigation desk with an official case folder, evidence envelope, incident report papers, radio and a blurred police station interior. Focus on the file and evidence; no civilians or faces.',
+    accident: 'Photorealistic documentary photograph of two damaged but safely parked cars after a minor traffic collision, visible vehicle damage, an insurance claim folder and accident report on a clipboard in foreground. No injured people, no faces.',
+    car: 'Photorealistic vehicle ownership transfer desk: car keys, vehicle registration papers, a Persian-style car sale agreement, insurance document and license plate softly visible through the office window. No people or faces.',
+    family: 'Photorealistic family-law case file on a lawyer desk: neatly arranged court petition, custody and maintenance documents, closed folder, pen and legal code book. No people, no faces, no intimate or emotional scene.',
+    inheritance: 'Photorealistic inheritance case papers on a lawyer desk: estate inventory, official inheritance certificate folder, property deed, old house keys, family registry folder and pen. Documents are central; no people or faces.',
+    theft: 'Photorealistic evidence review desk with a numbered evidence envelope, incident report, security camera still photographs and a closed case file. No suspect portraits, no faces.',
+    fraud: 'Photorealistic financial fraud case file: suspicious contract pages, bank transaction printouts, calculator, magnifying glass and evidence folder on a lawyer desk. No people or faces.',
+    criminal: 'Photorealistic criminal case dossier on a lawyer desk: official prosecution file, court petition, evidence envelope, legal code book and black fountain pen. No people, no faces, no violence.',
+    lawbook: 'Photorealistic close-up of Iranian law books, open legal code, official court file folders, annotated case papers and fountain pen on a wooden legal researcher desk. No people.',
+    court: 'Photorealistic courthouse interior with polished stone corridor, courtroom doors, official case folders and legal papers held in the foreground. No people or faces.',
+    justice: 'Photorealistic professional Iranian legal office desk with official case files, court petition, judgment papers, property deed folder, fountain pen and law books. Documents are the main subject; no people or faces.'
   };
 
   function detectSceneKind(text) {
@@ -110,12 +110,12 @@
     const exactScene = String(scene || '').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 650);
     const kind = detectSceneKind(exactScene);
     const visual = presets[kind] || presets.justice;
-    return 'Create ONE photorealistic live-action documentary photograph for a Persian legal explainer video. ' +
-      'PRIMARY VISUAL INSTRUCTION IN ENGLISH (follow this, not a literal interpretation of Persian): ' + visual + ' ' +
-      'The Persian script is context only: "' + exactScene + '". Do not invent a person or subject that is not part of the English visual instruction. ' +
-      'The image must be a realistic photograph with natural lighting, believable Iranian setting, real objects and documentary composition, vertical 9:16. Show a medium or wide environmental shot where the legal activity and relevant objects are clearly visible. ' +
-      'Do NOT create a beauty portrait, fashion photo, model headshot, glamour image, random woman, random man, or close-up face. People may appear only when the described legal scene requires them, and must be shown performing the legal action with relevant documents, objects or setting visible. ' +
-      'Strictly avoid unrelated people, flowers, gardens, bees, honey, insects, cartoons, illustrations, vectors, 3D renders, paintings, text, letters, logos, watermarks, collage or split panels. No readable text.';
+    return 'Create ONE highly photorealistic live-action documentary photograph for a serious Iranian legal explainer video. ' +
+      'EXACT VISUAL SCENE INSTRUCTION (English; follow this as the main subject): ' + visual + ' ' +
+      'The original Persian script is only context: "' + exactScene + '". Never turn the Persian text into a random human portrait. ' +
+      'COMPOSITION: vertical 9:16 professional documentary photography, realistic Iranian legal office or courthouse, natural restrained lighting, accurate paper texture, realistic official folders, property deeds, sale contracts (mobaye-nameh), court petitions, court judgments, case files, legal books, stamps, pens, keys and evidence documents as appropriate to the exact topic. Prefer close-up or medium shots of relevant documents and legal objects; make the legal evidence the unmistakable focal point. ' +
+      'PEOPLE AND DRESS: preferably no people at all. Never show an unveiled woman. Never show a woman with visible hair, uncovered head, uncovered neck, revealing clothing, beauty makeup, glamour styling or model-like posing. If and only if a woman is essential to the exact legal event, show an adult Iranian woman in a complete modest hijab covering all hair and neck, wearing conservative loose clothing, in a natural documentary scene with her face not emphasized. Never use a female portrait as filler. Men, if essential, must wear ordinary modest professional clothing and appear as participants in the legal action, not portraits. ' +
+      'STRICTLY FORBIDDEN: random people, beauty portraits, fashion photography, flowers, gardens, bees, honey, insects, cartoons, illustrations, vectors, 3D renders, paintings, decorative symbols, readable text, logos, watermarks, collage or split panels. Do not invent subjects unrelated to the legal topic.';
   }
 
   async function loadAndCheckImage(url) {
@@ -246,7 +246,19 @@
         const seed = Math.floor(Date.now()/1000)+(index+1)*7919+Math.floor(Math.random()*1000000);
         const prompt = scenePrompt(sceneList[index],index);
         const url = 'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=432&height=768&seed='+seed+'&safe=true';
-        const img = await loadAndCheckImage(url);
+        let img = null;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            img = await loadAndCheckImage(url);
+            break;
+          } catch (requestError) {
+            const temporary = /HTTP 503|HTTP 502|HTTP 504/i.test(requestError.message);
+            if (!temporary || attempt === 2) throw requestError;
+            status('سرویس موقتاً در دسترس نیست (503). تصویر سالم قبلی حفظ شده؛ پس از رعایت فاصله مجاز، یک بار دیگر تلاش می‌کنیم.');
+            await waitForRequestSlot();
+          }
+        }
+        if (!img) throw new Error('تصویر این صحنه ساخته نشد؛ می‌توانی فقط همین تصویر را دوباره درخواست کنی.');
         generated.set(index,{image:img,scene:sceneList[index],url});
         missingBackgrounds.delete(index);
         addThumbnail(index,sceneList[index],img);
