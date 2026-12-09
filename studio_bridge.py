@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Local-only bridge between the Legal Video Studio (GitHub Pages) and Sedabot.
-# Place this file beside Sedabot's cli.py, then run start_studio_bridge.bat.
+# Local-only bridge between the Legal Video Studio (GitHub Pages) and Ollama.
+# Sedabot is optional and is only needed for local neural Persian TTS.
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
@@ -114,6 +114,8 @@ def run_cli(args, timeout=180):
     )
 
 def installed_voices():
+    if not CLI.exists():
+        return []
     result = run_cli(["--list-voices"], timeout=45)
     if result.returncode != 0:
         raise RuntimeError((result.stderr or result.stdout or "Sedabot CLI failed")[-1200:])
@@ -180,12 +182,20 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             voices = installed_voices()
-            self.send_json(200, {
-                "ok": True,
-                "app": "Sedabot",
-                "voices": voices,
-                "message": "اتصال به Sedabot برقرار است."
-            })
+            if CLI.exists():
+                self.send_json(200, {
+                    "ok": True,
+                    "app": "Sedabot",
+                    "voices": voices,
+                    "message": "اتصال به Sedabot برقرار است."
+                })
+            else:
+                self.send_json(200, {
+                    "ok": True,
+                    "app": "Qwen Bridge",
+                    "voices": [],
+                    "message": "اتصال Qwen آماده است؛ برای گویندگی عصبی فارسی می‌توان Sedabot را جداگانه نصب کرد."
+                })
         except Exception as exc:
             self.send_json(500, {"ok": False, "error": str(exc)})
 
@@ -207,6 +217,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path != "/synthesize":
             self.send_error(404)
+            return
+        if not CLI.exists():
+            self.send_json(503, {"error": "اتصال Qwen فعال است، اما برای گویندگی خودکار باید موتور صدای فارسی Sedabot جداگانه نصب شود."})
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -263,12 +276,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(500, {"error": str(exc)})
 
 if __name__ == "__main__":
-    if not CLI.exists():
-        print("خطا: فایل cli.py پیدا نشد. این فایل باید کنار cli.py در پوشه Sedabot باشد.")
-        input("برای خروج یک کلید بزنید...")
-        raise SystemExit(1)
-    print("اتصال محلی استودیوی ویدئو آماده است.")
-    print("این پنجره را باز نگه دارید؛ سپس در استودیو روی «اتصال به موتور فارسی» بزنید.")
+    print("پل محلی استودیوی ویدئو آماده است.")
+    print("Qwen از طریق Ollama فعال می‌شود؛ موتور گویندگی Sedabot اختیاری است.")
+    print("این پنجره را باز نگه دارید و سپس استودیو را در مرورگر باز کنید.")
     print("آدرس محلی: http://127.0.0.1:8765")
     try:
         ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
