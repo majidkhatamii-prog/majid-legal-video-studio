@@ -125,6 +125,17 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
   }
 }
 
+
+#vectorReviewGallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:stretch}
+.vector-review-card{margin:0;min-width:0;padding:10px;border:1px solid #e4d8bd;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.vector-review-card img{width:100%;height:132px;object-fit:contain;background:#172b43;border-radius:8px;padding:8px}
+.vector-review-card figcaption{font-size:12px;font-weight:700;line-height:1.7;min-height:22px}
+.vector-card-actions{display:flex;flex-direction:row;gap:7px;width:100%;direction:rtl}
+.vector-card-actions button{flex:1 1 50%;min-width:0;margin:0!important;padding:7px 5px;font-size:12px}
+.vector-card-actions .vector-replace-btn{background:#e8dfc9;color:#4b3b1c}
+.vector-card-actions .vector-remove-btn{background:#f5e5e2;color:#8b3028}
+#vectorGenerateMissing{width:100%;margin-top:12px}
+@media(max-width:440px){#vectorReviewGallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vector-review-card{padding:7px}.vector-review-card img{height:112px}}
 </style>
 </head>
 <body>
@@ -580,34 +591,43 @@ function renderVectorReview(sceneList){
  const gallery=$('vectorReviewGallery');if(!gallery)return;
  gallery.innerHTML='';
  let count=0;
+ const labels={property:'سند و مالکیت',contract:'قرارداد و مبایعه‌نامه',signature:'امضا و کارشناسی خط',judge:'قاضی و رسیدگی',verdict:'رأی و دادنامه',courtroom:'جلسه دادگاه',court:'ساختمان دادگاه',justice:'عدالت و ترازو',lawbook:'قانون و مواد قانونی',family:'حقوق خانواده',inheritance:'ارث و انحصار وراثت',police:'پرونده انتظامی',accident:'تصادف و خسارت',car:'خودرو',criminal:'پرونده کیفری',theft:'سرقت',fraud:'کلاهبرداری',evidence:'مدارک و ادله'};
  sceneList.forEach((scene,index)=>{
   const key=vectorReviewKey(scene,index),img=vectorForegroundCache[key];
   if(!img||removedVectorIndices.has(index))return;
   count++;
-  const figure=document.createElement('figure');
-  const preview=document.createElement('img');preview.src=img.src;preview.alt='وکتور صحنه '+(index+1);
-  const caption=document.createElement('figcaption');caption.textContent='وکتور صحنه '+(index+1)+': '+String(scene).slice(0,60);
-  const actions=document.createElement('div');actions.className='image-actions';
-  const remove=document.createElement('button');remove.type='button';remove.textContent='حذف وکتور';
+  const figure=document.createElement('figure');figure.className='vector-review-card';
+  const preview=document.createElement('img');preview.src=img.src;preview.alt='وکتور '+(labels[sceneKind(scene)]||'حقوقی')+' صحنه '+(index+1);
+  const caption=document.createElement('figcaption');caption.textContent=(labels[sceneKind(scene)]||'نماد حقوقی')+' · صحنه '+(index+1);
+  const actions=document.createElement('div');actions.className='vector-card-actions';
+  const replace=document.createElement('button');replace.type='button';replace.className='vector-replace-btn';replace.textContent='جایگزینی';
+  replace.addEventListener('click',async()=>{
+   replace.disabled=true;
+   try{removedVectorIndices.add(index);delete vectorForegroundCache[key];await regenerateSingleVector(index,sceneList);renderVectorReview(sceneList)}
+   finally{replace.disabled=false}
+  });
+  const remove=document.createElement('button');remove.type='button';remove.className='vector-remove-btn';remove.textContent='حذف';
   remove.addEventListener('click',()=>{
    delete vectorForegroundCache[key];removedVectorIndices.add(index);figure.remove();
-   $('vectorReviewStatus').textContent='وکتور صحنه '+(index+1)+' حذف شد. برای ساخت جایگزین، دکمه پایین را بزن.';
+   $('vectorReviewStatus').textContent='وکتور صحنه '+(index+1)+' حذف شد؛ برای ساخت جایگزین از دکمه کنار آن یا دکمه پایین استفاده کن.';
   });
-  actions.append(remove);figure.append(preview,caption,actions);gallery.append(figure);
+  actions.append(replace,remove);figure.append(preview,caption,actions);gallery.append(figure);
  });
- $('vectorReviewStatus').textContent='وکتورهای آماده: '+count+' از '+sceneList.length+' صحنه. موارد نامناسب را حذف کن.';
+ $('vectorReviewStatus').textContent='وکتورهای آماده: '+count+' از '+sceneList.length+' صحنه. حذف و جایگزینی هر تصویر از دکمه‌های کنار هم انجام می‌شود.';
+}
+async function regenerateSingleVector(index,list){
+ const scene=list[index],kind=sceneKind(scene),key=vectorReviewKey(scene,index);
+ const variant=chooseVectorVariant(kind,index);
+ const img=await cacheVectorImage(vectorForegroundCache,key,foregroundSvg(kind,variant));
+ if(img)removedVectorIndices.delete(index);
+ return img;
 }
 async function regenerateRemovedVectors(){
  const list=scenes(),indices=[...removedVectorIndices].filter(i=>i<list.length);
  if(!indices.length){$('vectorReviewStatus').textContent='وکتور حذف‌شده‌ای برای جایگزینی وجود ندارد.';return}
  const btn=$('vectorGenerateMissing');btn.disabled=true;
  try{
-  for(const index of indices){
-   const kind=sceneKind(list[index]),key=vectorReviewKey(list[index],index);
-   const variant=chooseVectorVariant(kind,index);
-   const img=await cacheVectorImage(vectorForegroundCache,key,foregroundSvg(kind,variant));
-   if(img)removedVectorIndices.delete(index);
-  }
+  for(const index of indices){await regenerateSingleVector(index,list)}
   renderVectorReview(list);
  }finally{btn.disabled=false}
 }
