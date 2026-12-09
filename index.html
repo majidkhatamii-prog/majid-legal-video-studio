@@ -217,7 +217,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
   <div id="studioToolbarStatus" aria-live="polite">ابزارهای پیش‌نمایش و خروجی ویدئو</div>
 </div>
 <footer>استودیوی تولید محتوای حقوقی مجید خاتمی · نسخه در حال توسعه</footer>
-<script src="./vector-bank.js?v=20261205-premium-vectors"></script>
+<script src="./vector-bank.js?v=20261209-monochrome1"></script>
 <script>
 const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -557,6 +557,24 @@ function cachePhoto(key,url){
  });
 }
 const removedVectorIndices=new Set();
+const vectorVariantHistory=new Map();
+const usedVectorVariants=new Map();
+function chooseVectorVariant(kind,index){
+ const bank=window.LEGAL_VECTOR_BANK||{};
+ const count=Math.max(1,Number(typeof bank.sceneArtworkCount==='function'?bank.sceneArtworkCount(kind):(bank[kind]&&bank[kind].length)||3));
+ const previous=vectorVariantHistory.get(index);
+ let used=usedVectorVariants.get(kind);
+ if(!used){used=new Set();usedVectorVariants.set(kind,used)}
+ let candidates=Array.from({length:count},(_,i)=>i).filter(i=>i!==previous&&!used.has(i));
+ if(!candidates.length){
+  used.clear();
+  candidates=Array.from({length:count},(_,i)=>i).filter(i=>i!==previous);
+ }
+ if(!candidates.length)candidates=[(Number(previous||0)+1)%count];
+ const variant=candidates[Math.floor(Math.random()*candidates.length)];
+ used.add(variant);vectorVariantHistory.set(index,variant);
+ return variant;
+}
 function vectorReviewKey(scene,index){return sceneKind(scene)+'-'+index}
 function renderVectorReview(sceneList){
  const gallery=$('vectorReviewGallery');if(!gallery)return;
@@ -586,8 +604,7 @@ async function regenerateRemovedVectors(){
  try{
   for(const index of indices){
    const kind=sceneKind(list[index]),key=vectorReviewKey(list[index],index);
-   const count=(window.LEGAL_VECTOR_BANK&&window.LEGAL_VECTOR_BANK[kind]&&window.LEGAL_VECTOR_BANK[kind].length)||3;
-   const variant=Math.floor(Math.random()*100000)+count;
+   const variant=chooseVectorVariant(kind,index);
    const img=await cacheVectorImage(vectorForegroundCache,key,foregroundSvg(kind,variant));
    if(img)removedVectorIndices.delete(index);
   }
@@ -605,9 +622,9 @@ async function preloadVectorArt(sceneList){
   const kind=sceneKind(sceneList[index]),key=kind+'-'+index;
   if($('status'))$('status').textContent='در حال بارگذاری تصویر پس‌زمینه متناسب با اسلاید '+(index+1)+' از '+total+'...';
   diagnosticLog('تصویر','شروع بارگذاری اسلاید '+(index+1)+' از '+total+'؛ دسته تشخیص‌داده‌شده: '+kind);
-  const vectorCount=(window.LEGAL_VECTOR_BANK&&window.LEGAL_VECTOR_BANK[kind]&&window.LEGAL_VECTOR_BANK[kind].length)||3;
   if(removedVectorIndices.has(index))continue;
-  const vector=await cacheVectorImage(vectorForegroundCache,key,foregroundSvg(kind,(index+1)%vectorCount));
+  const variant=chooseVectorVariant(kind,index);
+  const vector=await cacheVectorImage(vectorForegroundCache,key,foregroundSvg(kind,variant));
   if(!vector)diagnosticLog('خطا','ساخت تصویر وکتور جلویی برای اسلاید '+(index+1)+' ناموفق بود.');
   const preferred=backgroundPhotoUrls[kind]||backgroundPhotoUrls.justice||[];
   const fallback=backgroundPhotoUrls.justice||[];
@@ -692,7 +709,7 @@ function draw(text,index,total,img,progress=1){
  if(art){
   ctx.save();const halo=ctx.createRadialGradient(360,805,12,360,805,150);halo.addColorStop(0,p.gold+'30');halo.addColorStop(1,p.gold+'00');
   ctx.fillStyle=halo;ctx.beginPath();ctx.arc(360,805,150,0,Math.PI*2);ctx.fill();
-  ctx.globalAlpha=.98;ctx.drawImage(art,220,700,280,205);ctx.restore();
+  ctx.globalAlpha=.98;ctx.drawImage(art,190,665,340,285);ctx.restore();
  }
  // Per-scene legal infographic overlay; built locally from the approved script.
  if(typeof window.drawLegalSceneOverlay==='function')window.drawLegalSceneOverlay(ctx,text,index,total);
