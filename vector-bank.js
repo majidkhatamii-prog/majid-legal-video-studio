@@ -439,6 +439,16 @@
    '<path d="M110 45h280v350H110z"/><path d="M160 115h180M160 180h180M160 245h120"/>'
   ]
  };
+ bank.courtorder=[
+  '<path d="M95 35h235l75 75v275H95zM330 35v80h75"/><path d="M145 155h210M145 210h210M145 265h150"/><circle cx="285" cy="330" r="48"/><path d="M260 330l18 18 38-42"/>',
+  '<rect x="85" y="40" width="330" height="350" rx="12"/><path d="M135 110h230M135 165h230M135 220h170M135 285h130"/><path d="M175 330h150"/>',
+  '<path d="M250 30l155 80v120q0 110-155 155Q95 340 95 230V110z"/><path d="M165 220l55 55 115-130"/>'
+ ];
+ bank.registry=[
+  '<path d="M60 135l190-100 190 100zM80 155h340M105 160v190M185 160v190M315 160v190M395 160v190M60 370h380"/>',
+  '<rect x="95" y="45" width="310" height="340" rx="12"/><path d="M145 110h210M145 165h210M145 220h160"/><circle cx="250" cy="300" r="42"/>',
+  '<path d="M250 35l145 75v120q0 100-145 145Q105 330 105 230V110z"/><path d="M170 220h160M250 145v150"/>'
+ ];
  bank.sceneArtworkCount=kind=>(monoArt[kind]||monoArt.justice).length;
  bank.sceneArtwork=function(kind,variant){
   const list=monoArt[kind]||monoArt.justice;
