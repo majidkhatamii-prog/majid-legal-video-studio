@@ -449,6 +449,10 @@
   '<rect x="95" y="45" width="310" height="340" rx="12"/><path d="M145 110h210M145 165h210M145 220h160"/><circle cx="250" cy="300" r="42"/>',
   '<path d="M250 35l145 75v120q0 100-145 145Q105 330 105 230V110z"/><path d="M170 220h160M250 145v150"/>'
  ];
+ const plusSymbolVariants={property:[2,3],family:[2,3],inheritance:[2],police:[0,1],criminal:[0],theft:[3],evidence:[0,3]};
+ Object.entries(plusSymbolVariants).forEach(([kind,blocked])=>{
+  monoArt[kind]=monoArt[kind].filter((_,index)=>!blocked.includes(index));
+ });
  bank.sceneArtworkCount=kind=>(monoArt[kind]||monoArt.justice).length;
  bank.sceneArtwork=function(kind,variant){
   const list=monoArt[kind]||monoArt.justice;
