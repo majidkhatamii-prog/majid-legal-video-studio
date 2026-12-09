@@ -328,22 +328,122 @@
 
  // ساخت تصویرسازی برداری ترکیبی و اختصاصی برای هر صحنه، کاملاً در مرورگر و بدون API یا هزینه.
  // پس‌زمینه‌های Pollinations و تصاویر انتخابی کاربر مستقل می‌مانند و این SVG فقط لایه جلویی است.
+ // وکتورهای جلویی جدید: نمادهای حقوقی ساده، تک‌رنگ و بدون آدمک
+ const monoArt={
+  property:[
+   '<path d="M70 150L250 35l180 115v210H70z"/><path d="M205 360V235h90v125M115 185h70v65h-70zM325 185h70v65h-70z"/>',
+   '<rect x="95" y="35" width="310" height="360" rx="14"/><path d="M145 115h210M145 170h210M145 225h150M145 295h110"/><path d="M315 285l28 28 55-68"/>',
+   '<path d="M250 45l145 65v120q0 100-145 145Q105 330 105 230V110z"/><path d="M170 230h160M250 150v160"/>',
+   '<circle cx="250" cy="210" r="145"/><path d="M170 210h160M250 130v160M205 365h90"/>'
+  ],
+  contract:[
+   '<path d="M110 35h220l60 60v300H110zM330 35v65h60"/><path d="M155 150h190M155 205h190M155 260h125M155 335q45-45 85 0t90-5"/>',
+   '<rect x="75" y="70" width="350" height="290" rx="18"/><path d="M125 135h250M125 195h250M125 255h150"/><circle cx="330" cy="285" r="48"/><path d="M305 285l18 18 36-42"/>',
+   '<path d="M145 35h210v330H145z"/><path d="M185 105h130M185 160h130M185 215h90"/><path d="M205 300l45-40 45 40"/>',
+   '<path d="M100 95h300v250H100z"/><path d="M145 150h210M145 205h210M145 260h120"/><path d="M290 295l100-100 28 28-100 100-45 17z"/>'
+  ],
+  signature:[
+   '<path d="M85 65h330v300H85z"/><path d="M135 130h230M135 185h230M135 240h145M135 305q45-70 90-15t75-25 65-10"/>',
+   '<path d="M310 45l70 70-205 205-85 25 25-85z"/><path d="M335 70l70 70M90 345l85-25"/>',
+   '<circle cx="225" cy="205" r="130"/><path d="M140 230q35-120 75-45t65-35 45 50M315 300l95 95"/>',
+   '<rect x="75" y="60" width="350" height="300" rx="12"/><path d="M125 130h250M125 190h250M125 250h140M135 315q55-55 100-5t90-20"/>'
+  ],
+  courtroom:[
+   '<path d="M65 135l185-95 185 95zM90 150h320M110 155v205M185 155v205M315 155v205M390 155v205M65 375h370"/>',
+   '<path d="M80 370h340M105 370V145h290v225M105 145l145-95 145 95"/><path d="M155 190h190M155 245h190M155 300h190"/>',
+   '<path d="M250 45v110M125 155h250M250 155l-100 85M250 155l100 85"/><path d="M105 240l-55 95h110zM395 240l-55 95h110zM65 350h80M355 350h80"/>',
+   '<path d="M75 85h350v290H75z"/><path d="M125 145h250M125 205h250M125 265h160M185 375v-60h100v60"/>'
+  ],
+  verdict:[
+   '<path d="M105 35h220l60 60v300H105zM325 35v65h60"/><path d="M150 145h190M150 200h190M150 255h120"/><circle cx="315" cy="305" r="48"/><path d="M288 305l20 20 38-48"/>',
+   '<circle cx="250" cy="215" r="150"/><circle cx="250" cy="215" r="112"/><path d="M170 215l55 55 110-125"/>',
+   '<path d="M250 35l160 90v145l-160 90L90 270V125z"/><path d="M160 220l60 60 125-140"/>',
+   '<rect x="95" y="45" width="310" height="340" rx="12"/><path d="M145 115h210M145 175h210M145 235h140"/><path d="M170 305l55 50 115-130"/>'
+  ],
+  judge:[
+   '<path d="M150 110l190 190M195 65l190 190M125 155l95-95 190 190-95 95z"/><path d="M110 355h280"/>',
+   '<path d="M250 50v300M110 115h280M250 115l-105 95M250 115l105 95"/><path d="M125 210l-60 105h120zM375 210l-60 105h120z"/>',
+   '<rect x="80" y="250" width="340" height="95" rx="12"/><path d="M140 250v-60q0-80 110-80t110 80v60M170 295h160"/>',
+   '<path d="M115 75l270 270M165 35l270 270M95 115l90-90 270 270-90 90z"/>'
+  ],
+  lawbook:[
+   '<path d="M65 75h135q50 0 50 55v250q0-45-50-45H65zM435 75H300q-50 0-50 55v250q0-45 50-45h135z"/><path d="M250 130v250M95 145h105M95 200h105M300 145h105M300 200h105"/>',
+   '<rect x="105" y="45" width="290" height="350" rx="12"/><path d="M155 120h190M155 180h190M155 240h150M155 310h190"/>',
+   '<path d="M75 95q95-35 175 20v260q-80-55-175-20zM425 95q-95-35-175 20v260q80-55 175-20z"/><path d="M250 115v260"/>',
+   '<path d="M120 45h260v350H120z"/><path d="M165 110h170M165 170h170M165 230h130M165 300h170"/>'
+  ],
+  family:[
+   '<path d="M250 80c-90-95-190 20 0 180 190-160 90-275 0-180z"/><path d="M90 350h320"/>',
+   '<rect x="85" y="55" width="330" height="320" rx="14"/><path d="M135 125h230M135 185h230M135 245h150"/><path d="M180 315h140"/>',
+   '<path d="M250 45l150 90v180l-150 80-150-80V135z"/><path d="M170 225h160M250 145v160"/>',
+   '<circle cx="250" cy="210" r="145"/><path d="M165 210h170M250 125v170"/>'
+  ],
+  inheritance:[
+   '<path d="M65 165L250 45l185 120v220H65z"/><path d="M205 385V255h90v130M115 205h65v60h-65zM320 205h65v60h-65z"/>',
+   '<path d="M100 45h300v350H100z"/><path d="M145 115h210M145 175h210M145 235h150"/><path d="M145 315l55-45 55 45 55-45"/>',
+   '<circle cx="250" cy="205" r="145"/><path d="M250 60v290M105 205h290M145 100l210 210M355 100L145 310"/>',
+   '<path d="M250 35l160 90v145l-160 90L90 270V125z"/><path d="M160 220l60 60 125-140"/>'
+  ],
+  police:[
+   '<path d="M250 35l145 55v115q0 105-145 155Q105 310 105 205V90z"/><path d="M180 205h140M250 135v140"/>',
+   '<circle cx="250" cy="210" r="145"/><path d="M250 65v290M105 210h290"/>',
+   '<path d="M100 65h300v300H100z"/><path d="M150 130h200M150 195h200M150 260h125"/>',
+   '<path d="M250 40l125 75v160l-125 75-125-75V115z"/><path d="M180 210l45 45 95-110"/>'
+  ],
+  accident:[
+   '<path d="M45 245l30-95q12-25 40-25h95q28 0 40 25l30 95v75H45z"/><path d="M105 130l-25 95h180l-30-95zM95 320v-35M230 320v-35"/>',
+   '<path d="M25 255l28-75q12-25 38-25h70q28 0 40 25l22 75v65H25zM255 255l28-75q12-25 38-25h70q28 0 40 25l-22 75v65H255z"/><path d="M75 175l-20 65h145l-25-65M305 175l-20 65h145l-25-65"/>',
+   '<circle cx="250" cy="210" r="145"/><path d="M250 115v110M250 275v8"/>',
+   '<path d="M80 300h340M115 300l35-120h200l35 120M180 180l70-95 70 95"/>'
+  ],
+  car:[
+   '<path d="M45 255l30-95q12-25 40-25h190q28 0 40 25l30 95v65H45z"/><path d="M125 135l-30 105h310l-30-105zM105 320v-35M325 320v-35"/>',
+   '<path d="M70 275h360M110 275l35-115h170l35 115M165 160l-20 90h210l-20-90"/>',
+   '<circle cx="145" cy="300" r="35"/><circle cx="355" cy="300" r="35"/><path d="M55 260l35-105q12-25 40-25h240q28 0 40 25l35 105z"/>',
+   '<path d="M60 255h380M100 255l35-120h210l35 120M170 135l-25 100h210l-25-100"/>'
+  ],
+  criminal:[
+   '<path d="M250 35l155 60v125q0 105-155 155Q95 325 95 220V95z"/><path d="M180 205h140M250 135v140"/>',
+   '<rect x="85" y="55" width="330" height="320" rx="14"/><path d="M140 125h220M140 190h220M140 255h150"/>',
+   '<circle cx="250" cy="210" r="145"/><path d="M165 125l170 170M335 125L165 295"/>',
+   '<path d="M110 45h280v350H110z"/><path d="M160 115h180M160 180h180M160 245h120"/>'
+  ],
+  theft:[
+   '<rect x="95" y="175" width="310" height="205" rx="18"/><path d="M155 175v-65q0-95 95-95t95 95v65M250 255v55"/>',
+   '<path d="M250 40l150 85v170l-150 85-150-85V125z"/><path d="M175 210l50 50 100-120"/>',
+   '<rect x="85" y="55" width="330" height="320" rx="14"/><path d="M140 125h220M140 190h220M140 255h150"/>',
+   '<circle cx="250" cy="210" r="145"/><path d="M250 90v240M130 210h240"/>'
+  ],
+  fraud:[
+   '<path d="M95 40h220l70 70v285H95zM315 40v75h70"/><path d="M145 160h190M145 220h190M145 280h120"/><circle cx="325" cy="315" r="42"/>',
+   '<circle cx="250" cy="210" r="145"/><path d="M165 125l170 170M335 125L165 295"/>',
+   '<rect x="85" y="55" width="330" height="320" rx="14"/><path d="M140 125h220M140 190h220M140 255h130"/>',
+   '<path d="M250 35l155 90v160l-155 90L95 285V125z"/><path d="M170 215l50 50 110-130"/>'
+  ],
+  evidence:[
+   '<circle cx="210" cy="180" r="105"/><path d="M285 255l115 115M155 180h110M210 125v110"/>',
+   '<rect x="85" y="55" width="330" height="320" rx="14"/><circle cx="180" cy="165" r="48"/><path d="M255 135h105M255 190h105M130 275h230"/>',
+   '<path d="M250 35l150 85v180l-150 85-150-85V120z"/><circle cx="250" cy="210" r="58"/>',
+   '<circle cx="205" cy="175" r="105"/><path d="M280 250l120 120M150 175h110M205 120v110"/>'
+  ],
+  court:[
+   '<path d="M65 135l185-95 185 95zM90 150h320M110 155v205M185 155v205M315 155v205M390 155v205M65 375h370"/>',
+   '<path d="M80 370h340M105 370V145h290v225M105 145l145-95 145 95"/>',
+   '<rect x="85" y="55" width="330" height="320" rx="14"/><path d="M135 125h230M135 190h230M135 255h140"/>',
+   '<path d="M250 45v110M125 155h250M250 155l-100 85M250 155l100 85"/><path d="M105 240l-55 95h110zM395 240l-55 95h110z"/>'
+  ],
+  justice:[
+   '<path d="M250 40v320M105 105h290M250 105l-105 95M250 105l105 95"/><path d="M125 205l-65 115h130zM375 205l-65 115h130zM70 335q55 30 110 0M320 335q55 30 110 0"/>',
+   '<path d="M250 35l160 90v145l-160 90L90 270V125z"/><path d="M160 220l60 60 125-140"/>',
+   '<rect x="85" y="55" width="330" height="320" rx="14"/><path d="M140 125h220M140 190h220M140 255h150"/>',
+   '<path d="M110 45h280v350H110z"/><path d="M160 115h180M160 180h180M160 245h120"/>'
+  ]
+ };
+ bank.sceneArtworkCount=kind=>(monoArt[kind]||monoArt.justice).length;
  bank.sceneArtwork=function(kind,variant){
-  const list=bank[kind]||bank.justice,raw=list&&list.length?list[((variant%list.length)+list.length)%list.length]:(bank.justice||[])[0]||'';
-  const skin=['#e8b99a','#d7a17f','#f0c7a8'][variant%3],coat=['#173b57','#245b69','#304a70'][variant%3];
-  const hair=['#273746','#42342e','#202a35'][variant%3],accent=['#c5a45b','#e0b76b','#a9c5c4'][variant%3];
-  const person=(x,scale,flip)=>'<g transform="translate('+x+' 0) scale('+scale+' 1)" stroke="#f4ead2" stroke-width="5" stroke-linejoin="round"><circle cx="48" cy="68" r="25" fill="'+skin+'"/><path d="M25 62q2-36 25-35 25 0 25 34-12-17-25-16-13 0-25 17" fill="'+hair+'" stroke="none"/><path d="M12 180q2-74 36-78 38 0 40 78z" fill="'+coat+'"/><path d="M48 105l-15 35 15 13 15-13z" fill="'+accent+'"/><path d="M20 142l28 22 28-22" fill="none" stroke="#f4ead2" stroke-width="4"/></g>';
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="330" viewBox="0 0 500 330">'+
-   '<ellipse cx="250" cy="294" rx="220" ry="18" fill="#071923" opacity=".18"/>'+
-   '<circle cx="250" cy="145" r="130" fill="#c5a45b" opacity=".08"/>'+
-   person(24,.86)+
-   '<g transform="translate(345 8) scale(.82 1)">'+person(0,1)+'</g>'+
-   '<path d="M24 205q226-26 452 0v30H24z" fill="#173b57" opacity=".94" stroke="#f4ead2" stroke-width="5"/>'+
-   '<path d="M55 236v65M445 236v65" stroke="#c5a45b" stroke-width="9" stroke-linecap="round"/>'+
-   '<g transform="translate(145 36) scale(.59)">'+raw+'</g>'+
-   '<path d="M192 210h116l-12 17H204z" fill="'+accent+'" opacity=".95"/>'+
-   '<path d="M218 202l20-13 20 13" fill="none" stroke="#f4ead2" stroke-width="5" stroke-linecap="round"/>'+
-   '</svg>';
+  const list=monoArt[kind]||monoArt.justice;
+  const raw=list[((Math.abs(Number(variant)||0)%list.length)+list.length)%list.length];
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="420" viewBox="0 0 500 420"><g fill="none" stroke="#d6b66f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">'+raw+'</g></svg>';
  };
  window.LEGAL_VECTOR_BANK=bank;
 })();
