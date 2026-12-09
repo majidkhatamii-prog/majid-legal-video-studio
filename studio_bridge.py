@@ -26,20 +26,28 @@ OLLAMA_ENDPOINT = "http://127.0.0.1:11434/api/chat"
 LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 def make_script_prompt(topic, duration, legal_source):
-    return """تو نویسنده سناریوی ویدئوی حقوقی فارسی هستی.
-فقط یک شیء JSON معتبر برگردان؛ هیچ مقدمه، توضیح یا کد مارک‌داون ننویس.
-دقیقاً همین ساختار را رعایت کن و دقیقاً 3 صحنه بساز:
-{"title":"عنوان کوتاه","scenes":[{"narration":"متن گویندگی","visual_type":"flow","visual_title":"عنوان تصویر","visual_points":["نکته اول","نکته دوم"]},{"narration":"متن گویندگی","visual_type":"checklist","visual_title":"عنوان تصویر","visual_points":["نکته اول","نکته دوم"]},{"narration":"متن گویندگی","visual_type":"icon","visual_title":"عنوان تصویر","visual_points":["نکته اول","نکته دوم"]}]}
-قواعد مهم:
-- فقط JSON بالا؛ دقیقاً 3 صحنه.
-- هر صحنه narration فارسی روان و کوتاه، حدود 2 جمله.
-- هر صحنه دقیقاً 2 visual_points کوتاه و فارسی داشته باشد.
-- visual_type فقط یکی از این‌ها باشد: flow یا checklist یا comparison یا timeline یا icon.
-- صحنه اول شروع جذاب، صحنه دوم توضیح اصلی، صحنه سوم جمع‌بندی و دعوت کوتاه به اقدام باشد.
-- شماره ماده، رأی یا مهلت قانونی را حدس نزن و جعل نکن. اگر منبع مطمئن نداری، توضیح عمومی بده.
-- مدت ویدئو: """ + str(duration) + """ ثانیه.
-- موضوع: """ + topic + """
-- منبع حقوقی کاربر: """ + (legal_source or "ارائه نشده")
+    word_targets = {30: "55 تا 70", 45: "80 تا 95", 60: "105 تا 125", 75: "130 تا 150", 90: "155 تا 175"}
+    target = word_targets.get(duration, "105 تا 125")
+    return """تو نویسنده حرفه‌ای سناریوهای ویدئوی حقوقی فارسی هستی. باید متن گویندگی واقعی، جذاب و منسجم بسازی؛ نه توضیح درباره موضوع و نه توضیح درباره نمودار.
+فقط یک JSON معتبر برگردان و دقیقاً 3 صحنه بساز:
+{"title":"عنوان جذاب","scenes":[{"narration":"متن گویندگی صحنه اول","visual_type":"flow","visual_title":"عنوان تصویر","visual_points":["نکته اول","نکته دوم"]},{"narration":"متن گویندگی صحنه دوم","visual_type":"checklist","visual_title":"عنوان تصویر","visual_points":["نکته اول","نکته دوم"]},{"narration":"متن گویندگی صحنه سوم","visual_type":"icon","visual_title":"عنوان تصویر","visual_points":["نکته اول","نکته دوم"]}]}
+قواعد ضروری:
+- کل گویندگی متناسب با مدت ویدئو و حدود """ + target + """ کلمه فارسی باشد. متن 60 ثانیه باید واقعاً برای حدود یک دقیقه گویندگی کافی باشد.
+- صحنه اول: با یک سؤال یا موقعیت ملموس و جذاب شروع کن؛ مخاطب را وارد ماجرا کن.
+- صحنه دوم: مسئله حقوقی را مشخص و دقیق توضیح بده؛ رفتار، مسئولیت احتمالی و عوامل مؤثر را روشن کن.
+- صحنه سوم: راهکار عملی و جمع‌بندی روشن ارائه بده؛ از شعار و دعوت تبلیغاتی کلیشه‌ای پرهیز کن.
+- هر صحنه 2 تا 4 جمله کامل و روان داشته باشد و ادامه منطقی صحنه قبل باشد.
+- سناریو باید مخصوص موضوع درخواستی باشد؛ از حرف‌های عمومی، تکرار عنوان، عبارت‌های مبهم، جمله‌های ناقص و متن ماشینی پرهیز کن.
+- هرگز درباره نمودار، تصویر، محصول یا فرایند تولید حرف نزن. جمله‌هایی مانند «این نمودار نشان می‌دهد» ممنوع است.
+- visual_title و visual_points فقط برچسب‌های تصویری کوتاه و مرتبط با همان صحنه‌اند؛ آن‌ها را در متن narration نیاور.
+- visual_type فقط یکی از این موارد باشد: flow یا checklist یا comparison یا timeline یا icon.
+- شماره ماده، مجازات، رأی یا مهلت قانونی را حدس نزن. اگر منبع کافی نیست، اصل موضوع را محتاطانه و بدون شماره‌سازی توضیح بده.
+- مثال فرضی را پرونده واقعی معرفی نکن.
+- فارسی معیار، طبیعی و مناسب گویندگی بنویس؛ واژه‌های نامأنوس و ترجمه تحت‌اللفظی ممنوع.
+مدت ویدئو: """ + str(duration) + """ ثانیه.
+موضوع دقیق: """ + topic + """
+منبع حقوقی کاربر: """ + (legal_source or "ارائه نشده؛ شماره ماده و حکم قطعی نساز.")
+
 def generate_script(body):
     provider = str(body.get("provider", ""))
     topic = str(body.get("topic", "")).strip()
@@ -65,7 +73,7 @@ def generate_script(body):
             method="POST")
     elif provider == "ollama":
         payload = {"model": model or "qwen2.5:1.5b", "messages": messages,
-                   "stream": False, "format": "json", "options": {"temperature": 0.2, "num_predict": 1400}}
+                   "stream": False, "format": "json", "options": {"temperature": 0.25, "num_predict": 2600, "top_p": 0.85}}
         request = urllib.request.Request(OLLAMA_ENDPOINT,
             data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
             headers={"Content-Type": "application/json"}, method="POST")
