@@ -208,7 +208,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 <div id="onlineMusicPanel"><label for="musicCategory">دسته‌بندی موسیقی</label><select id="musicCategory"><option value="cinematic">سینمایی و حماسی</option><option value="upbeat">پرانرژی و شاد</option><option value="corporate">رسمی و تجاری</option><option value="motivational">انگیزشی و الهام‌بخش</option><option value="piano">پیانو</option><option value="guitar">گیتار آکوستیک</option><option value="jazz">جاز</option><option value="orchestral">ارکسترال</option><option value="documentary">مستند</option><option value="suspense">تعلیق و دراماتیک</option><option value="electronic">الکترونیک</option><option value="ambient">ملایم و پس‌زمینه</option><option value="percussion">ضرب و ریتم</option><option value="classical">کلاسیک</option></select><div class="row"><button type="button" id="searchOnlineMusic">جست‌وجوی موسیقی‌های این دسته</button></div><div id="onlineMusicResults" class="image-order" aria-live="polite"></div><audio id="onlineMusicPlayer" controls hidden style="width:100%;margin-top:8px"></audio><p class="hint" id="onlineMusicStatus">یک دسته را انتخاب کن؛ آهنگ‌های همان دسته نمایش داده می‌شوند.</p></div>
 <div id="musicUploadWrap" hidden><label for="music">انتخاب فایل موسیقی از کامپیوتر</label><input id="music" type="file" accept="audio/*"><button type="button" class="alt" id="clearUploadedMusic">حذف فایل انتخاب‌شده</button></div>
 <p class="hint">کتابخانه آنلاین از فایل‌های آزاد Wikimedia Commons استفاده می‌کند. نام سازنده و مجوز هر آهنگ نمایش داده می‌شود؛ موارد دارای مجوز غیرتجاری یا نامشخص فیلتر می‌شوند.</p>
-<input id="signatureLine" value="خدمات حقوقی و مشاوره در شهرضا" placeholder="مثلاً کارآموز وکالت یا هر عبارت دلخواه"><div class="row">
+<div class="row">
 <div><label>تعویض خودکار اسلاید</label><div class="hint">هر اسلاید پس از پایان واقعی گویندگی خودش به اسلاید بعدی می‌رود؛ زمان ثابت ندارد.</div></div>
 <div><label for="theme">قالب گرافیکی</label><select id="theme"><option value="classic">سرمه‌ای و طلایی</option><option value="light">روشن و رسمی</option><option value="minimal">مینیمال تیره</option><option value="cinema">سینمایی سرمه‌ای</option></select></div>
 </div>
@@ -994,8 +994,7 @@ window.addEventListener('error',event=>{
  }
  foldRange('localTtsPanel','images','۲. گوینده و فایل صدا',true);
  foldRange('images','musicMode','۳. تصاویر دلخواه (اختیاری)',false);
- foldRange('musicMode','signatureLine','۴. موسیقی پس‌زمینه',false);
- foldRange('signatureLine','previewBtn','۵. امضا و قالب ویدئو',false);
+ foldRange('musicMode','previewBtn','۴. موسیقی و قالب ویدئو',false);
  const dock=$('studioToolbar'),webm=$('quickWebmBtn'),toolbarStatus=$('studioToolbarStatus'),toggle=$('studioToolbarToggle');
  toggle.addEventListener('click',()=>{const opened=dock.classList.toggle('is-open');toggle.setAttribute('aria-expanded',String(opened));});
  dock.addEventListener('mouseleave',()=>{if(!dock.matches(':focus-within')){dock.classList.remove('is-open');toggle.setAttribute('aria-expanded','false')}});
