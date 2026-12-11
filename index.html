@@ -739,20 +739,29 @@ function draw(text,index,total,img,progress=1){
   const panelX=78,panelY=1010,panelW=564,panelH=190;
   ctx.save();ctx.shadowColor='#00000055';ctx.shadowBlur=18;ctx.shadowOffsetY=7;ctx.fillStyle='rgba(10,24,44,.86)';ctx.beginPath();ctx.roundRect(panelX,panelY,panelW,panelH,22);ctx.fill();ctx.restore();
   ctx.save();ctx.textAlign='center';ctx.direction='rtl';
-  // پشتیبانی از چند خط و چند جمله؛ شکست خطی که کاربر با Enter می‌زند حفظ می‌شود.
-  let lines=String(text||'').split(/\n+/).flatMap(part=>wrap(part,510)),fontSize=24;
-  while(lines.length>5&&fontSize>18){
-    fontSize-=2;ctx.font='700 '+fontSize+'px Vazirmatn, IRANSans, Tahoma, sans-serif';
-    lines=String(text||'').split(/\n+/).flatMap(part=>wrap(part,510));
+  // متن سناریو در محدوده امن کادر می‌ماند و خطوط به‌صورت مرتب زیر هم قرار می‌گیرند.
+  const scenario=String(text||'');
+  let fontSize=20,lines=[];
+  const makeLines=()=>scenario.split(/\n+/).flatMap(part=>wrap(part,480));
+  do{
+    ctx.font='700 '+fontSize+'px Vazirmatn, IRANSans, Tahoma, sans-serif';
+    lines=makeLines();
+    if(lines.length<=5||fontSize<=15)break;
+    fontSize-=1;
+  }while(true);
+  if(lines.length>5){
+    lines=lines.slice(0,5);
+    const last=lines[4];
+    lines[4]=last.length>34?last.slice(0,33)+'…':last+'…';
   }
   ctx.font='700 '+fontSize+'px Vazirmatn, IRANSans, Tahoma, sans-serif';
-  const lineH=Math.min(29,Math.max(25,fontSize+3));
-  if(lines.length>5)lines=lines.slice(0,4).concat(lines.slice(4,5).map(line=>line.length>38?line.slice(0,37)+'…':line));
-  const textBlockHeight=(lines.length-1)*lineH;
-  const textAreaTop=1025,textAreaBottom=1155;
-  const textCenter=(textAreaTop+textAreaBottom)/2;
-  const textStart=textCenter-textBlockHeight/2+fontSize/2;
-  ctx.fillStyle='#ffffff';lines.forEach((line,i)=>ctx.fillText(line,360,textStart+i*lineH));ctx.restore();
+  const lineH=Math.min(27,fontSize+5);
+  const textAreaTop=1020,textAreaBottom=1155;
+  const blockHeight=(lines.length-1)*lineH;
+  const firstY=(textAreaTop+textAreaBottom)/2-blockHeight/2+fontSize/2;
+  ctx.fillStyle='#ffffff';
+  lines.forEach((line,i)=>ctx.fillText(line,360,firstY+i*lineH,480));
+  ctx.restore();
   ctx.save();ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle='#e7c77f';ctx.globalAlpha=.9;ctx.font='600 18px Vazirmatn, IRANSans, Tahoma, sans-serif';ctx.fillText('مجید خاتمی | وکیل',360,1185);ctx.restore();
   ctx.save();ctx.fillStyle=p.gold;ctx.globalAlpha=.35;ctx.beginPath();ctx.roundRect(38,1244,644,5,3);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.roundRect(38,1244,Math.max(4,644*(index+progress)/total),5,3);ctx.fill();ctx.restore();
 }
