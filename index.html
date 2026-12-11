@@ -736,16 +736,16 @@ function draw(text,index,total,img,progress=1){
   }
   ctx.save();ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle=p.gold;ctx.globalAlpha=.96;ctx.beginPath();ctx.roundRect(245,75,230,54,18);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#101d35';ctx.font='800 23px Vazirmatn, IRANSans, Tahoma, sans-serif';ctx.fillText('نکته حقوقی',360,110);ctx.restore();
   // Smaller, narrower lower-third subtitle panel.
-  const panelX=78,panelY=925,panelW=564,panelH=235;
+  const panelX=78,panelY=925,panelW=564,panelH=300;
   ctx.save();ctx.shadowColor='#00000055';ctx.shadowBlur=18;ctx.shadowOffsetY=7;ctx.fillStyle='rgba(10,24,44,.86)';ctx.beginPath();ctx.roundRect(panelX,panelY,panelW,panelH,22);ctx.fill();ctx.restore();
   ctx.save();ctx.textAlign='center';ctx.direction='rtl';
   let lines=wrap(String(text||''),500),fontSize=30;
   while(lines.length>4&&fontSize>22){fontSize-=2;ctx.font='700 '+fontSize+'px Vazirmatn, IRANSans, Tahoma, sans-serif';lines=wrap(String(text||''),500);}
   ctx.font='700 '+fontSize+'px Vazirmatn, IRANSans, Tahoma, sans-serif';const lineH=Math.min(38,Math.max(36,fontSize+6));
   if(lines.length>5)lines=lines.slice(0,4).concat(lines.slice(4).join(' '));
-  const textStart=1065-(lines.length-1)*lineH/2;ctx.fillStyle='#ffffff';lines.forEach((line,i)=>ctx.fillText(line,360,textStart+i*lineH));ctx.restore();
+  const textStart=1180-(lines.length-1)*lineH;ctx.fillStyle='#ffffff';lines.forEach((line,i)=>ctx.fillText(line,360,textStart+i*lineH));ctx.restore();
   // Creator credit sits below the scenario, inside the lower-third panel.
-  ctx.save();ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle='#e7c77f';ctx.globalAlpha=.9;ctx.font='600 18px Vazirmatn, IRANSans, Tahoma, sans-serif';ctx.fillText('مجید خاتمی | وکیل',360,1145);ctx.restore();
+  ctx.save();ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle='#e7c77f';ctx.globalAlpha=.9;ctx.font='600 18px Vazirmatn, IRANSans, Tahoma, sans-serif';ctx.fillText('مجید خاتمی | وکیل',360,1210);ctx.restore();
   ctx.save();ctx.fillStyle=p.gold;ctx.globalAlpha=.35;ctx.beginPath();ctx.roundRect(38,1244,644,5,3);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.roundRect(38,1244,Math.max(4,644*(index+progress)/total),5,3);ctx.fill();ctx.restore();
 }
 function showImageOrder(){const box=$('imageOrder');box.innerHTML='';selectedImageFiles.forEach((f,i)=>{const item=document.createElement('div');item.className='image-order-item image-order-entry';const thumb=document.createElement('img');thumb.className='image-order-thumb';thumb.alt='پیش‌نمایش تصویر '+(i+1);thumb.src=imagePreviewUrls[i]||'';const meta=document.createElement('div');meta.className='image-order-meta';const number=document.createElement('span');number.className='image-order-number';number.textContent='تصویر '+(i+1)+' · '+(i+1)+'ام';const name=document.createElement('span');name.className='image-order-name';name.textContent=f.name;meta.append(number,name);const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=i===0;up.title='انتقال به قبل';up.setAttribute('aria-label','انتقال تصویر '+(i+1)+' به جایگاه قبلی');up.onclick=()=>moveImage(i,-1);const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=i===selectedImageFiles.length-1;down.title='انتقال به بعد';down.setAttribute('aria-label','انتقال تصویر '+(i+1)+' به جایگاه بعدی');down.onclick=()=>moveImage(i,1);item.append(thumb,meta,up,down);box.append(item)});if(!selectedImageFiles.length)box.textContent='تصویر پس‌زمینه برای هر صحنه به‌صورت خودکار انتخاب می‌شود.'}
