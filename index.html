@@ -713,7 +713,27 @@ function draw(text,index,total,img,progress=1){
   const p=palette();ctx.clearRect(0,0,720,1280);
   const bg=ctx.createLinearGradient(0,0,720,1280);bg.addColorStop(0,p.bg);bg.addColorStop(1,p.panel);
   ctx.fillStyle=bg;ctx.fillRect(0,0,720,1280);
-  if(img){const scale=Math.max(720/img.width,1280/img.height),w=img.width*scale,h=img.height*scale;ctx.globalAlpha=1;ctx.drawImage(img,(720-w)/2,(1280-h)/2,w,h);ctx.fillStyle='#071426';ctx.globalAlpha=.12;ctx.fillRect(0,0,720,1280);ctx.globalAlpha=1;}
+  if(img){
+    // هر صحنه حرکت مخصوص خودش را دارد؛ انتخاب حرکت ثابت می‌ماند تا پیش‌نمایش و خروجی یکسان باشند.
+    let motionSeed=(index+1)*2654435761;
+    const motionText=String(text||'');
+    for(let n=0;n<motionText.length;n++)motionSeed=Math.imul(motionSeed^motionText.charCodeAt(n),16777619)>>>0;
+    const motionType=motionSeed%8; // یک حالت ثابت و هفت حرکت ملایم
+    const t=Math.max(0,Math.min(1,progress));
+    const eased=t*t*(3-2*t);
+    const cover=Math.max(720/img.width,1280/img.height);
+    let zoom=1,shiftX=0,shiftY=0;
+    if(motionType===1)zoom=1+.07*eased;                 // زوم آرام به داخل
+    else if(motionType===2)zoom=1.07-.07*eased;        // زوم آرام به بیرون
+    else if(motionType===3){zoom=1.06;shiftX=30-60*eased;} // حرکت افقی
+    else if(motionType===4){zoom=1.06;shiftX=-30+60*eased;}
+    else if(motionType===5){zoom=1.06;shiftY=38-76*eased;} // حرکت عمودی
+    else if(motionType===6){zoom=1.06;shiftY=-38+76*eased;}
+    else if(motionType===7){zoom=1+.055*eased;shiftX=18-36*eased;shiftY=-22+44*eased;} // حرکت ترکیبی
+    const w=img.width*cover*zoom,h=img.height*cover*zoom;
+    ctx.globalAlpha=1;ctx.drawImage(img,(720-w)/2+shiftX,(1280-h)/2+shiftY,w,h);
+    ctx.fillStyle='#071426';ctx.globalAlpha=.12;ctx.fillRect(0,0,720,1280);ctx.globalAlpha=1;
+  }
   ctx.save();ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle=p.gold;ctx.globalAlpha=.96;ctx.beginPath();ctx.roundRect(245,75,230,54,18);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#101d35';ctx.font='800 23px Vazirmatn, IRANSans, Tahoma, sans-serif';ctx.fillText('نکته حقوقی',360,110);ctx.restore();
   // Smaller, narrower lower-third subtitle panel.
   const panelX=78,panelY=925,panelW=564,panelH=235;
