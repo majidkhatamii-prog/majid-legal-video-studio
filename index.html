@@ -898,7 +898,7 @@ try{
    musicElement.loop=true;
    const musicSource=audioContext.createMediaElementSource(musicElement);
    musicGainNode=audioContext.createGain();
-   musicGainNode.gain.value=.62;
+   musicGainNode.gain.value=.16;
    musicSource.connect(musicGainNode);
    musicGainNode.connect(audioDestination);
    musicElement.load();
@@ -924,8 +924,8 @@ try{
    });
   }
   if(musicGainNode&&narrationElement){
-   narrationElement.onplay=()=>musicGainNode.gain.setTargetAtTime(.22,audioContext.currentTime,.2);
-   narrationElement.onended=()=>musicGainNode.gain.setTargetAtTime(.62,audioContext.currentTime,.35);
+   narrationElement.onplay=()=>musicGainNode.gain.setTargetAtTime(.08,audioContext.currentTime,.2);
+   narrationElement.onended=()=>musicGainNode.gain.setTargetAtTime(.16,audioContext.currentTime,.35);
   }
  }
 }catch(e){
@@ -990,7 +990,7 @@ for(let i=0;i<s.length&&!renderStopRequested;i++){
  if(voice){
   try{
    voice.pause();voice.currentTime=0;
-   if(musicGainNode)musicGainNode.gain.setTargetAtTime(.22,audioContext.currentTime,.2);
+   if(musicGainNode)musicGainNode.gain.setTargetAtTime(.08,audioContext.currentTime,.2);
    await Promise.race([voice.play(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('پخش گویندگی بیش از ۵ ثانیه شروع نشد.')),5000))]);
   }catch(playError){
    voice=null;
@@ -1005,7 +1005,7 @@ for(let i=0;i<s.length&&!renderStopRequested;i++){
   await new Promise(resolve=>requestAnimationFrame(resolve));
  }
  if(voice&&!voice.ended)voice.pause();
- if(voice&&musicGainNode)musicGainNode.gain.setTargetAtTime(.72,audioContext.currentTime,.25);
+ if(voice&&musicGainNode)musicGainNode.gain.setTargetAtTime(.16,audioContext.currentTime,.25);
 }
 
 }
