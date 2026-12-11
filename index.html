@@ -131,6 +131,13 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 .image-order-placeholder{display:flex;align-items:center;justify-content:center;text-align:center;padding:5px;color:#8a8f98;font-size:10px;font-weight:700;background:#f4f1e9;border-style:dashed}
 .image-order-empty{background:#fcfbf8;border-style:dashed}
 .image-order-missing{font-size:10px;color:#8a8f98;white-space:nowrap}
+
+.image-order-entry{grid-template-columns:76px minmax(0,1fr) auto auto!important;align-items:center!important}
+.image-order-thumb-wrap{width:76px;min-width:0}
+.image-order-topic{display:block!important;visibility:visible!important;opacity:1!important;grid-column:1/-1;background:#f5f0e4;border-right:3px solid #c7a45e;border-radius:7px;padding:7px 9px;margin-top:3px;color:#172b4b!important;font-size:13px!important;font-weight:800!important;line-height:1.8!important;white-space:normal!important;overflow-wrap:anywhere}
+.image-order-meta{display:grid!important;min-width:0;gap:5px!important}
+.image-order-number{display:block!important;color:#8a682b!important;font-size:12px!important;font-weight:800!important}
+@media(max-width:430px){.image-order-entry{grid-template-columns:60px minmax(0,1fr) auto auto!important}.image-order-thumb-wrap{width:60px}}
 </style>
 </head>
 <body>
@@ -584,20 +591,22 @@ function sceneTopic(text){
  return value.length>42?value.slice(0,42).trim()+'…':(value||'موضوع این اسلاید مشخص نشده');
 }
 function showImageOrder(){
- const box=$('imageOrder');box.innerHTML='';
+ const box=$('imageOrder');if(!box)return;box.innerHTML='';
  const sceneList=scenes(),count=Math.max(sceneList.length,selectedImageFiles.length);
  for(let i=0;i<count;i++){
   const file=selectedImageFiles[i],item=document.createElement('div');
   item.className='image-order-item image-order-entry'+(file?'':' image-order-empty');
+  const thumbWrap=document.createElement('div');thumbWrap.className='image-order-thumb-wrap';
   if(file){
-   const thumb=document.createElement('img');thumb.className='image-order-thumb';thumb.alt='تصویر اسلاید '+(i+1);thumb.src=imagePreviewUrls[i]||'';item.append(thumb);
+   const thumb=document.createElement('img');thumb.className='image-order-thumb';thumb.alt='تصویر اسلاید '+(i+1);thumb.src=imagePreviewUrls[i]||'';thumbWrap.append(thumb);
   }else{
-   const placeholder=document.createElement('div');placeholder.className='image-order-thumb image-order-placeholder';placeholder.textContent='بدون عکس';item.append(placeholder);
+   const placeholder=document.createElement('div');placeholder.className='image-order-thumb image-order-placeholder';placeholder.textContent='بدون عکس';thumbWrap.append(placeholder);
   }
+  item.append(thumbWrap);
   const meta=document.createElement('div');meta.className='image-order-meta';
-  const number=document.createElement('span');number.className='image-order-number';number.textContent='اسلاید '+(i+1);
-  const topic=document.createElement('span');topic.className='image-order-topic';
-  topic.textContent='موضوع: '+(sceneList[i]?sceneTopic(sceneList[i]):'تصویر اضافی؛ اسلایدی برای آن وجود ندارد');
+  const number=document.createElement('span');number.className='image-order-number';number.textContent='اسلاید شماره '+(i+1);
+  const topic=document.createElement('div');topic.className='image-order-topic';
+  topic.textContent=sceneList[i]?'موضوع این اسلاید: '+sceneTopic(sceneList[i]):'موضوع این اسلاید: سناریویی برای این تصویر وجود ندارد';
   meta.append(number,topic);
   if(file){const name=document.createElement('span');name.className='image-order-name';name.textContent=file.name;meta.append(name);}
   item.append(meta);
@@ -610,7 +619,7 @@ function showImageOrder(){
   }
   box.append(item);
  }
- if(!count)box.textContent='ابتدا سناریو را وارد کن؛ موضوع هر اسلاید هنگام انتخاب تصویر نمایش داده می‌شود.';
+ if(!count)box.textContent='ابتدا سناریو را وارد کن؛ موضوع هر اسلاید کنار تصویر آن نمایش داده می‌شود.';
 }
 function imageFileKey(file){return [file.name,file.size,file.lastModified,file.type].join('|')}
 function syncImageInputFiles(){const input=$('images');try{const transfer=new DataTransfer();selectedImageFiles.forEach(file=>transfer.items.add(file));input.files=transfer.files;}catch(error){console.warn('مرورگر اجازه همگام‌سازی فهرست فایل‌ها را نداد؛ فهرست داخلی تصاویر حفظ می‌شود.',error)}}
