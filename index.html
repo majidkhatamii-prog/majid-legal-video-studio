@@ -126,20 +126,6 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 }
 
 
-#vectorReviewGallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:stretch}
-.vector-review-card{margin:0;min-width:0;padding:10px;border:1px solid #e4d8bd;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
-.vector-review-card img{width:100%;height:132px;object-fit:contain;background:#172b43;border-radius:8px;padding:8px}
-.vector-review-card figcaption{font-size:12px;font-weight:700;line-height:1.7;min-height:22px}
-.vector-card-actions{display:flex;flex-direction:row;gap:7px;width:100%;direction:rtl}
-.vector-card-actions button{flex:1 1 50%;min-width:0;margin:0!important;padding:7px 5px;font-size:12px}
-.vector-card-actions .vector-replace-btn{background:#e8dfc9;color:#4b3b1c}
-.vector-card-actions .vector-remove-btn{background:#a83b32;color:#fff!important}
-.vector-options-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;width:100%;margin-top:10px;padding-top:10px;border-top:1px solid #e8dfcd}
-.vector-option{display:flex;flex-direction:column;align-items:center;gap:5px;margin:0!important;padding:7px!important;background:#f7f4ec!important;color:#263650!important;border:1px solid #ded3bb!important;box-shadow:none!important}
-.vector-option img{width:100%;height:78px;object-fit:contain;background:#172b43;border-radius:7px;padding:5px}
-.vector-option span{font-size:11px;font-weight:700}
-#vectorGenerateMissing{width:100%;margin-top:12px}
-@media(max-width:440px){#vectorReviewGallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vector-review-card{padding:7px}.vector-review-card img{height:112px}}
 </style>
 </head>
 <body>
@@ -197,12 +183,6 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 <div id="freeAiImagesStatus" role="status" aria-live="polite">در حال آماده‌سازی موتور تصویرسازی...</div>
 <div id="freeAiImagesGallery"></div>
 </section>
-<section id="vectorReviewPanel" class="panel" style="margin:12px 0;padding:13px;border:1px solid #c7a45e;border-radius:12px;background:#fffdf8">
-
-<div id="vectorReviewStatus" class="hint" aria-live="polite">پس از آماده‌سازی پیش‌نمایش، وکتورها اینجا نمایش داده می‌شوند.</div>
-<div id="vectorReviewGallery"></div>
-<button type="button" id="vectorGenerateMissing" class="secondary">ساخت جایگزین وکتورهای حذف‌شده</button>
-</section>
 <input id="images" type="file" accept="image/*" multiple><div id="imageOrder" class="image-order" aria-live="polite"></div>
 <p class="hint">تصاویر بارگذاری‌شده شما در اولویت‌اند؛ برای صحنه‌های بدون تصویر اختصاصی، استودیو ابتدا تصویر هوش مصنوعی و سپس تصاویر آماده داخلی را امتحان می‌کند.</p><select id="musicMode"><option value="online" selected>جست‌وجو و انتخاب موسیقی از اینترنت</option><option value="upload">استفاده از فایل موسیقی خودم</option><option value="off">بدون موسیقی</option></select>
 <div id="onlineMusicPanel"><label for="musicCategory">دسته‌بندی موسیقی</label><select id="musicCategory"><option value="cinematic">سینمایی و حماسی</option><option value="upbeat">پرانرژی و شاد</option><option value="corporate">رسمی و تجاری</option><option value="motivational">انگیزشی و الهام‌بخش</option><option value="piano">پیانو</option><option value="guitar">گیتار آکوستیک</option><option value="jazz">جاز</option><option value="orchestral">ارکسترال</option><option value="documentary">مستند</option><option value="suspense">تعلیق و دراماتیک</option><option value="electronic">الکترونیک</option><option value="ambient">ملایم و پس‌زمینه</option><option value="percussion">ضرب و ریتم</option><option value="classical">کلاسیک</option></select><div class="row"><button type="button" id="searchOnlineMusic">جست‌وجوی موسیقی‌های این دسته</button></div><div id="onlineMusicResults" class="image-order" aria-live="polite"></div><audio id="onlineMusicPlayer" controls hidden style="width:100%;margin-top:8px"></audio><p class="hint" id="onlineMusicStatus">یک دسته را انتخاب کن؛ آهنگ‌های همان دسته نمایش داده می‌شوند.</p></div>
@@ -231,7 +211,6 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
   <div id="studioToolbarStatus" aria-live="polite">ابزارهای پیش‌نمایش و خروجی ویدئو</div>
 </div>
 <footer>استودیوی تولید محتوای حقوقی مجید خاتمی · نسخه در حال توسعه</footer>
-<script src="./vector-bank.js?v=20261209-no-plus-options2"></script>
 <script>
 const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -408,7 +387,7 @@ function palette(){const t=$('theme').value;return t==='light'?{bg:'#f4f0e6',pan
 
 
 
-const vectorBackgroundCache={},vectorForegroundCache={},photoBackgroundCache={};
+const photoBackgroundCache={};
 function sceneKind(text){
  const t=String(text||'').replace(/[\\s\\u200c]+/g,' ').toLowerCase();
  // موضوعات بسیار مشخص پیش از دسته‌های عمومی بررسی می‌شوند.
@@ -483,204 +462,14 @@ const sharedBackgroundPhotoUrls=[
 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1100&q=84',
 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1100&q=84'
 ];
-const foregroundVariants={
- property:[
- '<g stroke="#f1d89c" stroke-width="9" stroke-linejoin="round" fill="#c5a45b" fill-opacity=".12"><path d="M35 105L180 20l145 85v115H35z"/><path d="M145 220v-75h70v75M75 125h55v45H75zM230 125h55v45h-55z" fill="none"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" stroke-linejoin="round" fill="none"><path d="M45 105L180 25l135 80v120H45z"/><path d="M145 225v-82h70v82M80 130h45v45H80zM235 130h45v45h-45z"/><path d="M180 25v-15"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" stroke-linejoin="round" fill="none"><path d="M55 70h250v160H55z"/><path d="M85 105h190M85 145h190M85 185h110"/><path d="M180 15l35 35-35 35-35-35z" fill="#c5a45b" fill-opacity=".2"/></g>'
- ],
- contract:[
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><path d="M80 35h200v170H80zM115 80h130M115 115h130"/><path d="M115 170q40-45 75 0t70-5" stroke-linecap="round"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" fill="#c5a45b" fill-opacity=".18"><path d="M180 20l22 70 72 22-72 22-22 70-22-70-72-22 72-22z"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><circle cx="180" cy="120" r="82"/><path d="M130 120l35 35 70-80" stroke-linecap="round"/></g>'
- ],
- court:[
- '<g stroke="#f1d89c" stroke-width="9" fill="none" stroke-linejoin="round"><path d="M70 75l110-55 110 55zM80 205h200M100 85v110M155 85v110M210 85v110M265 85v110"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" fill="none" stroke-linecap="round"><path d="M90 75l100 55M270 75L170 130M180 25v185"/><path d="M65 80l50-35 25 40-50 35zM220 85l25-40 50 35-25 40z"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><path d="M65 40h230v175H65zM105 85h150M105 125h150M105 165h90"/></g>'
- ],
- justice:[
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><path d="M180 25v180M115 65h130M180 65l-70 55M180 65l70 55"/><path d="M110 120l-40 65h80zM250 120l-40 65h80zM45 190q65 30 130 0M185 190q65 30 130 0"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><path d="M85 35h190v175H85zM120 80h120M120 120h120M120 160h80"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" fill="#c5a45b" fill-opacity=".15"><path d="M180 20l120 65v100l-120 40L60 185V85z"/><path d="M120 130l40 40 85-95" fill="none" stroke-linecap="round"/></g>'
- ],
- family:[
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><path d="M180 30c-60-45-115 35 0 110 115-75 60-155 0-110z"/><path d="M65 205q115-95 230 0"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><circle cx="180" cy="75" r="35"/><circle cx="95" cy="115" r="25"/><circle cx="265" cy="115" r="25"/><path d="M115 220q0-80 65-80t65 80M20 220q0-65 75-65t75 65M190 220q0-65 75-65t75 65"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><path d="M70 70h220v145H70z"/><path d="M110 110h140M110 150h100"/></g>'
- ],
- criminal:[
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><path d="M180 20l120 45v80q0 70-120 110Q60 215 60 145V65z"/><path d="M125 120h110M180 75v90"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><circle cx="180" cy="120" r="85"/><path d="M120 65l120 110M240 65L120 175"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><path d="M85 45h190v165H85z"/><path d="M120 90h120M120 130h120M120 170h80"/></g>'
- ],
- police:[
- '<g stroke="#f1d89c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M180 35l82 28v58q0 55-82 91-82-36-82-91V63z" fill="#c5a45b" fill-opacity=".18"/><circle cx="180" cy="91" r="28"/><path d="M130 181q4-55 50-55t50 55M155 58l25-22 25 22M180 34v-12M145 88h70"/></g>',
- '<g stroke="#f1d89c" stroke-width="8" stroke-linejoin="round" fill="none"><path d="M55 155l22-52q8-18 28-18h150q20 0 29 20l23 50v45H55z" fill="#c5a45b" fill-opacity=".18"/><path d="M110 86l-18 55h177l-22-55z"/><circle cx="112" cy="199" r="18"/><circle cx="250" cy="199" r="18"/><path d="M145 64h70M158 50h44v14h-44zM165 46v-14h30v14"/></g>',
- '<g stroke="#f1d89c" stroke-width="8" stroke-linejoin="round" fill="none"><path d="M180 24l15 30 34 5-25 24 6 35-30-16-30 16 6-35-25-24 34-5z" fill="#c5a45b" fill-opacity=".2"/><path d="M75 145h210M105 145v65M255 145v65M85 210h190M145 145v-25h70v25"/></g>'
- ],
- accident:[
- '<g stroke="#f1d89c" stroke-width="8" stroke-linejoin="round" fill="#c5a45b" fill-opacity=".16"><path d="M18 145l15-42q7-18 25-18h82q18 0 27 18l18 42v38H18z"/><path d="M55 87l-13 43h117l-18-43z" fill="none"/><circle cx="58" cy="185" r="16"/><circle cx="145" cy="185" r="16"/><path d="M188 145l15-42q7-18 25-18h82q18 0 27 18l18 42v38H188z"/><path d="M225 87l-13 43h117l-18-43z" fill="none"/><circle cx="228" cy="185" r="16"/><circle cx="315" cy="185" r="16"/></g><path d="M175 90l-12 23 20 5-15 24 30-32-20-5 12-15" fill="#f3c66b" stroke="#f1d89c" stroke-width="4"/>',
- '<g stroke="#f1d89c" stroke-width="8" stroke-linejoin="round" fill="none"><path d="M12 150l20-48q8-18 25-18h82q18 0 27 18l15 48v35H12z" fill="#c5a45b" fill-opacity=".16"/><path d="M50 86l-14 48h118l-17-48z"/><circle cx="55" cy="186" r="16"/><circle cx="145" cy="186" r="16"/><path d="M205 150l20-48q8-18 25-18h82q18 0 27 18l-12 48v35H205z" fill="#c5a45b" fill-opacity=".16"/><path d="M244 86l-14 48h118l-17-48z"/><circle cx="250" cy="186" r="16"/><circle cx="340" cy="186" r="16"/></g><path d="M180 55l-12 20 20 9-18 19 30-17-18-10 13-21" stroke="#f1d89c" stroke-width="5" fill="#f1d89c"/>',
- '<g stroke="#f1d89c" stroke-width="8" stroke-linejoin="round" fill="none"><path d="M22 160l18-48q8-18 25-18h72q18 0 27 18l16 48v30H22z" fill="#c5a45b" fill-opacity=".16"/><path d="M55 100l-12 42h116l-16-42z"/><circle cx="60" cy="190" r="15"/><circle cx="145" cy="190" r="15"/><path d="M190 160l18-48q8-18 25-18h72q18 0 27 18l-12 48v30H190z" fill="#c5a45b" fill-opacity=".16"/><path d="M225 100l-12 42h116l-16-42z"/><circle cx="230" cy="190" r="15"/><circle cx="315" cy="190" r="15"/></g><path d="M175 72l-13 22 21 6-18 22 30-20-19-8 12-22" fill="#f1d89c"/>'
- ],
- car:[
- '<g stroke="#f1d89c" stroke-width="9" stroke-linejoin="round" fill="#c5a45b" fill-opacity=".16"><path d="M55 155l20-62q8-22 32-22h105q22 0 35 22l35 62v50H55z"/><path d="M105 78l-22 65h195l-30-65z" fill="none"/><circle cx="112" cy="205" r="22"/><circle cx="255" cy="205" r="22"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" stroke-linejoin="round" fill="none"><path d="M45 160l28-68q8-20 32-20h115q25 0 38 22l35 66v42H45z"/><path d="M105 78l-20 62h195l-30-62z"/><circle cx="112" cy="202" r="22"/><circle cx="255" cy="202" r="22"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" stroke-linejoin="round" fill="#c5a45b" fill-opacity=".12"><path d="M35 155l28-58q10-22 34-22h130q24 0 36 23l32 57v48H35z"/><path d="M100 78l-22 62h210l-30-62z" fill="none"/><circle cx="105" cy="202" r="22"/><circle cx="260" cy="202" r="22"/></g>'
- ],
- signature:[
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><circle cx="180" cy="120" r="90" stroke-dasharray="7 9"/><path d="M180 55q-65 15-65 70t65 70q65-15 65-70t-65-70zM180 80q-40 15-40 45t40 45q40-15 40-45t-40-45z"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" fill="none"><path d="M70 45h220v170H70z"/><path d="M105 90h150M105 125h150"/><path d="M105 180q35-40 65 0t65-5" stroke-linecap="round"/></g>',
- '<g stroke="#f1d89c" stroke-width="9" fill="#c5a45b" fill-opacity=".18"><path d="M205 25l35 35-120 120-55 20 20-55z"/></g>'
- ]
-};
-function foregroundSvg(kind,variant){
- const bank=window.LEGAL_VECTOR_BANK||{};
- if(typeof bank.sceneArtwork==='function')return bank.sceneArtwork(kind,variant);
- const assets=bank[kind]||bank.justice;
- const fallback=(foregroundVariants[kind]||foregroundVariants.justice);
- const raw=assets&&assets.length?assets[((variant%assets.length)+assets.length)%assets.length]:fallback[variant%fallback.length];
- return '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">'+raw+'</svg>';
-}
-function fallbackBackgroundSvg(kind,variant){
- const palettes=[['#152b3a','#3e6270','#101b29'],['#263746','#637a83','#152431'],['#182c35','#526b70','#0e2029']];
- const c=palettes[variant%3];
- return '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="'+c[0]+'"/><stop offset=".6" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></linearGradient></defs><rect width="720" height="1280" fill="url(#g)"/><circle cx="550" cy="240" r="260" fill="#c5a45b" opacity=".12"/><path d="M0 850Q180 760 360 850T720 820V1280H0Z" fill="#071923" opacity=".3"/></svg>';
-}
-function cacheVectorImage(cache,key,svg){
- if(cache[key])return Promise.resolve(cache[key]);
- return new Promise(resolve=>{
-  const im=new Image();let settled=false;
-  const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);if(value)cache[key]=value;resolve(value||null)};
-  const timer=setTimeout(()=>finish(null),8000);
-  im.onload=()=>finish(im);im.onerror=()=>finish(null);
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
- });
-}
-function cachePhoto(key,url){
- if(photoBackgroundCache[key])return Promise.resolve(photoBackgroundCache[key]);
- return new Promise(resolve=>{
-  const im=new Image();let settled=false;
-  const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);if(value)photoBackgroundCache[key]=value;resolve(value||null)};
-  const timer=setTimeout(()=>{diagnosticLog('خطا','مهلت بارگذاری تصویر پس‌زمینه تمام شد: '+url);finish(null)},12000);
-  im.crossOrigin='anonymous';
-  im.onload=()=>{diagnosticLog('تصویر','تصویر پس‌زمینه دریافت شد ('+im.naturalWidth+'×'+im.naturalHeight+'): '+url);finish(im)};
-  im.onerror=()=>{diagnosticLog('خطا','بارگذاری تصویر پس‌زمینه ناموفق بود؛ احتمال خطای شبکه یا CORS: '+url);finish(null)};
-  im.src=url;
- });
-}
-const removedVectorIndices=new Set();
-const vectorVariantHistory=new Map();
-const usedVectorVariants=new Map();
-function chooseVectorVariant(kind,index){
- const bank=window.LEGAL_VECTOR_BANK||{};
- const count=Math.max(1,Number(typeof bank.sceneArtworkCount==='function'?bank.sceneArtworkCount(kind):(bank[kind]&&bank[kind].length)||3));
- const previous=vectorVariantHistory.get(index);
- let used=usedVectorVariants.get(kind);
- if(!used){used=new Set();usedVectorVariants.set(kind,used)}
- let candidates=Array.from({length:count},(_,i)=>i).filter(i=>i!==previous&&!used.has(i));
- if(!candidates.length){
-  used.clear();
-  candidates=Array.from({length:count},(_,i)=>i).filter(i=>i!==previous);
- }
- if(!candidates.length)candidates=[(Number(previous||0)+1)%count];
- const variant=candidates[Math.floor(Math.random()*candidates.length)];
- used.add(variant);vectorVariantHistory.set(index,variant);
- return variant;
-}
-function vectorReviewKey(scene,index){return sceneKind(scene)+'-'+index}
-function renderVectorReview(sceneList){
- const gallery=$('vectorReviewGallery');if(!gallery)return;
- gallery.innerHTML='';
- let count=0;
- const labels={property:'سند و مالکیت',contract:'قرارداد و مبایعه‌نامه',signature:'امضا و کارشناسی خط',judge:'قاضی و رسیدگی',verdict:'رأی و دادنامه',courtroom:'جلسه دادگاه',court:'ساختمان دادگاه',justice:'عدالت و ترازو',lawbook:'قانون و مواد قانونی',family:'حقوق خانواده',inheritance:'ارث و انحصار وراثت',police:'پرونده انتظامی',accident:'تصادف و خسارت',car:'خودرو',criminal:'پرونده کیفری',theft:'سرقت',fraud:'کلاهبرداری',evidence:'مدارک و ادله'};
- sceneList.forEach((scene,index)=>{
-  const key=vectorReviewKey(scene,index),img=vectorForegroundCache[key];
-  if(!img||removedVectorIndices.has(index))return;
-  count++;
-  const kind=sceneKind(scene),figure=document.createElement('figure');figure.className='vector-review-card';
-  const preview=document.createElement('img');preview.src=img.src;preview.alt='وکتور '+(labels[kind]||'حقوقی')+' صحنه '+(index+1);
-  const caption=document.createElement('figcaption');caption.textContent=(labels[kind]||'نماد حقوقی')+' · صحنه '+(index+1);
-  const actions=document.createElement('div');actions.className='vector-card-actions';
-  const replace=document.createElement('button');replace.type='button';replace.className='vector-replace-btn';replace.textContent='جایگزینی';
-  replace.addEventListener('click',()=>{
-   const existing=figure.querySelector('.vector-options-grid');
-   if(existing){existing.remove();return}
-   const bank=window.LEGAL_VECTOR_BANK||{};
-   const total=Math.max(0,Number(typeof bank.sceneArtworkCount==='function'?bank.sceneArtworkCount(kind):(bank[kind]||[]).length)||0);
-   const current=vectorVariantHistory.has(index)?vectorVariantHistory.get(index):-1;
-   const options=Array.from({length:total},(_,variant)=>variant).filter(variant=>variant!==current);
-   const grid=document.createElement('div');grid.className='vector-options-grid';
-   options.forEach(variant=>{
-    const option=document.createElement('button');option.type='button';option.className='vector-option';
-    const svg=foregroundSvg(kind,variant),thumb=document.createElement('img');
-    thumb.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-    thumb.alt='طرح جایگزین '+(variant+1);
-    const label=document.createElement('span');label.textContent='گزینه '+(variant+1);
-    option.append(thumb,label);
-    option.addEventListener('click',async()=>{
-     grid.querySelectorAll('button').forEach(button=>button.disabled=true);
-     const previousImage=vectorForegroundCache[key];
-     delete vectorForegroundCache[key];
-     const selected=await cacheVectorImage(vectorForegroundCache,key,svg);
-     if(!selected){
-      vectorForegroundCache[key]=previousImage;
-      grid.querySelectorAll('button').forEach(button=>button.disabled=false);
-      $('vectorReviewStatus').textContent='بارگذاری این طرح ممکن نشد؛ گزینه دیگری را انتخاب کن.';
-      return;
-     }
-     vectorVariantHistory.set(index,variant);
-     let used=usedVectorVariants.get(kind);if(!used){used=new Set();usedVectorVariants.set(kind,used)}used.add(variant);
-     removedVectorIndices.delete(index);
-     renderVectorReview(sceneList);
-     $('vectorReviewStatus').textContent='طرح انتخاب‌شده برای صحنه '+(index+1)+' جایگزین شد.';
-    });
-    grid.append(option);
-   });
-   if(!options.length){const empty=document.createElement('p');empty.className='hint';empty.textContent='گزینه جایگزین دیگری برای این دسته موجود نیست.';grid.append(empty)}
-   figure.append(grid);
-  });
-  const remove=document.createElement('button');remove.type='button';remove.className='vector-remove-btn';remove.textContent='حذف';
-  remove.addEventListener('click',()=>{
-   delete vectorForegroundCache[key];removedVectorIndices.add(index);figure.remove();
-   $('vectorReviewStatus').textContent='وکتور صحنه '+(index+1)+' حذف شد؛ برای ساخت جایگزین از دکمه پایین استفاده کن.';
-  });
-  actions.append(replace,remove);figure.append(preview,caption,actions);gallery.append(figure);
- });
- $('vectorReviewStatus').textContent='وکتورهای آماده: '+count+' از '+sceneList.length+' صحنه. برای جایگزینی، یکی از طرح‌های پیشنهادی را انتخاب کن.';
-}
-async function regenerateSingleVector(index,list){
- const scene=list[index],kind=sceneKind(scene),key=vectorReviewKey(scene,index);
- const variant=chooseVectorVariant(kind,index);
- const img=await cacheVectorImage(vectorForegroundCache,key,foregroundSvg(kind,variant));
- if(img)removedVectorIndices.delete(index);
- return img;
-}
-async function regenerateRemovedVectors(){
- const list=scenes(),indices=[...removedVectorIndices].filter(i=>i<list.length);
- if(!indices.length){$('vectorReviewStatus').textContent='وکتور حذف‌شده‌ای برای جایگزینی وجود ندارد.';return}
- const btn=$('vectorGenerateMissing');btn.disabled=true;
- try{
-  for(const index of indices){await regenerateSingleVector(index,list)}
-  renderVectorReview(list);
- }finally{btn.disabled=false}
-}
-const vectorMissingButton=$('vectorGenerateMissing');
-if(vectorMissingButton)vectorMissingButton.addEventListener('click',regenerateRemovedVectors);
 async function preloadVectorArt(sceneList){
  const total=sceneList.length;
- // هر عکس موفق فقط یک بار در همین ویدئو استفاده شود تا پس‌زمینه اسلایدها تکراری نشود.
  const usedBackgroundUrls=new Set();
  for(let index=0;index<total;index++){
   if(renderStopRequested)return;
-  const kind=sceneKind(sceneList[index]),key=kind+'-'+index;
+  const kind=sceneKind(sceneList[index]);
   if($('status'))$('status').textContent='در حال بارگذاری تصویر پس‌زمینه متناسب با اسلاید '+(index+1)+' از '+total+'...';
   diagnosticLog('تصویر','شروع بارگذاری اسلاید '+(index+1)+' از '+total+'؛ دسته تشخیص‌داده‌شده: '+kind);
-  if(removedVectorIndices.has(index))continue;
-  const variant=chooseVectorVariant(kind,index);
-  const vector=await cacheVectorImage(vectorForegroundCache,key,foregroundSvg(kind,variant));
-  if(!vector)diagnosticLog('خطا','ساخت تصویر وکتور جلویی برای اسلاید '+(index+1)+' ناموفق بود.');
   const preferred=backgroundPhotoUrls[kind]||backgroundPhotoUrls.justice||[];
   const fallback=backgroundPhotoUrls.justice||[];
   let photo=loadedImages[index]||null;
@@ -702,12 +491,10 @@ async function preloadVectorArt(sceneList){
   if(!photo)diagnosticLog('خطا','هیچ تصویر پس‌زمینه‌ای برای اسلاید '+(index+1)+' بارگذاری نشد؛ ویدئو با پس‌زمینه گرافیکی ادامه می‌یابد.');
   else diagnosticLog('تصویر','پس‌زمینه اختصاصی اسلاید '+(index+1)+' انتخاب شد؛ تصویر تکراری برای اسلایدهای بعدی استفاده نمی‌شود.');
  }
- renderVectorReview(sceneList);
 }
 function sceneImage(scene,index){
  return loadedImages[index]||photoBackgroundCache['auto-'+index]||null;
 }
-function foregroundImage(scene,index){return vectorForegroundCache[sceneKind(scene)+'-'+index]||null}
 
 function draw(text,index,total,img,progress=1){
   const p=palette();ctx.clearRect(0,0,720,1280);
