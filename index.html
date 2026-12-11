@@ -743,7 +743,7 @@ function draw(text,index,total,img,progress=1){
   while(lines.length>4&&fontSize>22){fontSize-=2;ctx.font='700 '+fontSize+'px Vazirmatn, IRANSans, Tahoma, sans-serif';lines=wrap(String(text||''),500);}
   ctx.font='700 '+fontSize+'px Vazirmatn, IRANSans, Tahoma, sans-serif';const lineH=Math.min(46,Math.max(36,fontSize+12));
   if(lines.length>5)lines=lines.slice(0,4).concat(lines.slice(4).join(' '));
-  const textStart=1015-(lines.length-1)*lineH/2;ctx.fillStyle='#ffffff';lines.forEach((line,i)=>ctx.fillText(line,360,textStart+i*lineH));ctx.restore();
+  const textStart=1045-(lines.length-1)*lineH/2;ctx.fillStyle='#ffffff';lines.forEach((line,i)=>ctx.fillText(line,360,textStart+i*lineH));ctx.restore();
   // Creator credit sits below the scenario, inside the lower-third panel.
   ctx.save();ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle='#e7c77f';ctx.globalAlpha=.9;ctx.font='600 18px Vazirmatn, IRANSans, Tahoma, sans-serif';ctx.fillText('مجید خاتمی | وکیل',360,1135);ctx.restore();
   ctx.save();ctx.fillStyle=p.gold;ctx.globalAlpha=.35;ctx.beginPath();ctx.roundRect(38,1244,644,5,3);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.roundRect(38,1244,Math.max(4,644*(index+progress)/total),5,3);ctx.fill();ctx.restore();
