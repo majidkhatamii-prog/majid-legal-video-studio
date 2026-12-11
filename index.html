@@ -126,6 +126,11 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 }
 
 
+
+.image-order-topic{display:block;font-size:12px;font-weight:800;color:#263b59;line-height:1.7;overflow-wrap:anywhere}
+.image-order-placeholder{display:flex;align-items:center;justify-content:center;text-align:center;padding:5px;color:#8a8f98;font-size:10px;font-weight:700;background:#f4f1e9;border-style:dashed}
+.image-order-empty{background:#fcfbf8;border-style:dashed}
+.image-order-missing{font-size:10px;color:#8a8f98;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -555,10 +560,62 @@ function draw(text,index,total,img,progress=1){
   ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle='#f1d58a';ctx.font='700 22px Vazirmatn, IRANSans, Tahoma, sans-serif';ctx.fillText('مجید خاتمی | وکیل',360,1238);ctx.restore();
   ctx.save();ctx.fillStyle=p.gold;ctx.globalAlpha=.35;ctx.beginPath();ctx.roundRect(38,1265,644,4,2);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.roundRect(38,1265,Math.max(4,644*(index+progress)/total),4,2);ctx.fill();ctx.restore();
 }
-function showImageOrder(){const box=$('imageOrder');box.innerHTML='';selectedImageFiles.forEach((f,i)=>{const item=document.createElement('div');item.className='image-order-item image-order-entry';const thumb=document.createElement('img');thumb.className='image-order-thumb';thumb.alt='پیش‌نمایش تصویر '+(i+1);thumb.src=imagePreviewUrls[i]||'';const meta=document.createElement('div');meta.className='image-order-meta';const number=document.createElement('span');number.className='image-order-number';number.textContent='تصویر '+(i+1)+' · '+(i+1)+'ام';const name=document.createElement('span');name.className='image-order-name';name.textContent=f.name;meta.append(number,name);const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=i===0;up.title='انتقال به قبل';up.setAttribute('aria-label','انتقال تصویر '+(i+1)+' به جایگاه قبلی');up.onclick=()=>moveImage(i,-1);const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=i===selectedImageFiles.length-1;down.title='انتقال به بعد';down.setAttribute('aria-label','انتقال تصویر '+(i+1)+' به جایگاه بعدی');down.onclick=()=>moveImage(i,1);item.append(thumb,meta,up,down);box.append(item)});if(!selectedImageFiles.length)box.textContent='تصویر پس‌زمینه برای هر صحنه به‌صورت خودکار انتخاب می‌شود.'}
+function sceneTopic(text){
+ const value=String(text||'').replace(/[،؛.!؟:]+/g,' ').replace(/\\s+/g,' ').trim();
+ const rules=[
+  [/پیش.?خرید|پیش.?فروش/,'قرارداد پیش‌فروش'],
+  [/قرارداد|مبایعه.?نامه|تعهدنامه/,'تنظیم و مفاد قرارداد'],
+  [/مصالح|سیمان|میلگرد|گرانی|افزایش قیمت/,'افزایش قیمت مصالح ساختمانی'],
+  [/تحویل|تاخیر|تأخیر|نیمه.?کاره/,'تحویل ندادن یا تأخیر در ساخت'],
+  [/سند|ثبت|مالکیت|ثبتی/,'سند و مالکیت ملک'],
+  [/جعل|امضا|اثر انگشت/,'جعل و اصالت سند'],
+  [/چک|صیاد/,'چک و مطالبه وجه'],
+  [/سفته/,'سفته و تعهدات مالی'],
+  [/مطالبه وجه|طلب|بدهی|پرداخت/,'مطالبه وجه و بدهی'],
+  [/ارث|وراث|میراث|ترکه/,'ارث و تقسیم ماترک'],
+  [/طلاق|مهریه|نفقه|حضانت/,'دعاوی خانواده'],
+  [/سرقت|کلاهبرداری|خیانت در امانت|جرم|کیفری/,'موضوعات کیفری'],
+  [/تصادف|خسارت|دیه/,'تصادف و مطالبه خسارت'],
+  [/کارگر|کارفرما|حقوق کار/,'روابط کارگر و کارفرما'],
+  [/اجاره|مستاجر|موجر|تخلیه/,'اجاره و تخلیه ملک'],
+  [/ساختمان|آپارتمان|ملک|خانه|زمین/,'ملک و ساختمان']
+ ];
+ for(const [pattern,label] of rules){if(pattern.test(value))return label;}
+ return value.length>42?value.slice(0,42).trim()+'…':(value||'موضوع این اسلاید مشخص نشده');
+}
+function showImageOrder(){
+ const box=$('imageOrder');box.innerHTML='';
+ const sceneList=scenes(),count=Math.max(sceneList.length,selectedImageFiles.length);
+ for(let i=0;i<count;i++){
+  const file=selectedImageFiles[i],item=document.createElement('div');
+  item.className='image-order-item image-order-entry'+(file?'':' image-order-empty');
+  if(file){
+   const thumb=document.createElement('img');thumb.className='image-order-thumb';thumb.alt='تصویر اسلاید '+(i+1);thumb.src=imagePreviewUrls[i]||'';item.append(thumb);
+  }else{
+   const placeholder=document.createElement('div');placeholder.className='image-order-thumb image-order-placeholder';placeholder.textContent='بدون عکس';item.append(placeholder);
+  }
+  const meta=document.createElement('div');meta.className='image-order-meta';
+  const number=document.createElement('span');number.className='image-order-number';number.textContent='اسلاید '+(i+1);
+  const topic=document.createElement('span');topic.className='image-order-topic';
+  topic.textContent='موضوع: '+(sceneList[i]?sceneTopic(sceneList[i]):'تصویر اضافی؛ اسلایدی برای آن وجود ندارد');
+  meta.append(number,topic);
+  if(file){const name=document.createElement('span');name.className='image-order-name';name.textContent=file.name;meta.append(name);}
+  item.append(meta);
+  if(file){
+   const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=i===0;up.title='انتقال تصویر به اسلاید قبلی';up.setAttribute('aria-label','انتقال تصویر اسلاید '+(i+1)+' به اسلاید قبلی');up.onclick=()=>moveImage(i,-1);
+   const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=i===selectedImageFiles.length-1;down.title='انتقال تصویر به اسلاید بعدی';down.setAttribute('aria-label','انتقال تصویر اسلاید '+(i+1)+' به اسلاید بعدی');down.onclick=()=>moveImage(i,1);
+   item.append(up,down);
+  }else{
+   const status=document.createElement('span');status.className='image-order-missing';status.textContent='عکس انتخاب نشده';item.append(status);
+  }
+  box.append(item);
+ }
+ if(!count)box.textContent='ابتدا سناریو را وارد کن؛ موضوع هر اسلاید هنگام انتخاب تصویر نمایش داده می‌شود.';
+}
 function imageFileKey(file){return [file.name,file.size,file.lastModified,file.type].join('|')}
 function syncImageInputFiles(){const input=$('images');try{const transfer=new DataTransfer();selectedImageFiles.forEach(file=>transfer.items.add(file));input.files=transfer.files;}catch(error){console.warn('مرورگر اجازه همگام‌سازی فهرست فایل‌ها را نداد؛ فهرست داخلی تصاویر حفظ می‌شود.',error)}}
 function moveImage(index,delta){const target=index+delta;if(target<0||target>=selectedImageFiles.length)return;[selectedImageFiles[index],selectedImageFiles[target]]=[selectedImageFiles[target],selectedImageFiles[index]];[imagePreviewUrls[index],imagePreviewUrls[target]]=[imagePreviewUrls[target],imagePreviewUrls[index]];syncImageInputFiles();showImageOrder()}
+$('script').addEventListener('input',showImageOrder);
 $('images').addEventListener('change',function(){const chosen=Array.from(this.files||[]);const existing=new Set(selectedImageFiles.map(imageFileKey));let added=0;for(const file of chosen){const key=imageFileKey(file);if(existing.has(key))continue;existing.add(key);selectedImageFiles.push(file);imagePreviewUrls.push(URL.createObjectURL(file));added++;}syncImageInputFiles();showImageOrder();if(added&&$('status'))$('status').textContent=added+' تصویر جدید اضافه شد؛ مجموع تصاویر اختصاصی: '+selectedImageFiles.length+' تصویر.'});
 async function loadImages(){
  imageUrls.forEach(URL.revokeObjectURL);imageUrls=[];loadedImages=[];
