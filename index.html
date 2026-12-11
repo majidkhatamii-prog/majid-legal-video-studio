@@ -526,28 +526,30 @@ function draw(text,index,total,img,progress=1){
   const panelX=78,panelY=1010,panelW=564,panelH=190;
   ctx.save();ctx.shadowColor='#00000055';ctx.shadowBlur=18;ctx.shadowOffsetY=7;ctx.fillStyle='rgba(10,24,44,.86)';ctx.beginPath();ctx.roundRect(panelX,panelY,panelW,panelH,22);ctx.fill();ctx.restore();
   ctx.save();ctx.textAlign='center';ctx.direction='rtl';
-  // متن سناریو در محدوده امن کادر می‌ماند و خطوط به‌صورت مرتب زیر هم قرار می‌گیرند.
+  // متن سناریو با فونت درشت‌تر، فاصله خطوط بیشتر و حداکثر سه خط خوانا.
   const scenario=String(text||'');
-  let fontSize=20,lines=[];
-  const makeLines=()=>scenario.split(/\n+/).flatMap(part=>wrap(part,480));
+  const textWidth=510;
+  let fontSize=30,lines=[];
+  const makeLines=()=>scenario.split(/\\n+/).flatMap(part=>wrap(part,textWidth));
   do{
     ctx.font='700 '+fontSize+'px Vazirmatn, IRANSans, Tahoma, sans-serif';
     lines=makeLines();
-    if(lines.length<=5||fontSize<=15)break;
+    if(lines.length<=3||fontSize<=22)break;
     fontSize-=1;
   }while(true);
-  if(lines.length>5){
-    lines=lines.slice(0,5);
-    const last=lines[4];
-    lines[4]=last.length>34?last.slice(0,33)+'…':last+'…';
+  if(lines.length>3){
+    lines=lines.slice(0,3);
+    let last=lines[2]||'';
+    while(last&&ctx.measureText(last+'…').width>textWidth)last=last.slice(0,-1);
+    lines[2]=last+'…';
   }
   ctx.font='700 '+fontSize+'px Vazirmatn, IRANSans, Tahoma, sans-serif';
-  const lineH=Math.min(27,fontSize+5);
-  const textAreaTop=1020,textAreaBottom=1155;
+  const lineH=Math.round(fontSize*1.48);
+  const textAreaTop=1022,textAreaBottom=1180;
   const blockHeight=(lines.length-1)*lineH;
-  const firstY=(textAreaTop+textAreaBottom)/2-blockHeight/2+fontSize/2;
+  const firstY=(textAreaTop+textAreaBottom)/2-blockHeight/2+fontSize*.36;
   ctx.fillStyle='#ffffff';
-  lines.forEach((line,i)=>ctx.fillText(line,360,firstY+i*lineH,480));
+  lines.forEach((line,i)=>ctx.fillText(line,360,firstY+i*lineH,textWidth));
   ctx.restore();
   // نام وکیل فقط به‌صورت نوشته؛ بدون مستطیل، پس‌زمینه یا سایه در پیش‌نمایش و خروجی.
   ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle='#f1d58a';ctx.font='700 22px Vazirmatn, IRANSans, Tahoma, sans-serif';ctx.fillText('مجید خاتمی | وکیل',360,1238);ctx.restore();
