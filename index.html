@@ -570,7 +570,7 @@ function draw(text,index,total,img,progress=1){
 function sceneTopic(text){
  const value=String(text||'')
   .replace(/[ي]/g,'ی').replace(/[ك]/g,'ک')
-  .replace(/[\\u200c\\s]+/g,' ').replace(/[،؛.!؟:]+/g,' ').trim();
+  .replace(/[\u200c\s]+/g,' ').replace(/[،؛.!؟:]+/g,' ').trim();
  if(!value)return 'موضوع این اسلاید مشخص نشده';
  // قواعد اختصاصی‌تر در ابتدای فهرست قرار گرفته‌اند تا موضوع کلی، موضوع دقیق‌تر را نپوشاند.
  const rules=[
