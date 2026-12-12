@@ -873,28 +873,28 @@ recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.war
    ]);
   }
   const totalVoiceMs=Number.isFinite(narrationElement.duration)&&narrationElement.duration>0?Math.min(300000,narrationElement.duration*1000):180000;
-  // صدای فایل یکپارچه پیوسته پخش می‌شود؛ زمان اضافه فقط از سهم زمانی صحنه‌های دیگر بازتوزیع می‌شود تا مکث صوتی ایجاد نشود.
+  // فایل TinyAva از ابتدا تا انتها پیوسته پخش می‌شود؛ زمان اضافه فقط به نمایش تصویر افزوده می‌شود.
   const rawSceneWords=s.map(text=>Math.max(1,(String(text).match(/\S+/g)||[]).length));
   const totalWords=rawSceneWords.reduce((sum,value)=>sum+value,0);
-  const msPerWord=totalVoiceMs/Math.max(1,totalWords);
-  const sceneWeights=rawSceneWords.map((words)=>words+(words<=5?2400:(words>=18?5200:1100))/Math.max(1,msPerWord));
-  const totalSceneWeight=sceneWeights.reduce((sum,value)=>sum+value,0);
+  const sceneDurations=rawSceneWords.map(words=>{
+   const speechShare=totalVoiceMs*words/Math.max(1,totalWords);
+   const visualExtra=words<=5?2400:(words>=18?5200:2100);
+   return speechShare+visualExtra;
+  });
   await narrationElement.play();
   const narrationStart=performance.now();
-  let sceneOffsetMs=0;
   for(let i=0;i<s.length&&!renderStopRequested;i++){
-   const sceneDurationMs=totalVoiceMs*sceneWeights[i]/totalSceneWeight;
-   const sceneStartMs=sceneOffsetMs,sceneEndMs=sceneStartMs+sceneDurationMs;
-   $('status').textContent='در حال ضبط گویندگی از ابتدای ویدئو؛ صحنه '+(i+1)+' از '+s.length;
+   const sceneDurationMs=sceneDurations[i];
+   $('status').textContent='در حال ضبط گویندگی پیوسته؛ صحنه '+(i+1)+' از '+s.length;
    const img=sceneImage(s[i],i);
-   while(narrationElement.currentTime*1000<sceneEndMs&&!narrationElement.ended&&!renderStopRequested){
-    const progress=Math.max(0,Math.min(1,(narrationElement.currentTime*1000-sceneStartMs)/sceneDurationMs));
+   const sceneStart=performance.now();
+   while(performance.now()-sceneStart<sceneDurationMs&&!renderStopRequested){
+    const progress=Math.max(0,Math.min(1,(performance.now()-sceneStart)/sceneDurationMs));
     draw(s[i],i,s.length,img,progress);
     await new Promise(resolve=>requestAnimationFrame(resolve));
    }
-   sceneOffsetMs=sceneEndMs;
-   // هیچ مکث یا توقفی روی صدای TinyAva اعمال نمی‌شود؛ سهم زمانی صحنه‌های کوتاه و بلند در زمان‌بندی تصویر لحاظ شده است.
   }
+  // اگر صدای پیوسته پس از پایان زمان اسلایدها ادامه داشت، تصویر پایانی تا پایان صدا نمایش داده می‌شود.
   while(!narrationElement.ended&&performance.now()-narrationStart<totalVoiceMs+3000&&!renderStopRequested){
    const last=s.length-1;
    draw(s[last],last,s.length,sceneImage(s[last],last),1);
