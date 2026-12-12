@@ -400,6 +400,24 @@ function palette(){const t=$('theme').value;return t==='light'?{bg:'#f4f0e6',pan
 
 
 const photoBackgroundCache={};
+// دریافت و نگهداری تصویر پس‌زمینه؛ این تابع در preloadVectorArt استفاده می‌شود.
+async function cachePhoto(key,url){
+ if(photoBackgroundCache[key])return photoBackgroundCache[key];
+ if(!url)return null;
+ const img=new Image();
+ img.crossOrigin='anonymous';
+ try{
+  await Promise.race([
+   new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('بارگذاری تصویر ناموفق بود'));img.src=url}),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('مهلت بارگذاری تصویر تمام شد')),10000))
+  ]);
+  photoBackgroundCache[key]=img;
+  return img;
+ }catch(error){
+  console.warn('تصویر پس‌زمینه بارگذاری نشد:',url,error.message);
+  return null;
+ }
+}
 function sceneKind(text){
  const t=String(text||'').replace(/[\\s\\u200c]+/g,' ').toLowerCase();
  // موضوعات بسیار مشخص پیش از دسته‌های عمومی بررسی می‌شوند.
