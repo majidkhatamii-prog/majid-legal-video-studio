@@ -707,7 +707,7 @@ function stop(){if(timer){if(typeof timer.stop==='function')timer.stop();else cl
 async function play(){try{stop();$('status').textContent='در حال آماده‌سازی پیش‌نمایش...';await loadImages();const s=scenes();if(!s.length){$('status').textContent='ابتدا سناریو را وارد کنید.';return}await preloadVectorArt(s);let previewVoices=[];if($('autoNarration').checked&&localTtsConnected){$('status').textContent='در حال ساخت گویندگی هر اسلاید برای پیش‌نمایش...';for(let i=0;i<s.length;i++)previewVoices.push(await synthesizeLocal(s[i]));}let stopped=false;timer={stop:()=>{stopped=true}};$('stopBtn').disabled=false;$('status').textContent='پیش‌نمایش خودکار بر اساس پایان گویندگی در حال پخش است.';for(let i=0;i<s.length&&!stopped;i++){let audio=null,audioUrl=null,start=performance.now();if(previewVoices[i]){audioUrl=URL.createObjectURL(previewVoices[i]);audio=new Audio(audioUrl);try{await audio.play()}catch(e){audio=null}}const knownDuration=audio&&Number.isFinite(audio.duration)&&audio.duration>0?audio.duration*1000:Math.max(2200,s[i].trim().split(/\\s+/).length*380);while(!stopped&&(audio?!audio.ended&&performance.now()-start<knownDuration+2500:performance.now()-start<knownDuration)){const elapsed=performance.now()-start;draw(s[i],i,s.length,sceneImage(s[i],i),Math.min(1,elapsed/knownDuration));await new Promise(resolve=>requestAnimationFrame(resolve));}if(audio){audio.pause();audio.src='';}
 if(i<s.length-1&&!stopped){
  const wordCount=String(s[i]).trim().split(/\s+/).filter(Boolean).length;
- const transitionPause=wordCount<=5?650:(wordCount>=24?900:750);
+ const transitionPause=wordCount<=5?900:(wordCount>=24?1500:1100);
  draw(s[i],i,s.length,sceneImage(s[i],i),1);
  await new Promise(resolve=>setTimeout(resolve,transitionPause));
 }
@@ -887,7 +887,7 @@ recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.war
    if(i<s.length-1&&!narrationElement.ended&&!renderStopRequested){
     narrationElement.pause();
     const wordCount=String(s[i]).trim().split(/\s+/).filter(Boolean).length;
-    const transitionPause=wordCount<=5?650:(wordCount>=24?900:750);
+    const transitionPause=wordCount<=5?900:(wordCount>=24?1500:1100);
     draw(s[i],i,s.length,img,1);
     await new Promise(resolve=>setTimeout(resolve,transitionPause));
     if(!renderStopRequested)await narrationElement.play();
@@ -928,7 +928,7 @@ for(let i=0;i<s.length&&!renderStopRequested;i++){
  // مکث کوتاه پس از پایان صدای هر اسلاید؛ متناسب با طول متن.
  if(i<s.length-1&&!renderStopRequested){
   const wordCount=String(s[i]).trim().split(/\s+/).filter(Boolean).length;
-  const transitionPause=wordCount<=5?650:(wordCount>=24?900:750);
+  const transitionPause=wordCount<=5?900:(wordCount>=24?1500:1100);
   draw(s[i],i,s.length,img,1);
   await new Promise(resolve=>setTimeout(resolve,transitionPause));
  }
@@ -983,6 +983,6 @@ window.addEventListener('error',event=>{
  if(status&&toolbarStatus){const observer=new MutationObserver(()=>{toolbarStatus.textContent=status.textContent});observer.observe(status,{childList:true,subtree:true,characterData:true});}
 })();showImageOrder();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw('سناریوی حقوقی خود را وارد کنید',0,1,null));else draw('سناریوی حقوقی خود را وارد کنید',0,1,null);
 </script>
-<script src="./ai-assistant.js?v=20261212-sync-title-v3"></script>
+<script src="./ai-assistant.js?v=20261212-sync-title-v4"></script>
 <script src="./ai-image-engine.js?v=20261209-queuefix1"></script>
 </body></html>
