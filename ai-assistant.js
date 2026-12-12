@@ -175,12 +175,7 @@ $("copyLegalStoryPrompt").addEventListener("click", async () => {
     status("دسترسی کپی خودکار ممکن نشد؛ دستور آماده‌شده موقتاً در کادر روایت قرار گرفت تا آن را دستی کپی کنی.");
   }
 });
-$("openChatGPTStory").addEventListener("click", () => {
-  const prompt = promptText();
-  if (!prompt) { status("ابتدا شرح پرونده را وارد کن."); return; }
-  window.open("https://chatgpt.com/", "_blank", "noopener");
-  status("ChatGPT در تب جدا باز شد. اگر هنوز دستور را کپی نکرده‌ای، ابتدا روی «آماده‌سازی دستور روایت‌سازی» بزن؛ سپس متن را در ChatGPT بچسبان.");
-});
+
 $("useLegalStory").addEventListener("click", () => {
   const story = $("legalStoryResult").value.trim();
   if (!story) { status("ابتدا روایت نهایی را در کادر بالا وارد کن."); return; }
