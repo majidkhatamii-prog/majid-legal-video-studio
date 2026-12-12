@@ -13,6 +13,10 @@ style.textContent = `
 #legalStoryStudio{border:1px solid #d8c69e;background:linear-gradient(145deg,#fbf8f0,#fff);border-radius:15px;padding:15px;margin:14px 0 18px}
 #legalStoryStudio h3{font-size:15px;color:#172b4b;margin:0 0 5px}
 #legalStoryStudio .story-intro{font-size:12px;line-height:2;color:#657184;margin:0 0 10px}
+#legalStoryStudio .story-api{border:1px solid #d9e3df;background:#f4f8f6;padding:10px;border-radius:10px;margin:10px 0}
+#legalStoryStudio .story-api input{width:100%;direction:ltr;text-align:left;box-sizing:border-box;margin:6px 0;padding:10px;border:1px solid #cbd5d1;border-radius:8px}
+#legalStoryStudio .story-api small{display:block;color:#63716c;line-height:1.9}
+#legalStoryStudio button:disabled{opacity:.6;cursor:wait}
 #legalStoryStudio .story-modes{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
 #legalStoryStudio button{margin:0;padding:9px 12px;font-size:12px}
 #legalStoryStudio button.story-active{background:linear-gradient(135deg,#176447,#21815b);color:white}
@@ -29,7 +33,8 @@ const box = document.createElement("section");
 box.id = "legalStoryStudio";
 box.innerHTML = `
   <h3>استودیوی داستان‌سازی حقوقی</h3>
-  <p class="story-intro">متن خام پرونده را بده تا بر اساس واقعیت‌های آن، روایت حقوقی جذاب و مناسب ریلز آماده کنی؛ یا اگر داستان آماده داری، مستقیم از حالت دستی استفاده کن.</p>
+  <p class="story-intro">متن خام پرونده را وارد کن تا موتور هوشمند، روایت حقوقی جذاب و مناسب ریلز بسازد؛ حالت دستی هم حفظ شده است.</p>
+  <div class="story-api"><strong>اتصال موتور هوشمند رایگان</strong><input id="openRouterKey" type="password" autocomplete="off" placeholder="کلید API از OpenRouter را اینجا وارد کن"><div class="story-actions"><button type="button" id="saveStoryKey">ذخیره موقت کلید</button><button type="button" class="alt" id="clearStoryKey">پاک‌کردن کلید</button></div><small>کلید فقط در حافظه موقت همین مرورگر (تا زمان بستن تب) نگهداری می‌شود و داخل GitHub یا فایل سایت ذخیره نمی‌شود. برای پرونده‌های محرمانه، متن هویت‌زدایی‌شده وارد کن.</small></div>
   <div class="story-modes">
     <button type="button" class="story-active" id="storyModeAI">روایت‌سازی از پرونده</button>
     <button type="button" class="alt" id="storyModeManual">ورود دستی داستان</button>
@@ -38,8 +43,8 @@ box.innerHTML = `
     <label for="rawLegalCase">متن خام پرونده / شرح اتفاقات</label>
     <textarea id="rawLegalCase" placeholder="اتفاقات پرونده را با جزئیاتی که می‌دانی بنویس؛ چه کسی چه کاری کرد، اختلاف از کجا شروع شد و نتیجه یا وضعیت پرونده چیست؟"></textarea>
     <div class="story-actions">
-      <button type="button" id="copyLegalStoryPrompt">آماده‌سازی دستور روایت‌سازی</button>
-      <button type="button" class="alt" id="openChatGPTStory">بازکردن ChatGPT</button>
+      <button type="button" id="generateLegalStory">ساخت روایت هوشمند</button>
+      <button type="button" class="alt" id="copyLegalStoryPrompt">کپی دستور روایت</button>
     </div>
     <label for="legalStoryResult">روایت نهایی تولیدشده</label>
     <textarea id="legalStoryResult" placeholder="روایتی را که در ChatGPT آماده شد، اینجا بچسبان؛ سپس آن را به سناریوی ویدئو منتقل کن."></textarea>
@@ -48,7 +53,7 @@ box.innerHTML = `
       <button type="button" class="alt" id="copyLegalStoryResult">کپی روایت</button>
     </div>
     <p class="story-status" id="legalStoryStatus" role="status" aria-live="polite"></p>
-    <div class="story-note">نکته شفاف: چون سایت به API هوش مصنوعی متصل نیست، تولید متن داخل خود سایت به‌صورت خودکار ممکن نیست. این بخش متن پرونده و دستور حرفه‌ای را آماده و به ChatGPT منتقل می‌کند؛ بعد روایت نهایی را اینجا وارد می‌کنی. هیچ هزینه یا کلید API لازم نیست.</div>
+    <div class="story-note">موتور از مسیر مدل‌های رایگان OpenRouter استفاده می‌کند؛ سهمیه رایگان محدود است و دسترسی از داخل ایران باید عملاً آزمایش شود. برای جلوگیری از افشای کلید، آن را در مخزن سایت قرار نمی‌دهیم. متن پرونده‌های محرمانه را بدون نام، کدملی، شماره تماس و مشخصات شناسایی وارد کن.</div>
   </div>
   <div id="storyManualPane" class="story-pane" hidden>
     <p class="story-intro">در حالت دستی، سناریوی آماده را در کادر اصلی «سناریو» وارد کن. این بخش فقط حالت دستی را فعال می‌کند و متن تو را تغییر نمی‌دهد.</p>
@@ -84,6 +89,68 @@ const promptText = () => {
 شرح پرونده:
 ${facts}`;
 };
+
+
+// کلید فقط تا پایان نشست مرورگر نگهداری می‌شود؛ هرگز در مخزن یا فایل‌های سایت نوشته نمی‌شود.
+const keyField = $("openRouterKey");
+try { keyField.value = sessionStorage.getItem("legalStoryOpenRouterKey") || ""; } catch (_) {}
+$("saveStoryKey").addEventListener("click", () => {
+  const key = keyField.value.trim();
+  if (!key) { status("ابتدا کلید API را وارد کن."); return; }
+  try { sessionStorage.setItem("legalStoryOpenRouterKey", key); status("کلید فقط برای همین نشست مرورگر ذخیره شد."); }
+  catch (_) { status("ذخیره موقت ممکن نشد؛ کلید را وارد کن و مستقیم روایت‌سازی را بزن."); }
+});
+$("clearStoryKey").addEventListener("click", () => {
+  keyField.value = "";
+  try { sessionStorage.removeItem("legalStoryOpenRouterKey"); } catch (_) {}
+  status("کلید از حافظه موقت مرورگر پاک شد.");
+});
+$("generateLegalStory").addEventListener("click", async () => {
+  const facts = $("rawLegalCase").value.trim();
+  const apiKey = keyField.value.trim() || (() => { try { return sessionStorage.getItem("legalStoryOpenRouterKey") || ""; } catch (_) { return ""; } })();
+  if (!facts) { status("ابتدا شرح پرونده را وارد کن."); return; }
+  if (!apiKey) { status("برای اتصال موتور، یک کلید رایگان OpenRouter لازم است. کلید را در کادر بالا وارد کن."); keyField.focus(); return; }
+  const btn = $("generateLegalStory");
+  btn.disabled = true; btn.textContent = "در حال تحلیل پرونده و نگارش روایت...";
+  status("موتور در حال تحلیل موضوع، ترتیب اتفاقات و ساخت روایت است. ممکن است کمی زمان ببرد.");
+  try {
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + apiKey,
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://majidkhatamii-prog.github.io/majid-legal-video-studio/",
+        "X-Title": "Majid Legal Story Studio"
+      },
+      body: JSON.stringify({
+        model: "openrouter/free",
+        temperature: 0.85,
+        max_tokens: 1800,
+        messages: [
+          { role: "system", content: "تو یک نویسنده ارشد روایت‌های حقوقی ایران و ویراستار دقت حقوقی هستی. روایت باید زنده، طبیعی، پرکشش و قابل اجرا برای گویندگی فارسی باشد. هرگز واقعیت، ماده قانون، رأی، سند، مبلغ، تاریخ یا گفت‌وگوی ساختگی تولید نکن. ادعاها را از واقعیت‌های اثبات‌شده جدا کن. اگر داده کافی نیست، سؤال یا ابهام را شفاف اعلام کن. خروجی را برای ویدئوی حداکثر ۹۰ ثانیه آماده کن." },
+          { role: "user", content: promptText() + "\n\nالزامات تکمیلی: روایت را از حالت گزارش خشک خارج کن؛ با یک قلاب واقعی و دقیق شروع کن، تعارض انسانی پرونده را نشان بده، اطلاعات را قطره‌ای و با ریتم درست آشکار کن، به نقطه اوج برس و پایان معنادار اما غیرجعلی بده. جمله‌ها کوتاه و مناسب گویندگی باشند. صحنه‌ها را با خط جدا کن و در پایان موضوع تصویر هر صحنه و ابهام‌های حقوقی را فهرست کن. از مقدمه‌چینی و توضیح تکراری قانون خودداری کن." }
+        ]
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = data && data.error && data.error.message ? data.error.message : ("HTTP " + response.status);
+      throw new Error(detail);
+    }
+    const story = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if (!story || !String(story).trim()) throw new Error("مدل پاسخ متنی برنگرداند؛ دوباره تلاش کن.");
+    $("legalStoryResult").value = String(story).trim();
+    status("روایت آماده شد. آن را بررسی کن؛ سپس با دکمه انتقال، وارد سناریوی ویدئو کن.");
+  } catch (error) {
+    const msg = String(error && error.message || error);
+    if (/401|invalid.*key|unauthorized/i.test(msg)) status("کلید API معتبر نیست؛ کلید OpenRouter را بررسی کن.");
+    else if (/429|rate.?limit|quota/i.test(msg)) status("سهمیه رایگان موقتاً تمام شده یا محدودیت درخواست فعال است؛ بعداً دوباره امتحان کن.");
+    else if (/failed to fetch|network|cors/i.test(msg)) status("ارتباط با سرویس برقرار نشد. ممکن است دسترسی شبکه یا محدودیت منطقه‌ای مانع اتصال باشد.");
+    else status("خطا در ساخت روایت: " + msg.slice(0, 180));
+  } finally {
+    btn.disabled = false; btn.textContent = "ساخت روایت هوشمند";
+  }
+});
 
 $("storyModeAI").addEventListener("click", () => {
   $("storyAIPane").hidden = false; $("storyManualPane").hidden = true;
