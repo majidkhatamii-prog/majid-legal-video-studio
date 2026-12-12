@@ -924,13 +924,17 @@ for(let i=0;i<s.length&&!renderStopRequested;i++){
   await new Promise(resolve=>requestAnimationFrame(resolve));
  }
  if(voice&&!voice.ended)voice.pause();
- // مکث کوتاه پس از پایان صدای هر اسلاید؛ متناسب با طول متن.
- if(i<s.length-1&&!renderStopRequested){
-  const wordCount=String(s[i]).trim().split(/\s+/).filter(Boolean).length;
-  const transitionPause=wordCount<=5?1600:(wordCount>=24?1800:1200);
-  draw(s[i],i,s.length,img,1);
-  await new Promise(resolve=>setTimeout(resolve,transitionPause));
- }
+  // پس از پایان صدای هر اسلاید، فقط تصویر برای مدت کوتاهی با حرکت آرام ادامه می‌یابد.
+  if(i<s.length-1&&!renderStopRequested){
+   const wordCount=String(s[i]).trim().split(/\\s+/).filter(Boolean).length;
+   const visualHold=wordCount<=5?1600:(wordCount>=24?1800:0);
+   const holdStart=performance.now();
+   while(!renderStopRequested&&performance.now()-holdStart<visualHold){
+    const holdProgress=Math.min(1,.82+.18*(performance.now()-holdStart)/Math.max(1,visualHold));
+    draw(s[i],i,s.length,img,holdProgress);
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+   }
+  }
  if(voice&&musicGainNode)musicGainNode.gain.setTargetAtTime(.16,audioContext.currentTime,.25);
 }
 
