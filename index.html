@@ -710,7 +710,7 @@ function stop(){if(timer){if(typeof timer.stop==='function')timer.stop();else cl
 async function play(){try{stop();$('status').textContent='در حال آماده‌سازی پیش‌نمایش...';await loadImages();const s=scenes();if(!s.length){$('status').textContent='ابتدا سناریو را وارد کنید.';return}await preloadVectorArt(s);let previewVoices=[];if($('autoNarration').checked&&localTtsConnected){$('status').textContent='در حال ساخت گویندگی هر اسلاید برای پیش‌نمایش...';for(let i=0;i<s.length;i++)previewVoices.push(await synthesizeLocal(s[i]));}let stopped=false;timer={stop:()=>{stopped=true}};$('stopBtn').disabled=false;$('status').textContent='پیش‌نمایش خودکار بر اساس پایان گویندگی در حال پخش است.';for(let i=0;i<s.length&&!stopped;i++){let audio=null,audioUrl=null,start=performance.now();if(previewVoices[i]){audioUrl=URL.createObjectURL(previewVoices[i]);audio=new Audio(audioUrl);try{await audio.play()}catch(e){audio=null}}const knownDuration=audio&&Number.isFinite(audio.duration)&&audio.duration>0?audio.duration*1000:Math.max(2200,s[i].trim().split(/\\s+/).length*380);while(!stopped&&(audio?!audio.ended&&performance.now()-start<knownDuration+2500:performance.now()-start<knownDuration)){const elapsed=performance.now()-start;draw(s[i],i,s.length,sceneImage(s[i],i),Math.min(1,elapsed/knownDuration));await new Promise(resolve=>requestAnimationFrame(resolve));}if(audio){audio.pause();audio.src='';}
 if(i<s.length-1&&!stopped){
  const wordCount=String(s[i]).trim().split(/\s+/).filter(Boolean).length;
- const visualHold=wordCount<=5?2400:(wordCount>=18?5200:1100);
+ const visualHold=wordCount<=5?2400:(wordCount>=18?7000:1100);
  const holdStart=performance.now();
  while(!stopped&&performance.now()-holdStart<visualHold){
   const holdProgress=Math.min(1,.82+.18*(performance.now()-holdStart)/Math.max(1,visualHold));
@@ -878,7 +878,7 @@ recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.war
   const totalWords=rawSceneWords.reduce((sum,value)=>sum+value,0);
   const sceneDurations=rawSceneWords.map(words=>{
    const speechShare=totalVoiceMs*words/Math.max(1,totalWords);
-   const visualExtra=words<=5?2400:(words>=18?5200:2100);
+   const visualExtra=words<=5?2400:(words>=18?7000:2100);
    return speechShare+visualExtra;
   });
   await narrationElement.play();
@@ -921,7 +921,7 @@ for(let i=0;i<s.length&&!renderStopRequested;i++){
  }
  const fallbackDuration=Math.max(2200,Math.min(30000,s[i].trim().split(/\\s+/).length*380));
  const wordCount=String(s[i]).trim().split(/\\s+/).filter(Boolean).length;
- const visualHold=i<s.length-1?(wordCount<=5?2400:(wordCount>=18?5200:1100)):0;
+ const visualHold=i<s.length-1?(wordCount<=5?2400:(wordCount>=18?7000:1100)):0;
  const voiceDuration=voice&&Number.isFinite(voice.duration)&&voice.duration>0?Math.min(180000,voice.duration*1000):fallbackDuration;
  while(voice?!voice.ended&&performance.now()-start<voiceDuration&&!renderStopRequested:performance.now()-start<voiceDuration&&!renderStopRequested){
   const elapsed=performance.now()-start;
