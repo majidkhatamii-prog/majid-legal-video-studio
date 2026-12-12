@@ -556,7 +556,7 @@ function draw(text,index,total,img,progress=1){
     ctx.globalAlpha=1;ctx.drawImage(img,(720-w)/2+shiftX,(1280-h)/2+shiftY,w,h);
     ctx.fillStyle='#071426';ctx.globalAlpha=.12;ctx.fillRect(0,0,720,1280);ctx.globalAlpha=1;
   }
-  ctx.save();ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle=p.gold;ctx.globalAlpha=.96;ctx.beginPath();ctx.roundRect(245,75,230,54,18);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#101d35';ctx.font='800 23px Vazirmatn, IRANSans, Tahoma, sans-serif';ctx.fillText('نکته حقوقی',360,110);ctx.restore();
+  ctx.save();ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle=p.gold;ctx.globalAlpha=.96;ctx.beginPath();ctx.roundRect(245,75,230,54,18);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#101d35';ctx.font='800 23px Vazirmatn, IRANSans, Tahoma, sans-serif';const videoTitle=String($('headline')?.value||'').trim()||'ویدئوی حقوقی';ctx.fillText(videoTitle,360,110);ctx.restore();
   // Smaller, narrower lower-third subtitle panel.
   const panelX=78,panelY=1010,panelW=564,panelH=190;
   ctx.save();ctx.shadowColor='#00000055';ctx.shadowBlur=18;ctx.shadowOffsetY=7;ctx.fillStyle='rgba(10,24,44,.86)';ctx.beginPath();ctx.roundRect(panelX,panelY,panelW,panelH,22);ctx.fill();ctx.restore();
@@ -876,6 +876,15 @@ recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.war
     await new Promise(resolve=>requestAnimationFrame(resolve));
    }
    sceneOffsetMs=sceneEndMs;
+   // مکث کوتاه در مرز صحنه‌ها؛ گویندگی نیز در این فاصله متوقف می‌شود.
+   if(i<s.length-1&&!narrationElement.ended&&!renderStopRequested){
+    narrationElement.pause();
+    const wordCount=String(s[i]).trim().split(/\s+/).filter(Boolean).length;
+    const transitionPause=wordCount<=5?650:(wordCount>=24?900:750);
+    draw(s[i],i,s.length,img,1);
+    await new Promise(resolve=>setTimeout(resolve,transitionPause));
+    if(!renderStopRequested)await narrationElement.play();
+   }
   }
   while(!narrationElement.ended&&performance.now()-narrationStart<totalVoiceMs+3000&&!renderStopRequested){
    const last=s.length-1;
@@ -909,6 +918,13 @@ for(let i=0;i<s.length&&!renderStopRequested;i++){
   await new Promise(resolve=>requestAnimationFrame(resolve));
  }
  if(voice&&!voice.ended)voice.pause();
+ // مکث کوتاه پس از پایان صدای هر اسلاید؛ متناسب با طول متن.
+ if(i<s.length-1&&!renderStopRequested){
+  const wordCount=String(s[i]).trim().split(/\s+/).filter(Boolean).length;
+  const transitionPause=wordCount<=5?650:(wordCount>=24?900:750);
+  draw(s[i],i,s.length,img,1);
+  await new Promise(resolve=>setTimeout(resolve,transitionPause));
+ }
  if(voice&&musicGainNode)musicGainNode.gain.setTargetAtTime(.16,audioContext.currentTime,.25);
 }
 
@@ -960,6 +976,6 @@ window.addEventListener('error',event=>{
  if(status&&toolbarStatus){const observer=new MutationObserver(()=>{toolbarStatus.textContent=status.textContent});observer.observe(status,{childList:true,subtree:true,characterData:true});}
 })();showImageOrder();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw('سناریوی حقوقی خود را وارد کنید',0,1,null));else draw('سناریوی حقوقی خود را وارد کنید',0,1,null);
 </script>
-<script src="./ai-assistant.js?v=20261212-guide-removed-v2"></script>
+<script src="./ai-assistant.js?v=20261212-sync-title-v3"></script>
 <script src="./ai-image-engine.js?v=20261209-queuefix1"></script>
 </body></html>
