@@ -920,24 +920,22 @@ for(let i=0;i<s.length&&!renderStopRequested;i++){
   }
  }
  const fallbackDuration=Math.max(2200,Math.min(30000,s[i].trim().split(/\\s+/).length*380));
- const voiceDuration=voice&&Number.isFinite(voice.duration)&&voice.duration>0?Math.min(180000,voice.duration*1000+1800):fallbackDuration;
+ const wordCount=String(s[i]).trim().split(/\\s+/).filter(Boolean).length;
+ const visualHold=i<s.length-1?(wordCount<=5?1600:(wordCount>=24?1800:0)):0;
+ const voiceDuration=voice&&Number.isFinite(voice.duration)&&voice.duration>0?Math.min(180000,voice.duration*1000):fallbackDuration;
  while(voice?!voice.ended&&performance.now()-start<voiceDuration&&!renderStopRequested:performance.now()-start<voiceDuration&&!renderStopRequested){
   const elapsed=performance.now()-start;
-  draw(s[i],i,s.length,img,Math.min(1,elapsed/voiceDuration));
+  draw(s[i],i,s.length,img,Math.min(1,elapsed/(voiceDuration+visualHold)));
   await new Promise(resolve=>requestAnimationFrame(resolve));
  }
  if(voice&&!voice.ended)voice.pause();
-  // پس از پایان صدای هر اسلاید، فقط تصویر برای مدت کوتاهی با حرکت آرام ادامه می‌یابد.
-  if(i<s.length-1&&!renderStopRequested){
-   const wordCount=String(s[i]).trim().split(/\\s+/).filter(Boolean).length;
-   const visualHold=wordCount<=5?1600:(wordCount>=24?1800:0);
-   const holdStart=performance.now();
-   while(!renderStopRequested&&performance.now()-holdStart<visualHold){
-    const holdProgress=Math.min(1,.82+.18*(performance.now()-holdStart)/Math.max(1,visualHold));
-    draw(s[i],i,s.length,img,holdProgress);
-    await new Promise(resolve=>requestAnimationFrame(resolve));
-   }
-  }
+ // فقط حرکت تصویر در زمان اضافه ادامه دارد؛ فایل گویندگی بدون مکث و قطع‌و‌وصل پخش می‌شود.
+ const holdStart=performance.now();
+ while(!renderStopRequested&&performance.now()-holdStart<visualHold){
+  const holdProgress=Math.min(1,(voiceDuration+performance.now()-start)/(voiceDuration+visualHold));
+  draw(s[i],i,s.length,img,holdProgress);
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+ }
  if(voice&&musicGainNode)musicGainNode.gain.setTargetAtTime(.16,audioContext.currentTime,.25);
 }
 
