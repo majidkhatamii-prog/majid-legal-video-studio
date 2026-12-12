@@ -646,6 +646,12 @@ function detectSceneTopic(text){
  if(keywords)return keywords.length>52?keywords.slice(0,52).trim()+'…':keywords;
  return value.length>42?value.slice(0,42).trim()+'…':value;
 }
+function firstSlideSentence(text){
+ const value=String(text||'').trim();
+ if(!value)return '';
+ const match=value.match(/^[\\s\\S]*?[.!؟?](?=\\s|$)/);
+ return (match?match[0]:value).trim();
+}
 function sceneTopic(text){
  const key=String(text||'');
  return sceneTopicOverrides.get(key)||detectSceneTopic(key);
@@ -665,11 +671,8 @@ function showImageOrder(){
   item.append(thumbWrap);
   const meta=document.createElement('div');meta.className='image-order-meta';
   const number=document.createElement('span');number.className='image-order-number';number.textContent='اسلاید شماره '+(i+1);
-  const topicLabel=document.createElement('label');topicLabel.className='image-order-topic-label';topicLabel.textContent='موضوع پیشنهادی اسلاید';
-  const topic=document.createElement('input');topic.className='image-order-topic-edit';topic.type='text';topic.value=sceneList[i]?sceneTopic(sceneList[i]):'';topic.placeholder='موضوع این اسلاید پس از ورود سناریو مشخص می‌شود';topic.disabled=!sceneList[i];
-  topic.setAttribute('aria-label','موضوع اسلاید شماره '+(i+1));
-  topic.addEventListener('change',()=>{if(sceneList[i]){const value=topic.value.trim();if(value)sceneTopicOverrides.set(sceneList[i],value);else sceneTopicOverrides.delete(sceneList[i]);topic.value=sceneTopic(sceneList[i]);}});
-  topic.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();topic.blur();}});
+  const topicLabel=document.createElement('label');topicLabel.className='image-order-topic-label';topicLabel.textContent='جمله اول اسلاید';
+  const topic=document.createElement('div');topic.className='image-order-topic';topic.textContent=sceneList[i]?firstSlideSentence(sceneList[i]):'پس از ورود سناریو نمایش داده می‌شود';
   meta.append(number,topicLabel,topic);
   if(file){const name=document.createElement('span');name.className='image-order-name';name.textContent=file.name;meta.append(name);}
   item.append(meta);
