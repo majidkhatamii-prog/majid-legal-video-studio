@@ -130,6 +130,7 @@ details.ui-section>.ui-section-body{padding:5px 13px 13px}
 .image-order-topic{display:block;font-size:12px;font-weight:800;color:#263b59;line-height:1.7;overflow-wrap:anywhere}
 .image-order-topic-label{display:block;font-size:10px;font-weight:700;color:#7a6845;margin-top:3px}
 .image-order-topic-edit{width:100%;min-width:0;padding:7px 9px;border:1px solid #d9cfba;border-radius:8px;background:#fffdf8;color:#172b4b;font:700 12px/1.8 Vazirmatn,'IRANSans',Tahoma,sans-serif;direction:rtl}
+.image-order-topic-label,.image-order-topic-edit{grid-column:1/-1}
 .image-order-topic-edit:focus{outline:2px solid #c7a45e55;border-color:#b99754}
 
 .image-order-placeholder{display:flex;align-items:center;justify-content:center;text-align:center;padding:5px;color:#8a8f98;font-size:10px;font-weight:700;background:#f4f1e9;border-style:dashed}
@@ -439,7 +440,7 @@ function sceneKind(text){
  if(/قرارداد|مبایعه|تعهد|چک|معامله|اجاره|فسخ|قولنامه/.test(t))return 'contract';
  if(/خانواده|طلاق|مهریه|نفقه|حضانت|زوج|زوجه|ازدواج/.test(t))return 'family';
  if(/مجازات|کیفر|تعیین مجازات|حبس|جزای نقدی/.test(t))return 'justice';
- if(/قانون|ماده\\s*[۰-۹0-9]+|تبصره|بند\\s*[۰-۹0-9]+|اصل\\s*[۰-۹0-9]+/.test(t))return 'lawbook';
+ if(/قانون|ماده[ ۰-۹0-9]+|تبصره|بند\\s*[۰-۹0-9]+|اصل\\s*[۰-۹0-9]+/.test(t))return 'lawbook';
  if(/کیفری|جرم|ضرب|تهدید|متهم|مجازات/.test(t))return 'criminal';
  if(/دادگاه|دادرسی|شکایت|دفاع|پرونده/.test(t))return 'court';
  return 'justice';
@@ -637,7 +638,7 @@ function detectSceneTopic(text){
   [/ساخت.?وساز|پیمانکار|پیمانکاری|صورت.?وضعیت|تعدیل.{0,10}قیمت/,'قرارداد پیمانکاری و ساخت‌وساز'],
   [/سند.{0,15}(?:مالکیت|رسمی|ثبتی)|وضعیت ثبتی|مالکیت.{0,15}ملک/,'بررسی سند و مالکیت ملک'],
   [/خرید.{0,12}(?:ملک|خانه|آپارتمان)|(?:ملک|خانه|آپارتمان).{0,12}خرید/,'بررسی حقوقی خرید ملک'],
-  [/قانون|ماده\\s*[۰-۹0-9]+|تبصره|بند\\s*[۰-۹0-9]+/,'بررسی حکم و مقررات قانونی']
+  [/قانون|ماده[ ۰-۹0-9]+|تبصره|بند\\s*[۰-۹0-9]+/,'بررسی حکم و مقررات قانونی']
  ];
  for(const [pattern,label] of rules){if(pattern.test(value))return label;}
  const stopWords=new Set(['این','آن','برای','اما','اگر','وقتی','زیرا','چون','باید','شود','شده','است','هست','بود','را','به','از','در','با','که','تا','می','کند','کنید','کرد','کرده','خود','فقط','هم','نیز','هر','یک','گفت','گفته','شد','شده']);
