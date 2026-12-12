@@ -717,7 +717,7 @@ async function convertLastWebmToMp4(automatic=false){
   diagnosticLog('MP4','فایل ورودی به موتور تبدیل تحویل شد؛ تبدیل آغاز می‌شود.');
   let execTimer;
   const result=await Promise.race([
-   ffmpegInstance.exec(['-i','input.webm','-c:v','libx264','-preset','ultrafast','-crf','25','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','output.mp4']),
+   ffmpegInstance.exec(['-i','input.webm','-c:v','libx264','-preset','ultrafast','-crf','24','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','output.mp4']),
    new Promise((_,reject)=>{execTimer=setTimeout(()=>reject(new Error('تبدیل پس از ۵ دقیقه به پایان نرسید؛ موتور تبدیل پاسخ نمی‌دهد.')),300000)})
   ]).finally(()=>clearTimeout(execTimer));
   if(result!==0)throw new Error('موتور تبدیل نتوانست فایل MP4 بسازد.');
