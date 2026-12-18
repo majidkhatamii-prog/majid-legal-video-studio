@@ -707,7 +707,7 @@ async function loadImages(){
  }
 }
 function stop(){if(timer){if(typeof timer.stop==='function')timer.stop();else clearInterval(timer);timer=null}$('stopBtn').disabled=true}
-async function play(){try{stop();$('status').textContent='در حال آماده‌سازی پیش‌نمایش...';await loadImages();const s=scenes();if(!s.length){$('status').textContent='ابتدا سناریو را وارد کنید.';return}await preloadVectorArt(s);let previewVoices=[];if($('autoNarration').checked&&localTtsConnected){$('status').textContent='در حال ساخت گویندگی هر اسلاید برای پیش‌نمایش...';for(let i=0;i<s.length;i++)previewVoices.push(await synthesizeLocal(s[i]));}let stopped=false;timer={stop:()=>{stopped=true}};$('stopBtn').disabled=false;$('status').textContent='پیش‌نمایش خودکار بر اساس پایان گویندگی در حال پخش است.';for(let i=0;i<s.length&&!stopped;i++){let audio=null,audioUrl=null,start=performance.now();if(previewVoices[i]){audioUrl=URL.createObjectURL(previewVoices[i]);audio=new Audio(audioUrl);try{await audio.play()}catch(e){audio=null}}const knownDuration=audio&&Number.isFinite(audio.duration)&&audio.duration>0?audio.duration*1000:Math.max(2200,s[i].trim().split(/\\s+/).length*380);while(!stopped&&(audio?!audio.ended&&performance.now()-start<knownDuration+2500:performance.now()-start<knownDuration)){const elapsed=performance.now()-start;draw(s[i],i,s.length,sceneImage(s[i],i),Math.min(1,elapsed/knownDuration));await new Promise(resolve=>requestAnimationFrame(resolve));}if(audio){audio.pause();audio.src='';}
+async function play(){try{stop();$('status').textContent='در حال آماده‌سازی پیش‌نمایش...';await loadImages();const s=scenes();if(!s.length){$('status').textContent='ابتدا سناریو را وارد کنید.';return}await preloadVectorArt(s);let previewVoices=[];if($('autoNarration').checked&&localTtsConnected){$('status').textContent='در حال ساخت گویندگی هر اسلاید برای پیش‌نمایش...';for(let i=0;i<s.length;i++)previewVoices.push(await synthesizeLocal(s[i]));}let stopped=false;timer={stop:()=>{stopped=true}};$('stopBtn').disabled=false;$('status').textContent='پیش‌نمایش خودکار بر اساس پایان گویندگی در حال پخش است.';for(let i=0;i<s.length&&!stopped;i++){let audio=null,audioUrl=null,start=performance.now();if(previewVoices[i]){audioUrl=URL.createObjectURL(previewVoices[i]);audio=new Audio(audioUrl);try{await audio.play()}catch(e){audio=null}}const knownDuration=audio&&Number.isFinite(audio.duration)&&audio.duration>0?audio.duration*1000:Math.max(2200,s[i].trim().split(/\\s+/).length*380);while(!stopped&&(audio?!audio.ended:performance.now()-start<knownDuration)){const elapsed=audio&&Number.isFinite(audio.duration)&&audio.duration>0?audio.currentTime*1000:performance.now()-start;draw(s[i],i,s.length,sceneImage(s[i],i),Math.min(1,elapsed/knownDuration));await new Promise(resolve=>requestAnimationFrame(resolve));}if(audio){audio.pause();audio.src='';}
 if(i<s.length-1&&!stopped){
  const wordCount=String(s[i]).trim().split(/\s+/).filter(Boolean).length;
  const visualHold=wordCount<=5?2400:(wordCount>=18?7000:1100);
@@ -876,26 +876,22 @@ recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.war
   // فایل TinyAva از ابتدا تا انتها پیوسته پخش می‌شود؛ زمان اضافه فقط به نمایش تصویر افزوده می‌شود.
   const rawSceneWords=s.map(text=>Math.max(1,(String(text).match(/\S+/g)||[]).length));
   const totalWords=rawSceneWords.reduce((sum,value)=>sum+value,0);
-  const sceneDurations=rawSceneWords.map(words=>{
-   const speechShare=totalVoiceMs*words/Math.max(1,totalWords);
-   const visualExtra=words<=5?2400:(words>=18?7000:2100);
-   return speechShare+visualExtra;
-  });
+  const sceneDurations=rawSceneWords.map(words=>totalVoiceMs*words/Math.max(1,totalWords));
   await narrationElement.play();
-  const narrationStart=performance.now();
+  // ساعت مرجع، currentTime خود فایل گویندگی است تا کندشدن صدا باعث جلو افتادن اسلایدها نشود.
   for(let i=0;i<s.length&&!renderStopRequested;i++){
-   const sceneDurationMs=sceneDurations[i];
+   const sceneEndMs=sceneDurations.slice(0,i+1).reduce((sum,value)=>sum+value,0);
+   const sceneStartMs=sceneEndMs-sceneDurations[i];
    $('status').textContent='در حال ضبط گویندگی پیوسته؛ صحنه '+(i+1)+' از '+s.length;
    const img=sceneImage(s[i],i);
-   const sceneStart=performance.now();
-   while(performance.now()-sceneStart<sceneDurationMs&&!renderStopRequested){
-    const progress=Math.max(0,Math.min(1,(performance.now()-sceneStart)/sceneDurationMs));
+   while(narrationElement.currentTime*1000<sceneEndMs&&!narrationElement.ended&&!renderStopRequested){
+    const progress=Math.max(0,Math.min(1,(narrationElement.currentTime*1000-sceneStartMs)/Math.max(1,sceneDurations[i])));
     draw(s[i],i,s.length,img,progress);
     await new Promise(resolve=>requestAnimationFrame(resolve));
    }
   }
-  // اگر صدای پیوسته پس از پایان زمان اسلایدها ادامه داشت، تصویر پایانی تا پایان صدا نمایش داده می‌شود.
-  while(!narrationElement.ended&&performance.now()-narrationStart<totalVoiceMs+3000&&!renderStopRequested){
+  // تا پایان واقعی فایل صوتی، تصویر آخر ثابت می‌ماند.
+  while(!narrationElement.ended&&!renderStopRequested){
    const last=s.length-1;
    draw(s[last],last,s.length,sceneImage(s[last],last),1);
    await new Promise(resolve=>requestAnimationFrame(resolve));
@@ -908,12 +904,15 @@ for(let i=0;i<s.length&&!renderStopRequested;i++){
  $('status').textContent='در حال پخش و ضبط گویندگی اسلاید '+(i+1)+' از '+s.length+'؛ اسلاید بعدی پس از پایان صدا نمایش داده می‌شود.';
  const img=sceneImage(s[i],i);
  let voice=voiceElements[i]||null;
- const start=performance.now();
+ let start=performance.now();
  if(voice){
   try{
    voice.pause();voice.currentTime=0;
    if(musicGainNode)musicGainNode.gain.setTargetAtTime(.08,audioContext.currentTime,.2);
    await Promise.race([voice.play(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('پخش گویندگی بیش از ۵ ثانیه شروع نشد.')),5000))]);
+   // زمان اسلاید از پایان واقعی فایل صوتی گرفته می‌شود، نه ساعت سیستم؛
+   // بنابراین تغییر سرعت گوینده باعث جلو افتادن تصویر نمی‌شود.
+   start=performance.now();
   }catch(playError){
    voice=null;
    $('status').textContent='گویندگی اسلاید '+(i+1)+' پخش نشد؛ مدت نمایش بر اساس طول متن تنظیم می‌شود.';
@@ -923,12 +922,11 @@ for(let i=0;i<s.length&&!renderStopRequested;i++){
  const wordCount=String(s[i]).trim().split(/\\s+/).filter(Boolean).length;
  const visualHold=i<s.length-1?(wordCount<=5?2400:(wordCount>=18?7000:1100)):0;
  const voiceDuration=voice&&Number.isFinite(voice.duration)&&voice.duration>0?Math.min(180000,voice.duration*1000):fallbackDuration;
- while(voice?!voice.ended&&performance.now()-start<voiceDuration&&!renderStopRequested:performance.now()-start<voiceDuration&&!renderStopRequested){
-  const elapsed=performance.now()-start;
-  draw(s[i],i,s.length,img,Math.min(1,elapsed/(voiceDuration+visualHold)));
+ while(!renderStopRequested&&(voice?!voice.ended:performance.now()-start<voiceDuration)){
+  const elapsed=voice&&Number.isFinite(voice.duration)&&voice.duration>0?voice.currentTime*1000:performance.now()-start;
+  draw(s[i],i,s.length,img,Math.min(1,elapsed/voiceDuration));
   await new Promise(resolve=>requestAnimationFrame(resolve));
  }
- if(voice&&!voice.ended)voice.pause();
  // فقط حرکت تصویر در زمان اضافه ادامه دارد؛ فایل گویندگی بدون مکث و قطع‌و‌وصل پخش می‌شود.
  const holdStart=performance.now();
  while(!renderStopRequested&&performance.now()-holdStart<visualHold){
