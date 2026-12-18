@@ -873,15 +873,19 @@ recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.war
    ]);
   }
   const totalVoiceMs=Number.isFinite(narrationElement.duration)&&narrationElement.duration>0?Math.min(300000,narrationElement.duration*1000):180000;
-  // فایل TinyAva از ابتدا تا انتها پیوسته پخش می‌شود؛ زمان اضافه فقط به نمایش تصویر افزوده می‌شود.
+  // برای هر اسلاید تا ۲ ثانیه فرصت تصویری اضافه در نظر گرفته می‌شود؛ فایل TinyAva پیوسته و بدون مکث پخش می‌شود.
+  // زمان اضافه از سهم زمان‌بندی تعویض اسلایدها تأمین می‌شود تا پایان ویدئو با پایان فایل صوتی هماهنگ بماند.
   const rawSceneWords=s.map(text=>Math.max(1,(String(text).match(/\S+/g)||[]).length));
   const totalWords=rawSceneWords.reduce((sum,value)=>sum+value,0);
-  const sceneDurations=rawSceneWords.map(words=>totalVoiceMs*words/Math.max(1,totalWords));
+  const visualHoldMs=Math.min(2000,totalVoiceMs/Math.max(3,s.length*3));
+  const speechBudgetMs=Math.max(0,totalVoiceMs-visualHoldMs*s.length);
+  const sceneSpeechDurations=rawSceneWords.map(words=>speechBudgetMs*words/Math.max(1,totalWords));
+  const sceneDurations=sceneSpeechDurations.map(duration=>duration+visualHoldMs);
   await narrationElement.play();
-  // ساعت مرجع، currentTime خود فایل گویندگی است تا کندشدن صدا باعث جلو افتادن اسلایدها نشود.
+  // ساعت مرجع، currentTime خود فایل گویندگی است؛ صدا تغییر نمی‌کند و اسلایدها با زمان‌بندی جدید هماهنگ می‌شوند.
+  let sceneStartMs=0;
   for(let i=0;i<s.length&&!renderStopRequested;i++){
-   const sceneEndMs=sceneDurations.slice(0,i+1).reduce((sum,value)=>sum+value,0);
-   const sceneStartMs=sceneEndMs-sceneDurations[i];
+   const sceneEndMs=sceneStartMs+sceneDurations[i];
    $('status').textContent='در حال ضبط گویندگی پیوسته؛ صحنه '+(i+1)+' از '+s.length;
    const img=sceneImage(s[i],i);
    while(narrationElement.currentTime*1000<sceneEndMs&&!narrationElement.ended&&!renderStopRequested){
@@ -889,6 +893,7 @@ recorder.start(1000);if(musicElement){audioContext.resume().catch(e=>console.war
     draw(s[i],i,s.length,img,progress);
     await new Promise(resolve=>requestAnimationFrame(resolve));
    }
+   sceneStartMs=sceneEndMs;
   }
   // تا پایان واقعی فایل صوتی، تصویر آخر ثابت می‌ماند.
   while(!narrationElement.ended&&!renderStopRequested){
